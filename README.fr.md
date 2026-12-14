@@ -23,7 +23,8 @@ restent ceux d'Apple.
 
 Prends le `.pkg` dans **[la dernière Release](https://github.com/atelier-sam/m12w-cups/releases/latest)** et ouvre-le, imprimante
 branchée en USB. Il met en place la même file native que l'installation depuis les sources ci-dessous, à côté de toute file HP existante
-(qui n'est jamais modifiée).
+(qui n'est jamais modifiée). Il est signé Developer ID et notarisé par Apple : il s'ouvre sans avertissement de Gatekeeper. Sans
+imprimante branchée, seul le pilote est installé : ajoute-la ensuite dans Réglages › Imprimantes et scanners, ou relance le paquet.
 
 ### 2. Compiler depuis les sources
 

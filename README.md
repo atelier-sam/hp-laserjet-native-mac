@@ -23,7 +23,8 @@ Apple's.
 
 Grab the `.pkg` from **[the latest Release](https://github.com/atelier-sam/m12w-cups/releases/latest)** and open it, with the
 printer plugged in by USB. It sets up the same native queue as the source install below, next to any existing HP queue (which is
-never modified).
+never modified). Signed with Developer ID and notarized by Apple, so it opens without any Gatekeeper warning. If the printer isn't
+plugged in, only the driver is installed: add the printer later in System Settings › Printers & Scanners, or run the package again.
 
 ### 2. Build from source
 
