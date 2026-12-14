@@ -205,22 +205,41 @@ Ce que seul le vrai cupsd prouve, et que la répétition ne couvre pas : l'exéc
 ## Diagnostic à coller dans une issue
 
 ```
-packaging/diagnostic.sh              # masqué par défaut : sûr à coller dans une issue publique
+packaging/diagnostic.sh --copier     # masqué par défaut, copié dans le presse-papiers : à coller dans le champ « Diagnostic output »
 packaging/diagnostic.sh --complet    # tout afficher, pour toi seul (avertissement visible)
+packaging/diagnostic.sh --fichier    # écrit aussi le bloc dans ~/m12w-diagnostic-<date>.md (n'écrase rien)
+packaging/diagnostic.sh --capture    # garde le flux du filtre pour une mire de test, dans ~/m12w-capture-<date>-<pid>.zjs.gz
 ```
 
-**Lecture seule** : n'imprime rien, n'écrit aucun fichier, ne demande pas `sudo`. Il rapporte la version installée (marqueur) et celle du
-dépôt (fichier `VERSION` seulement : lire git écrirait dans l'index), la somme SHA-256 du binaire comparée à celle notée à
-l'installation, `codesign -dv`, l'attribut de quarantaine, l'état du dossier d'installation (les mêmes contrôles que l'installeur),
-la file neuve et la file HP (adresse, état, **nombre** de travaux), le texte de `lpstat -p`, et si la M12w est vue sur l'USB
-(`ioreg`, qui lit le registre du système sans parler à l'imprimante) avec la comparaison de son numéro de série à celui des files.
+Le paquet `.pkg` ne pose pas ce script : sans clone, `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier`
+(il prend alors la bibliothèque que l'installation a posée dans `/Library/Printers/pilote-hp-m12w`). La sortie est un bloc markdown
+(`<details>` et bloc de code) prêt à coller ; les formulaires de ticket le demandent.
 
-Le masque remplace, dans tout le rapport : le numéro de série de l'imprimante, le nom d'utilisateur (le tien, celui de `sudo`, et
-tout propriétaire de fichier rapporté), les chemins personnels (`$HOME`, `/Users/<nom>`, `/home/<nom>` deviennent `~`) et le nom d'un
-signataire. Le rapport n'affiche que des champs choisis : jamais la sortie brute de `lpoptions` (lieu et description saisis par
-l'utilisateur) ni la liste des travaux (noms de leurs propriétaires). Limites : un numéro de série de moins de 4 caractères n'est
-masqué que dans sa forme `?serial=…` ; un nom d'utilisateur n'est masqué que comme mot entier. Relire quand même avant de coller.
+**Lecture seule par défaut** : sans option, il n'imprime rien, n'écrit aucun fichier, ne demande pas `sudo`. Il rapporte le système
+(macOS, puce, modèle de Mac, présence de Rosetta), la version installée (marqueur et reçu du `.pkg`) et celle du dépôt (fichier
+`VERSION` seulement : lire git écrirait dans l'index), la somme SHA-256 du binaire comparée à celle notée à l'installation,
+`codesign -dv`, l'attribut de quarantaine, l'état du dossier d'installation (les mêmes contrôles que l'installeur), chaque file HP ou à
+nous avec son PPD (nom, version du PPD, filtre, `1284DeviceID`), la file neuve et la file HP (adresse, état, **nombre** de travaux), le
+texte de `lpstat -p`, et si la M12w est vue sur l'USB (`ioreg`, qui lit le registre du système sans parler à l'imprimante) avec la
+comparaison de son numéro de série à celui des files. Il ajoute ce qui sert à corriger le pilote ou à ajouter un modèle :
+le VID:PID (`system_profiler SPUSBDataType`, filtré sur HP), l'identifiant IEEE 1284 MFG/MDL/CMD (`lpinfo -l -v`, qui demande parfois
+`sudo` : il le dit, et c'est la MÊME commande précédée de `sudo`, toujours en lecture seule), l'état du dernier travail terminé
+(`lpstat -W completed -l`, sans propriétaire ni titre de document) et les lignes du journal CUPS qui nomment notre filtre (quand
+`/var/log/cups/error_log` est lisible sans `sudo`, sinon il donne la commande pour l'obtenir ; les lignes qui portent un titre sont retirées).
+
+Le masque remplace, dans tout le rapport : le numéro de série de l'imprimante (adresse, USB, identifiant IEEE 1284), le nom d'utilisateur
+(le tien, celui de `sudo`, et tout propriétaire de fichier rapporté), le nom de la machine (`hostname`, `scutil`), les chemins personnels
+(`$HOME`, `/Users/<nom>`, `/home/<nom>` deviennent `~`) et le nom d'un signataire. Le rapport n'affiche que des champs choisis : jamais la
+sortie brute de `lpoptions` (lieu et description saisis par l'utilisateur) ni la liste des travaux (noms de leurs propriétaires).
+Limites : un numéro de série de moins de 4 caractères n'est masqué que dans sa forme `?serial=…` ou `SN:…` ; un nom d'utilisateur n'est
+masqué que comme mot entier ; un nom de machine de moins de 4 caractères n'est pas masqué. Relire quand même avant de coller.
 Éprouvé par `tests/packaging/test_diagnostic.py` (chaque famille de motifs : présente avec `--complet`, absente par défaut).
+
+**`--capture`** lance le filtre installé, DIRECTEMENT (sans `cupsd`, sans backend, sans imprimante, sans `sudo`), sur le raster d'une
+**mire** que le script fabrique lui-même (une page A4 grise à 600 dpi, jamais un document de la personne), et garde le flux ZjStream
+produit dans un `.zjs.gz` à joindre au ticket (GitHub n'accepte pas l'extension `.zjs`). Le filtre tourne sous ton compte, avec un
+environnement vide, sous le compte fictif `diagnostic` et le titre `m12w-diagnostic-mire` : rien de personnel n'entre dans le flux.
+Refusé sous root, et refusé si le binaire porte la quarantaine de macOS (il serait suspendu : voir plus haut) ; borné à 120 s.
 
 
 ## Dépannage

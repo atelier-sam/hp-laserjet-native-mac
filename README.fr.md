@@ -81,6 +81,20 @@ Détail, options et dépannage : [docs/INSTALL.md](docs/INSTALL.md).
 - Linux ne sert qu'à la suite de tests (Debian 12) : les cibles Rust sont vertes ; la suite C l'est à une vérification près,
   connue (`tests/unit/test_emit.c`, un cas `POLLHUP` que Linux rend et pas macOS).
 
+## Signaler un problème
+
+Lance d'abord le diagnostic : il est en lecture seule, n'imprime rien, masque ton numéro de série, ton nom d'utilisateur et le nom
+de ta machine, et met un bloc prêt à coller dans le presse-papiers. Le `.pkg` ne pose pas le script, donc cette ligne le télécharge
+(ou lance `packaging/diagnostic.sh --copier` depuis un clone) :
+
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier
+```
+
+Puis [ouvre un ticket](https://github.com/atelier-sam/m12w-cups/issues/new/choose) avec le formulaire qui convient (bug, « mon
+modèle d'imprimante marche / ne marche pas », idée) et colle le bloc dans **Diagnostic output**. Ajoute `--capture` pour garder aussi
+ce que le filtre produit pour une mire de test (jamais un de tes documents), dans un petit fichier à joindre.
+
 ## Désinstaller
 
 ```sh

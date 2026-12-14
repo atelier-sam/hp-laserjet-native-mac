@@ -1,0 +1,111 @@
+name: "My printer model works / doesn't work"
+description: Tell us how your HP model behaves with this driver, so we can add it or fix it
+title: "[Compat] "
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only the HP LaserJet Pro **M12w** has been tried on paper. The other ZjStream models are listed as **untested**: a report from
+        you, working or not, is what moves a model forward. The diagnostic below gives us the USB ID and the printer's IEEE 1284
+        identifier, so you do not have to look anything up.
+  - type: input
+    id: model
+    attributes:
+      label: Exact printer model
+      description: "As written on the printer, e.g. `HP LaserJet Pro M12a`."
+    validations:
+      required: true
+  - type: input
+    id: usb_id
+    attributes:
+      label: USB ID (VID:PID)
+      description: "Shown in the diagnostic under `VID:PID` (HP is `03f0`). If you cannot find it, write `see diagnostic`."
+      placeholder: "03f0:xxxx"
+    validations:
+      required: true
+  - type: input
+    id: ieee1284
+    attributes:
+      label: IEEE 1284 ID (optional)
+      description: "`MFG:...;MDL:...;CMD:...`, from the diagnostic. Leave the serial number out: the script already hides it."
+    validations:
+      required: false
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Prints correctly
+        - Prints, with a problem (garbled, cut, wrong size)
+        - A blank page comes out
+        - Noise or lights, but no page comes out
+        - Nothing happens (the job disappears or stays queued)
+        - The installer refused or failed
+        - Other (say what in "What you did")
+    validations:
+      required: true
+  - type: dropdown
+    id: macos
+    attributes:
+      label: macOS version
+      options:
+        - macOS 27.x
+        - macOS 26.x
+        - macOS 15 or earlier (not supported)
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: chip
+    attributes:
+      label: Mac chip
+      options:
+        - Apple M1 (any variant)
+        - Apple M2 (any variant)
+        - Apple M3 (any variant)
+        - Apple M4 (any variant)
+        - Apple M5 (any variant)
+        - Intel (not supported)
+        - I don't know
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - ".pkg from the Releases page (double-click)"
+        - "From the sources (packaging/install.sh)"
+    validations:
+      required: true
+  - type: textarea
+    id: did
+    attributes:
+      label: What you did
+      description: "What you printed (pages, single or manual duplex, from which application) and what you saw on the printer and on the screen."
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: Diagnostic output
+      description: |
+        Paste the output of the diagnostic script (read-only, prints nothing, hides your serial number, user name and machine name).
+
+        From a clone: `packaging/diagnostic.sh --copier`
+
+        With the .pkg: `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier`
+
+        Run it with the printer plugged in and switched on, once before and once after a try if you can. If it says the IEEE 1284 ID
+        needs sudo, run the same command with `sudo` in front (it stays read-only).
+      placeholder: "Paste here (starts with <details><summary>Diagnostic output ...)"
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I read the diagnostic output before pasting it, and I am fine with it being public.
+          required: true

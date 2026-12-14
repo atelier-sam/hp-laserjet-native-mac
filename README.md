@@ -79,6 +79,20 @@ Full details, options and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md) (i
 - Linux is only used for the test suite (Debian 12): the Rust targets pass; the C suite passes except one known check in
   `tests/unit/test_emit.c` (a `POLLHUP` case that Linux reports and macOS does not).
 
+## Reporting a problem
+
+Run the diagnostic first: it is read-only, prints nothing on your printer, hides your serial number, user name and machine name,
+and puts a ready-to-paste block in your clipboard. The `.pkg` does not install the script, so this one-liner fetches it (or run
+`packaging/diagnostic.sh --copier` from a clone):
+
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier
+```
+
+Then [open an issue](https://github.com/atelier-sam/m12w-cups/issues/new/choose) with the form that fits (bug report, "my printer
+model works / doesn't work", feature request) and paste the block in **Diagnostic output**. Add `--capture` to also save what the
+filter produces for a test pattern (never one of your documents), as a small file to attach.
+
 ## Uninstall
 
 ```sh

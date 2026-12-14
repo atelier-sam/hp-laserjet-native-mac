@@ -1,0 +1,47 @@
+name: Feature request
+description: Suggest an improvement to the driver, the installer, the diagnostic or the docs
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        To add a printer model, use "My printer model works / doesn't work" instead: it collects what we need.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Driver filter (what is sent to the printer)
+        - Installer or .pkg
+        - Diagnostic script
+        - Documentation
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do, and what gets in the way?
+      description: "The situation first, the solution second."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to see
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered (optional)
+    validations:
+      required: false
+  - type: checkboxes
+    id: test
+    attributes:
+      label: Testing
+      options:
+        - label: I can test a build on my own Mac and printer if needed.
+          required: false
