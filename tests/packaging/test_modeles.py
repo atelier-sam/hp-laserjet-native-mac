@@ -2,15 +2,18 @@
 
 Ce que ce fichier verrouille :
   1. le tableau des modèles de lib-m12w.sh (généré par `cargo xtask ppd`) dit la même chose que le fichier de données et que les attendus
-     ci-dessous, ÉCRITS À LA MAIN d'après les PPD de HP (hpm11.ppd : M12a, M11a, M13c ; hpm11w.ppd : M12w, M11w, M13cw) ;
-  2. pour chaque modèle branché en USB, install.sh crée la file HP_LaserJet_Pro_<MDL>_natif avec le BON PPD (le nom de modèle et les
-     identifiants 1284 de sa famille) et la file HP du même modèle n'est jamais écrite ;
+     ci-dessous, ÉCRITS À LA MAIN : UN PPD PAR MODÈLE (six), chacun avec son nom, son `*Product` et son 1284DeviceID, les trois modèles
+     d'un même identifiant USB (03f0:952a : M12w, M11w, M13cw ; 03f0:942a : M12a, M11a, M13c) ayant chacun le sien ;
+  2. pour chaque modèle branché en USB, install.sh crée la file HP_LaserJet_Pro_<MDL>_natif avec le BON PPD (celui de CE modèle, aucun
+     autre) et la file HP du même modèle n'est jamais écrite ;
   3. `--modele`, `--en-attente`, deux modèles branchés (refus : le script ne choisit pas), un modèle inconnu (refus) ;
-  4. `--sans-file` pose les PPD des deux familles (un seul avec --modele), refuse un fichier étranger sans rien écrire, et uninstall.sh les
+  4. `--sans-file` pose les six PPD (un seul avec --modele), refuse un fichier étranger sans rien écrire, et uninstall.sh les
      retire tous, sans toucher la file HP ;
   5. le diagnostic.sh du dépôt est posé dans le dossier d'installation (0755) ;
   6. une MUTATION de la règle principale (le choix du PPD selon le modèle) est détectée : la même vérification, rejouée sur une
-     bibliothèque où les modèles de la famille « a » désignent le PPD de la famille « w », échoue."""
+     bibliothèque où la M13cw désigne le PPD de la M12w (ou la M11a celui de la M12a), échoue ;
+  7. une MISE À JOUR : une file créée en v0.2.0 (PPD « famille », trois `*Product`) et les PPD de Réglages de la v0.2.0 sont remplacés
+     par le PPD exact du modèle, sans recréer la file ; `uninstall.sh` retrouve les PPD de la v0.2.0 comme les nouveaux."""
 import os
 import re
 import shutil
@@ -27,15 +30,18 @@ DONNEES = os.path.join(RACINE, "data", "options-m12w.txt")
 
 # mdl -> (fixture lpinfo, famille, nom de modèle du PPD, identifiant USB, état, URI figée de la fixture). ÉCRIT À LA MAIN.
 MODELES = {
-    "M12w": ("avec-serie.txt", "w", "HP LaserJet Pro M12w", "03f0:952a", "tested", "usb://HP/HP%20LaserJet%20Pro%20M12w?serial=000000000FAKE0001"),
-    "M11w": ("m11w.txt", "w", "HP LaserJet Pro M12w", "03f0:952a", "untested", "usb://HP/HP%20LaserJet%20Pro%20M11w?serial=000000000FAKE0013"),
-    "M13cw": ("m13cw.txt", "w", "HP LaserJet Pro M12w", "03f0:952a", "untested", "usb://HP/HP%20LaserJet%20Pro%20M13cw?serial=000000000FAKE0015"),
-    "M12a": ("m12a.txt", "a", "HP LaserJet Pro M12", "03f0:942a", "untested", "usb://HP/HP%20LaserJet%20Pro%20M12a?serial=000000000FAKE0011"),
-    "M11a": ("m11a.txt", "a", "HP LaserJet Pro M12", "03f0:942a", "untested", "usb://HP/HP%20LaserJet%20Pro%20M11a?serial=000000000FAKE0012"),
-    "M13c": ("m13c.txt", "a", "HP LaserJet Pro M12", "03f0:942a", "untested", "usb://HP/HP%20LaserJet%20Pro%20M13c?serial=000000000FAKE0014"),
+    "M12w": ("avec-serie.txt", "m12w", "HP LaserJet Pro M12w", "03f0:952a", "tested", "usb://HP/HP%20LaserJet%20Pro%20M12w?serial=000000000FAKE0001"),
+    "M11w": ("m11w.txt", "m11w", "HP LaserJet Pro M11w", "03f0:952a", "untested", "usb://HP/HP%20LaserJet%20Pro%20M11w?serial=000000000FAKE0013"),
+    "M13cw": ("m13cw.txt", "m13cw", "HP LaserJet Pro M13cw", "03f0:952a", "untested", "usb://HP/HP%20LaserJet%20Pro%20M13cw?serial=000000000FAKE0015"),
+    "M12a": ("m12a.txt", "m12a", "HP LaserJet Pro M12a", "03f0:942a", "untested", "usb://HP/HP%20LaserJet%20Pro%20M12a?serial=000000000FAKE0011"),
+    "M11a": ("m11a.txt", "m11a", "HP LaserJet Pro M11a", "03f0:942a", "untested", "usb://HP/HP%20LaserJet%20Pro%20M11a?serial=000000000FAKE0012"),
+    "M13c": ("m13c.txt", "m13c", "HP LaserJet Pro M13c", "03f0:942a", "untested", "usb://HP/HP%20LaserJet%20Pro%20M13c?serial=000000000FAKE0014"),
 }
-PPD_SYSTEME = {"w": "HP_LaserJet_Pro_M12w_natif.ppd", "a": "HP_LaserJet_Pro_M12a_natif.ppd"}
-PPD_DEPOT = {"w": "m12w-natif.ppd", "a": "m12a-natif.ppd"}
+# Un PPD par modèle ; les noms de la M12w et de la M12a sont ceux de la v0.2.0 (leurs PPD de Réglages et leurs files les retrouvent).
+PPD_SYSTEME = {m: "HP_LaserJet_Pro_%s_natif.ppd" % m for m in MODELES}
+PPD_DEPOT = {m: "%s-natif.ppd" % m.lower() for m in MODELES}
+FIXTURE_V020 = {"w": os.path.join(RACINE, "tests", "fixtures", "ppd-v0.2.0-famille-w.ppd"), "a": os.path.join(RACINE, "tests", "fixtures", "ppd-v0.2.0-famille-a.ppd")}
+FAMILLE_V020 = {"M12w": "w", "M11w": "w", "M13cw": "w", "M12a": "a", "M11a": "a", "M13c": "a"}
 
 
 def bash(code, *args):
@@ -57,8 +63,11 @@ class TestTableau(unittest.TestCase):
                 self.assertEqual(bash("modele_champ " + mdl + " 2")[1].strip(), famille)
                 self.assertEqual(bash("modele_champ " + mdl + " 4")[1].strip(), usb)
                 self.assertEqual(bash("modele_champ " + mdl + " 7")[1].strip(), etat)
-                self.assertEqual(bash("ppd_systeme_de " + mdl)[1].strip(), PPD_SYSTEME[famille])
-                self.assertEqual(bash("ppd_depot_de " + mdl)[1].strip(), PPD_DEPOT[famille])
+                self.assertEqual(bash("ppd_systeme_de " + mdl)[1].strip(), PPD_SYSTEME[mdl])
+                self.assertEqual(bash("ppd_depot_de " + mdl)[1].strip(), PPD_DEPOT[mdl])
+        # six PPD de Réglages distincts : aucun modèle n'en partage un
+        self.assertEqual(len(set(PPD_SYSTEME.values())), 6)
+        self.assertEqual(sorted(bash("ppds_systeme_noms")[1].split()), sorted(PPD_SYSTEME.values()))
 
     def test_seule_la_m12w_est_testee(self):
         self.assertEqual([m for m, v in MODELES.items() if v[4] == "tested"], ["M12w"])
@@ -108,15 +117,17 @@ class Base(Fixtures, Banc):
         return [l for l in self.journal() if l[0] in ("lpadmin", "cancel", "cupsenable", "cupsdisable", "cupsaccept", "cupsreject", "lp")]
 
     def assert_ppd_du_modele(self, texte, mdl):
-        """Le PPD d'une file (ou de Réglages) est celui de la famille du modèle : son nom, son Product et son 1284."""
-        _, famille, nom_ppd, _, _, _ = MODELES[mdl]
+        """Le PPD d'une file (ou de Réglages) est celui de CE modèle : son nom, son NickName, son Product et son 1284, et aucun autre modèle."""
+        _, _, nom_ppd, _, _, _ = MODELES[mdl]
         self.assertIn('*ModelName: "%s"\n' % nom_ppd, texte)
+        self.assertIn('*NickName: "%s (natif arm64)"\n' % nom_ppd, texte)
         self.assertIn('*Product: "(HP LaserJet Pro %s)"\n' % mdl, texte)
         self.assertIn('*1284DeviceID: "MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro %s"\n' % mdl, texte)
-        autre = "a" if famille == "w" else "w"
-        for m, v in MODELES.items():
-            if v[1] == autre:
-                self.assertNotIn('*Product: "(HP LaserJet Pro %s)"' % m, texte, "le PPD de l'autre famille ne doit pas être posé")
+        self.assertEqual(texte.count("\n*Product:"), 1, "un seul *Product : celui du modèle")
+        self.assertEqual(texte.count("\n*1284DeviceID:"), 1, "un seul 1284DeviceID : celui du modèle")
+        for m in MODELES:
+            if m != mdl:
+                self.assertNotIn('*Product: "(HP LaserJet Pro %s)"' % m, texte, "le PPD d'un autre modèle ne doit pas être posé")
 
 
 class TestInstallParModele(Base):
@@ -181,7 +192,7 @@ class TestInstallParModele(Base):
 
 
 def fabriquer(mdl):
-    fixture, famille, _, _, etat, uri = MODELES[mdl]
+    fixture, _, _, _, etat, uri = MODELES[mdl]
 
     def branchee(self):
         self.lpinfo(fixture)
@@ -243,20 +254,21 @@ class TestSansFileEtDesinstallation(Base):
             return []
         return sorted(os.listdir(self.ppd_systeme_dir))
 
-    def test_sans_modele_les_deux_familles(self):
+    def test_sans_modele_les_six_ppd(self):
         r = self.sans_file()
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
         self.assertEqual(self.ppds_poses(), sorted(PPD_SYSTEME.values()))
-        for mdl, (_, famille, _, _, _, _) in MODELES.items():
+        for mdl in MODELES:
             with self.subTest(modele=mdl):
-                self.assert_ppd_du_modele(lire(os.path.join(self.ppd_systeme_dir, PPD_SYSTEME[famille])), mdl)
+                self.assert_ppd_du_modele(lire(os.path.join(self.ppd_systeme_dir, PPD_SYSTEME[mdl])), mdl)
         self.assertEqual(self.modifs(), [], "aucune commande qui modifie CUPS")
         self.assertEqual([l for l in self.journal() if l[0] == "lpinfo"], [], "--sans-file ne cherche rien")
-        self.assertIn("M12 (natif arm64)", r.stdout)
+        for mdl in MODELES:
+            self.assertIn("HP LaserJet Pro %s (natif arm64)" % mdl, r.stdout)
         self.assertIn(os.path.join(self.dossier, "diagnostic.sh"), r.stdout)
 
     def test_avec_modele_un_seul_ppd(self):
-        for mdl, nom in (("M13cw", PPD_SYSTEME["w"]), ("M11a", PPD_SYSTEME["a"])):
+        for mdl, nom in (("M13cw", PPD_SYSTEME["M13cw"]), ("M11a", PPD_SYSTEME["M11a"])):
             with self.subTest(modele=mdl):
                 self.assertEqual(self.desinstaller().returncode, 0)
                 r = self.sans_file("--modele", mdl)
@@ -264,18 +276,18 @@ class TestSansFileEtDesinstallation(Base):
                 self.assertEqual(self.ppds_poses(), [nom])
                 self.assertIn("modèle             : %s" % mdl, r.stdout)
 
-    def test_un_fichier_etranger_sous_le_nom_de_l_une_des_familles_refuse_sans_rien_ecrire(self):
+    def test_un_fichier_etranger_sous_le_nom_de_l_un_des_six_refuse_sans_rien_ecrire(self):
         os.makedirs(self.ppd_systeme_dir)
-        etranger = os.path.join(self.ppd_systeme_dir, PPD_SYSTEME["a"])
+        etranger = os.path.join(self.ppd_systeme_dir, PPD_SYSTEME["M11a"])
         ecrire(etranger, '*PPD-Adobe: "4.3"\n*NickName: "Autre pilote"\n')
         r = self.sans_file()
         self.assertEqual(r.returncode, 73, r.stderr)
-        self.assertIn(PPD_SYSTEME["a"], r.stderr)
-        self.assertEqual(self.ppds_poses(), [PPD_SYSTEME["a"]], "le PPD de l'autre famille n'a pas été écrit non plus")
+        self.assertIn(PPD_SYSTEME["M11a"], r.stderr)
+        self.assertEqual(self.ppds_poses(), [PPD_SYSTEME["M11a"]], "les cinq autres PPD n'ont pas été écrits non plus")
         self.assertFalse(os.path.exists(self.dossier))
         self.assertEqual(lire(etranger), '*PPD-Adobe: "4.3"\n*NickName: "Autre pilote"\n')
 
-    def test_la_desinstallation_retire_les_deux_ppd_et_laisse_l_etranger(self):
+    def test_la_desinstallation_retire_les_six_ppd_et_laisse_l_etranger(self):
         self.assertEqual(self.sans_file().returncode, 0)
         autre = os.path.join(self.ppd_systeme_dir, "Autre_pilote.ppd")
         ecrire(autre, '*PPD-Adobe: "4.3"\n*NickName: "Autre pilote (pas à nous)"\n')
@@ -284,18 +296,18 @@ class TestSansFileEtDesinstallation(Base):
         self.assertEqual(self.ppds_poses(), ["Autre_pilote.ppd"])
         self.assertFalse(os.path.exists(self.dossier))
 
-    def test_la_desinstallation_retire_les_files_ajoutees_avec_l_un_ou_l_autre_ppd_jamais_la_file_hp(self):
+    def test_la_desinstallation_retire_les_files_ajoutees_avec_nos_ppd_jamais_la_file_hp(self):
         self.assertEqual(self.sans_file().returncode, 0)
         hp = "HP_LaserJet_Pro_M12a"
         ppd = os.path.join(self.tmp, "hp.ppd")
         ecrire(ppd, PPD_HP.format(hp=self.hpdir))
         self.cups("lpadmin", "-p", hp, "-E", "-v", "usb://HP/x", "-P", ppd)
-        for nom, fam in (("HP_LaserJet_Pro_M12w_3", "w"), ("HP_LaserJet_Pro_M12a_2", "a")):
-            self.cups("lpadmin", "-p", nom, "-E", "-v", "usb://HP/y", "-P", os.path.join(self.ppd_systeme_dir, PPD_SYSTEME[fam]))
+        for nom, mdl in (("HP_LaserJet_Pro_M13cw_3", "M13cw"), ("HP_LaserJet_Pro_M12a_2", "M12a")):
+            self.cups("lpadmin", "-p", nom, "-E", "-v", "usb://HP/y", "-P", os.path.join(self.ppd_systeme_dir, PPD_SYSTEME[mdl]))
         self.vider_journal()
         r = self.desinstaller()
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
-        for nom in ("HP_LaserJet_Pro_M12w_3", "HP_LaserJet_Pro_M12a_2"):
+        for nom in ("HP_LaserJet_Pro_M13cw_3", "HP_LaserJet_Pro_M12a_2"):
             self.assertNotEqual(self.cups("lpstat", "-p", nom).returncode, 0, nom)
         self.assertEqual(self.cups("lpstat", "-p", hp).returncode, 0, "la file HP est restée")
         for ligne in self.modifs():
@@ -305,14 +317,14 @@ class TestSansFileEtDesinstallation(Base):
 
 class TestMutationDuChoixDuPpd(Base):
     """LA règle principale : le MDL choisit le PPD. La vérification ci-dessous la contrôle pour les six modèles ; rejouée sur une
-    bibliothèque MUTÉE (les modèles « a » désignent le PPD « w »), elle doit échouer, sinon elle ne prouvait rien."""
+    bibliothèque MUTÉE (la M13cw désigne le PPD de la M12w, la M11a celui de la M12a), elle doit échouer, sinon elle ne prouvait rien."""
 
     def arbre(self, mutation=None):
         racine = os.path.join(self.tmp, "arbre")
         paquet = os.path.join(racine, "packaging")
         shutil.rmtree(racine, ignore_errors=True)
         os.makedirs(paquet)
-        for nom in ("install.sh", "uninstall.sh", "lib-m12w.sh", "diagnostic.sh", "m12w-natif.ppd", "m12a-natif.ppd"):
+        for nom in ("install.sh", "uninstall.sh", "lib-m12w.sh", "diagnostic.sh", *PPD_DEPOT.values()):
             shutil.copy(os.path.join(RACINE, "packaging", nom), paquet)
         ecrire(os.path.join(racine, "VERSION"), "1.0.0\n")
         if mutation is not None:
@@ -348,12 +360,19 @@ class TestMutationDuChoixDuPpd(Base):
     def test_la_verification_passe_sur_la_vraie_bibliotheque(self):
         self.assertEqual(self.ppds_choisis(self.arbre()), self.attendu())
 
-    def test_la_mutation_des_ppd_de_la_famille_a_est_detectee(self):
-        racine = self.arbre(lambda t: re.sub(r"(\|a\|[^|]*\|03f0:942a\|)m12a-natif\.ppd", r"\1m12w-natif.ppd", t))
+    def test_la_mutation_du_ppd_de_la_m13cw_est_detectee(self):
+        racine = self.arbre(lambda t: t.replace("|m13cw-natif.ppd|", "|m12w-natif.ppd|"))
         choisis = self.ppds_choisis(racine)
         self.assertNotEqual(choisis, self.attendu(), "la mutation devait changer le PPD choisi pour un modèle")
-        self.assertEqual(choisis["M12a"], "HP LaserJet Pro M12w", "la M12a recevrait le PPD de la M12w")
-        self.assertEqual(choisis["M12w"], "HP LaserJet Pro M12w", "les modèles de la famille w ne bougent pas")
+        self.assertEqual(choisis["M13cw"], "HP LaserJet Pro M12w", "la M13cw recevrait le PPD de la M12w")
+        for mdl in ("M12w", "M11w", "M12a", "M11a", "M13c"):
+            self.assertEqual(choisis[mdl], self.attendu()[mdl], "les autres modèles ne bougent pas")
+
+    def test_la_mutation_du_ppd_de_la_m11a_est_detectee(self):
+        racine = self.arbre(lambda t: t.replace("|m11a-natif.ppd|", "|m12a-natif.ppd|"))
+        choisis = self.ppds_choisis(racine)
+        self.assertEqual(choisis["M11a"], "HP LaserJet Pro M12a", "la M11a recevrait le PPD de la M12a")
+        self.assertEqual(choisis["M12a"], "HP LaserJet Pro M12a")
 
     def test_la_mutation_du_mot_entier_est_detectee(self):
         """Seconde règle, la reconnaissance du MDL dans l'URI : sans le mot entier, « M12wx » serait pris pour une M12w."""
@@ -364,6 +383,56 @@ class TestMutationDuChoixDuPpd(Base):
                               capture_output=True, text=True, env=dict(os.environ, M12W_TEST_SANS_ROOT="1")).stdout
         self.assertEqual(code, "M12w", "mutant : « M12wx » est pris pour une M12w, la vraie règle le refuse")
         self.assertEqual(bash('mdl_de_uri "usb://HP/HP%20LaserJet%20Pro%20M12wx"')[1], "")
+
+
+class TestMiseAJourDepuisLaV020(Base):
+    """Une machine qui a la v0.2.0 : ses files ont le PPD « famille » (trois `*Product`), ses PPD de Réglages aussi. Mettre à jour =
+    relancer l'installeur ; les noms de PPD de la M12w et de la M12a n'ont pas bougé, ceux des quatre autres modèles sont nouveaux."""
+
+    def ancien_ppd(self, mdl):
+        """Le PPD de la v0.2.0 pour ce modèle (celui de sa famille), avec le chemin du filtre de ce dossier d'installation."""
+        texte = lire(FIXTURE_V020[FAMILLE_V020[mdl]])
+        return texte.replace("/Library/Printers/pilote-hp-m12w/rastertom12w", self.dossier + "/rastertom12w")
+
+    def test_une_file_de_la_v020_recoit_le_ppd_exact_sans_etre_recreee(self):
+        for mdl in MODELES:
+            with self.subTest(modele=mdl):
+                self.desinstaller()
+                fixture, _, _, _, _, uri = MODELES[mdl]
+                self.lpinfo(fixture)
+                self.assertEqual(self.installe().returncode, 0)
+                chemin = os.path.join(self.ppd, self.file_de(mdl) + ".ppd")
+                # l'état d'une machine v0.2.0 : le PPD « famille » dans la file
+                ecrire(chemin, self.ancien_ppd(mdl))
+                self.assertEqual(lire(chemin).count("\n*Product:"), 3)
+                self.vider_journal()
+                r = self.installe()
+                self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+                self.assertIn("(mise à jour de notre file)", r.stdout)
+                self.assert_ppd_du_modele(self.ppd_de_la_file(mdl), mdl)
+                self.assertEqual(self.uri_de(self.file_de(mdl)), uri)
+                self.assertEqual([l for l in self.modifs() if l[0] == "lpadmin" and "-x" in l], [], "la file n'a pas été supprimée puis recréée")
+
+    def test_les_ppd_de_reglages_de_la_v020_sont_remplaces_et_les_quatre_nouveaux_poses(self):
+        os.makedirs(self.ppd_systeme_dir)
+        for mdl in ("M12w", "M12a"):
+            ecrire(os.path.join(self.ppd_systeme_dir, PPD_SYSTEME[mdl]), self.ancien_ppd(mdl))
+        r = self.installer("--sans-file")
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        self.assertEqual(sorted(os.listdir(self.ppd_systeme_dir)), sorted(PPD_SYSTEME.values()))
+        for mdl in MODELES:
+            self.assert_ppd_du_modele(lire(os.path.join(self.ppd_systeme_dir, PPD_SYSTEME[mdl])), mdl)
+
+    def test_la_desinstallation_retrouve_les_ppd_de_la_v020_comme_les_nouveaux(self):
+        os.makedirs(self.ppd_systeme_dir)
+        for mdl in ("M12w", "M12a"):
+            ecrire(os.path.join(self.ppd_systeme_dir, PPD_SYSTEME[mdl]), self.ancien_ppd(mdl))
+        # mise à jour partielle (un seul modèle) : la M12w est remplacée, le PPD de la v0.2.0 de la M12a reste tel quel
+        self.assertEqual(self.installer("--sans-file", "--modele", "M12w").returncode, 0)
+        self.assertEqual(lire(os.path.join(self.ppd_systeme_dir, PPD_SYSTEME["M12a"])), self.ancien_ppd("M12a"))
+        r = self.desinstaller()
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        self.assertEqual(os.listdir(self.ppd_systeme_dir), [], "les PPD de la v0.2.0 et le nouveau sont partis")
 
 
 if __name__ == "__main__":

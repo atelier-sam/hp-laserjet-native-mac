@@ -84,10 +84,10 @@ Le paquet n'a **pas de charge utile** : son dossier de scripts contient le filtr
 même PPD, même file `HP_LaserJet_Pro_M12w_natif`, mêmes garde-fous (la file HP existante n'est jamais modifiée).
 
 - **Une imprimante des six modèles est branchée en USB** : la file est créée.
-- **Aucune** (ou plusieurs) : `install.sh --sans-file` pose le filtre et les deux PPD, sans file. Les PPD sont aussi copiés dans
+- **Aucune** (ou plusieurs) : `install.sh --sans-file` pose le filtre et les six PPD, sans file. Les PPD sont aussi copiés dans
   `/Library/Printers/PPDs/Contents/Resources/`, d'où macOS les propose dans Réglages > Imprimantes > Ajouter (rubrique « Utiliser » >
-  « Sélectionner un logiciel »). La liste montre **deux entrées**, pas six : « HP LaserJet Pro M12w (natif arm64) » (M12w, M11w, M13cw) et
-  « HP LaserJet Pro M12 (natif arm64) » (M12a, M11a, M13c). Relancer le paquet, imprimante branchée, crée la file.
+  « Sélectionner un logiciel »). La liste montre **les six modèles**, chacun sous son nom : « HP LaserJet Pro M12w (natif arm64) »,
+  « … M11w … », « … M13cw … », « … M12a … », « … M11a … », « … M13c … ». Relancer le paquet, imprimante branchée, crée la file.
   `uninstall.sh` retire ce PPD, et aussi les files ajoutées ainsi (leur filtre disparaît avec lui), jamais la file HP.
 - Désinstaller : `sudo /Library/Printers/pilote-hp-m12w/uninstall.sh`, comme plus bas.
 
@@ -205,17 +205,27 @@ cupsd arme le filtre comme le vrai (`FAKECUPS_ARME` : `DEVICE_URI`, descripteur 
 Ce que seul le vrai cupsd prouve, et que la répétition ne couvre pas : l'exécution sous le bac à sable de cupsd,
 `root:wheel`, le journal de cupsd, et que le backend `socket` relaie bien sur le descripteur 3 ce que l'imprimante renvoie.
 
-## Les autres modèles de la famille (v0.2.0)
+## Les autres modèles de la famille (v0.2.0, un PPD par modèle depuis la v0.2.2)
 
 Six modèles USB sont reconnus, dans le tableau généré de `packaging/lib-m12w.sh` (source unique : les enregistrements `famille|` et
-`modele|` de `data/options-m12w.txt`) : M12w (testée), M12a, M11a, M11w, M13c, M13cw (**non testées**, même filtre). Deux PPD, comme
-chez HP : `HP_LaserJet_Pro_M12w_natif.ppd` (famille « w », USB `03f0:952a`) et `HP_LaserJet_Pro_M12a_natif.ppd` (famille « a »,
-`03f0:942a`).
+`modele|` de `data/options-m12w.txt`) : M12w (testée), M12a, M11a, M11w, M13c, M13cw (**non testées**, même filtre). Depuis la v0.2.2, **UN PPD
+PAR MODÈLE** (`cargo xtask ppd` en génère six, depuis la même table) : chacun porte le NickName (« HP LaserJet Pro M13cw (natif arm64) »,
+sans suffixe de révision), le `*Product` et le 1284DeviceID de son modèle, si bien que Réglages propose les six par leur nom. La v0.2.0 n'en
+avait que deux (un par identifiant USB, `03f0:952a` et `03f0:942a`), et un propriétaire de M13cw ou de M11a n'y trouvait pas son modèle.
+
+**Mise à jour depuis la v0.2.0 : les noms de PPD ne changent pas, on les garde.** Les PPD de la M12w et de la M12a gardent les noms
+`HP_LaserJet_Pro_M12w_natif.ppd` et `HP_LaserJet_Pro_M12a_natif.ppd` (ceux que la v0.2.0 posait) : ils sont simplement remplacés par la
+version exacte du modèle, et les quatre autres (`HP_LaserJet_Pro_M11w_natif.ppd`, `..._M13cw_...`, `..._M11a_...`, `..._M13c_...`) s'y ajoutent.
+Pour une file DÉJÀ créée (en v0.2.0 elle porte le PPD « famille » de ses trois `*Product`), il suffit de relancer l'installeur, imprimante
+branchée ou la file déjà là : `install.sh` reconnaît la file à nous, la garde et lui remplace son PPD par `lpadmin -P` (la file n'est ni
+supprimée ni recréée, son URI et ses réglages de file ne bougent pas), et la sortie dit « mise à jour de notre file ». Une file ajoutée par
+l'utilisateur dans Réglages avec l'ancien PPD continue de marcher telle quelle (le filtre et les options n'ont pas changé) ; elle n'a pas de
+raison d'être recréée. `uninstall.sh` retire les PPD à nous d'avant comme d'après (il cherche les six noms, à la marque « natif arm64 »).
 
 - `install.sh` cherche sur l'USB une imprimante dont le nom contient l'un des six modèles, en MOT ENTIER (le numéro de série n'est
   jamais lu) ; si plusieurs modèles différents sont branchés, il refuse (code 64) et demande `--modele MDL`. Il crée la file
-  `HP_LaserJet_Pro_<MDL>_natif` avec le PPD de la famille du modèle, et la file HP `HP_LaserJet_Pro_<MDL>` n'est jamais modifiée.
-- `--sans-file` seul pose les deux PPD ; avec `--modele MDL`, celui de la famille. `uninstall.sh` retire les deux, jamais la file HP.
+  `HP_LaserJet_Pro_<MDL>_natif` avec le PPD de ce modèle, et la file HP `HP_LaserJet_Pro_<MDL>` n'est jamais modifiée.
+- `--sans-file` seul pose les six PPD ; avec `--modele MDL`, celui du modèle. `uninstall.sh` retire ceux qui sont à nous, jamais la file HP.
 - `diagnostic.sh` reconnaît les six modèles (`--modele MDL` pour en imposer un) et écrit `untested model` pour les cinq autres.
 
 ## Diagnostic à coller dans une issue

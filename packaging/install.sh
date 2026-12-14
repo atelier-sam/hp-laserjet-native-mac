@@ -4,16 +4,17 @@
 #   sudo packaging/install.sh [--a-blanc] [--modele MDL] [--file NOM] [--dossier DIR] [--hp NOM] [--binaire CHEMIN] [--ppd CHEMIN]
 #                             [--uri URI | --en-attente | --sans-file]
 #
-# Les modèles servis (le filtre est le même ; seul le PPD change, un par identifiant USB, comme HP) : M12w, M11w, M13cw (PPD
-# m12w-natif.ppd, USB 03f0:952a) et M12a, M11a, M13c (m12a-natif.ppd, 03f0:942a). Seule la M12w a été imprimée sur papier. Le modèle (MDL)
+# Les modèles servis (le filtre est le même ; seul le PPD change, UN PAR MODÈLE depuis la v0.2.2 : packaging/<mdl>-natif.ppd) : M12w, M11w,
+# M13cw (USB 03f0:952a) et M12a, M11a, M13c (USB 03f0:942a). Seule la M12w a été imprimée sur papier. Le modèle (MDL)
 # est LU, jamais deviné, dans cet ordre : `--modele MDL` ; l'URI imposée ; la file HP ; l'imprimante branchée en USB (`lpinfo -v`) ; l'une
 # de nos files déjà là ; sinon la M12w. Les noms de files en dérivent (HP_LaserJet_Pro_<MDL>_natif, file HP HP_LaserJet_Pro_<MDL>) sauf
 # `--file` / `--hp`.
 #
 # `--sans-file` (le paquet .pkg le joue quand aucune imprimante n'est branchée) : pose le filtre, le marqueur et les PPD, mais ne crée AUCUNE
-# file. Sans `--modele` (ni `--ppd`), les PPD des DEUX familles sont posés ; avec, seulement celui du modèle. Ils sont copiés dans
-# /Library/Printers/PPDs/Contents/Resources/ : c'est là que macOS cherche les pilotes tiers, donc « HP LaserJet Pro M12w (natif arm64) » (ou
-# « … M12 … » pour M12a, M11a, M13c) est choisissable dans Réglages > Imprimantes > Ajouter, imprimante branchée, sans Terminal.
+# file. Sans `--modele` (ni `--ppd`), les SIX PPD sont posés ; avec, seulement celui du modèle. Ils sont copiés dans
+# /Library/Printers/PPDs/Contents/Resources/ : c'est là que macOS cherche les pilotes tiers, donc « HP LaserJet Pro M13cw (natif arm64) » (et
+# les cinq autres, chacun sous son nom) est choisissable dans Réglages > Imprimantes > Ajouter, sans Terminal. Les PPD de la M12w et de la M12a
+# gardent le nom de la v0.2.0 : relancer l'installeur les remplace, et celui d'une file existante est remplacé par `lpadmin -P` (mise à jour).
 # uninstall.sh retire ces PPD et les files ajoutées ainsi. Relancer sans `--sans-file`, imprimante branchée, crée la file.
 #
 # Ce que le script fait, et rien d'autre :
@@ -22,7 +23,7 @@
 #      un filtre « insecure », et /usr/libexec/cups/filter est sous SIP), et y copie uninstall.sh, lib-m12w.sh et diagnostic.sh : la
 #      désinstallation et le diagnostic se passent du dépôt (sudo /Library/Printers/pilote-hp-m12w/uninstall.sh ;
 #      /Library/Printers/pilote-hp-m12w/diagnostic.sh, en lecture seule) ;
-#   2. installe le PPD DU DÉPÔT du modèle (packaging/m12w-natif.ppd ou m12a-natif.ppd, `--ppd` pour un autre) : seul le chemin du filtre y
+#   2. installe le PPD DU DÉPÔT du modèle (packaging/<mdl>-natif.ppd, `--ppd` pour un autre) : seul le chemin du filtre y
 #      est remplacé, par `sed`, quand --dossier diffère du dossier par défaut (docs/PPD.md). Ni le PPD ni le pilote de HP ne sont lus ni
 #      nécessaires, et aucun python3 ;
 #   3. crée la file HP_LaserJet_Pro_<MDL>_natif. Son URI est LUE, jamais construite, dans cet ordre :
@@ -92,7 +93,7 @@ exiger_root
 # Le MDL (M12w, M12a, M11a, M11w, M13c, M13cw) choisit le PPD et les noms par défaut des files (HP_LaserJet_Pro_<MDL>[_natif]). Il est LU,
 # jamais deviné, dans cet ordre : --modele ; l'URI imposée par --uri ; la file HP (celle de --hp, ou la seule file HP aux noms par défaut) ;
 # l'imprimante branchée en USB (lpinfo -v) ; l'une de NOS files déjà là ; sinon la M12w, comme la v0.1.0. `--sans-file` sans --modele ne
-# lit rien : il pose les PPD des deux familles. La sonde USB n'est lancée qu'une fois, et seulement quand elle sert.
+# lit rien : il pose les six PPD. La sonde USB n'est lancée qu'une fois, et seulement quand elle sert.
 DECOUVERTE_FAITE=0
 TROUVEES=
 CODE_USB=1
@@ -123,7 +124,7 @@ elif [ "$URI_DONNEE" = 1 ]; then
     fi
 elif [ "$SANS_FILE" = 1 ]; then
     MDL=$MODELE_PAR_DEFAUT
-    SOURCE_MDL="aucun (--sans-file pose les PPD des deux familles)"
+    SOURCE_MDL="aucun (--sans-file pose les six PPD)"
 else
     MDL=
     if [ "$HP_DONNE" = 1 ] && file_existe "$HP"; then
@@ -176,7 +177,7 @@ fi
 [ "$FILE_DONNE" = 1 ] || FILE=$(file_defaut_de "$MDL")
 PPD_SYSTEME_NOM=$(ppd_systeme_de "$MDL") || echec 70 "le tableau des modèles de lib-m12w.sh n'a pas de PPD de Réglages pour $MDL"
 [ "$PPD_DONNE" = 1 ] || PPD_SRC=$ici/$(ppd_depot_de "$MDL")
-# Les PPD que --sans-file pose dans Réglages > Imprimantes : ceux des deux familles quand rien ne choisit un modèle, celui du modèle sinon.
+# Les PPD que --sans-file pose dans Réglages > Imprimantes : les six quand rien ne choisit un modèle, celui du modèle sinon.
 # Une ligne `source|nom dans Réglages` par PPD.
 if [ "$SANS_FILE" = 1 ] && [ -z "$MODELE" ] && [ "$PPD_DONNE" = 0 ]; then
     LISTE_PPD=
@@ -239,7 +240,7 @@ for f in uninstall.sh lib-m12w.sh diagnostic.sh; do
     [ -r "$ici/$f" ] || echec 66 "$ici/$f introuvable : install.sh se lance depuis un dossier packaging/ complet"
 done
 
-# Les PPD du dépôt (un pour la file ; un par famille avec --sans-file), avec le chemin du filtre de CE dossier. Un PPD qui n'est pas le
+# Les PPD du dépôt (un pour la file ; un par modèle avec --sans-file), avec le chemin du filtre de CE dossier. Un PPD qui n'est pas le
 # nôtre (celui de HP, par exemple) est refusé ici. $tmp/ppd-N.ppd est le Nᵉ de LISTE_PPD.
 nb_ppd=0
 while IFS='|' read -r src nom; do
@@ -454,7 +455,14 @@ FIN
         [ "$(droits_de "$DOSSIER/diagnostic.sh")" = "root:wheel 755" ] || echec 70 "droits du diagnostic : $(droits_de "$DOSSIER/diagnostic.sh") (root:wheel 755 attendu)"
     fi
     dire ""
-    dire "OK : filtre et PPD posés, aucune file créée. Réglages > Imprimantes > Ajouter, imprimante branchée : « HP LaserJet Pro M12w (natif arm64) » (M12w, M11w, M13cw) ou « HP LaserJet Pro M12 (natif arm64) » (M12a, M11a, M13c)."
+    # Les noms que Réglages > Imprimantes > Ajouter propose : celui de chaque PPD posé (le NickName), pris dans le tableau des modèles.
+    noms_poses=
+    for m in $(mdls_connus); do
+        case "$LISTE_PPD" in
+            *"|$(ppd_systeme_de "$m")"$'\n'*) noms_poses="$noms_poses« $(modele_champ "$m" 3) (natif arm64) » " ;;
+        esac
+    done
+    dire "OK : filtre et PPD posés, aucune file créée. Réglages > Imprimantes > Ajouter, rubrique Utiliser : ${noms_poses% }."
     dire "Diagnostic (lecture seule) : $DOSSIER/diagnostic.sh"
     dire "Retrait : sudo $DOSSIER/uninstall.sh"
     exit 0

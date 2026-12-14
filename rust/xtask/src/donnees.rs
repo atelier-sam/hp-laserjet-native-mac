@@ -7,7 +7,8 @@
 use std::collections::BTreeSet;
 
 /// Version du format que ce lecteur comprend (première ligne utile du fichier : `format|2`). Le 2 remplace l'enregistrement unique
-/// `modele|` du format 1 par des `famille|` (un PPD par identifiant USB) et des `modele|` rattachés à une famille.
+/// `modele|` du format 1 par des `famille|` (un PPD chacune) et des `modele|` rattachés à une famille. Depuis la v0.2.2 chaque `famille|`
+/// porte UN SEUL `modele|` (un PPD par modèle), le format reste le 2.
 pub const VERSION_FORMAT: u32 = 2;
 /// Plafond d'un nom d'option ou de choix : 47 octets (48 NUL compris, `M12W_PPD_NAME_MAX` de `src/ppdmin.h`). Dérivé de la
 /// constante de `m12w-core` : la valeur n'est écrite qu'à un endroit (R7), et `cargo xtask verifier` la recoupe avec le C.
@@ -52,13 +53,14 @@ pub struct Libelle {
     pub fr: String,
 }
 
-/// Une famille de modèles = UN PPD = UN identifiant USB (comme les `hpm11.ppd` et `hpm11w.ppd` de HP). Les noms qui suivent HP.
+/// Un PPD = UN modèle (v0.2.2 ; la v0.2.0 en faisait un par identifiant USB, comme les `hpm11.ppd` et `hpm11w.ppd` de HP). Plusieurs PPD
+/// partagent un même identifiant USB : le filtre est le même, c'est le NickName, le `*Product` et le 1284DeviceID qui distinguent le modèle.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Famille {
-    /// Clé courte de la famille (`w`, `a`), celle des `modele|`.
+    /// Clé courte du PPD (le MDL en minuscules : `m12w`), celle du `modele|`.
     pub cle: String,
     pub fabricant: String,
-    /// `*ModelName` du PPD, celui de HP : « HP LaserJet Pro M12 » pour `hpm11.ppd` (M12a, M11a, M13c), « ... M12w » pour `hpm11w.ppd`.
+    /// `*ModelName` du PPD : le nom du modèle (« HP LaserJet Pro M13cw »).
     pub nom: String,
     pub nom_court: String,
     /// `*PCFileName` (8.3 : la spécification PPD l'exige).
@@ -689,10 +691,7 @@ fn valider_modeles(d: &Donnees) -> Result<(), String> {
             Err(format!("deux familles partagent le même {quoi}"))
         }
     };
-    distincts(
-        d.familles.iter().map(|f| f.usb.clone()).collect(),
-        "VID:PID",
-    )?;
+    // Pas d'unicité du VID:PID : trois PPD partagent chaque identifiant USB (un par modèle de la famille matérielle).
     distincts(
         d.familles.iter().map(|f| f.fichier.clone()).collect(),
         "PPD commité",
@@ -741,9 +740,11 @@ fn valider_modeles(d: &Donnees) -> Result<(), String> {
                 f.cle, f.fichier
             ));
         }
-        if !d.modeles.iter().any(|m| m.famille == f.cle) {
+        // UN PPD PAR MODÈLE : le NickName, le `*Product` et le 1284DeviceID d'un PPD disent le modèle qu'on choisit dans Réglages.
+        let nb = d.modeles.iter().filter(|m| m.famille == f.cle).count();
+        if nb != 1 {
             return Err(format!(
-                "famille {} : aucun `modele|` ne s'y rattache",
+                "famille {} : {nb} `modele|` rattachés, un seul attendu (un PPD par modèle)",
                 f.cle
             ));
         }
@@ -1080,9 +1081,9 @@ mod tests {
     }
 
     #[test]
-    fn les_six_modeles_et_les_deux_familles_se_lisent() -> Result<(), String> {
+    fn les_six_modeles_et_les_six_ppd_se_lisent() -> Result<(), String> {
         let d = lire(FICHIER)?;
-        assert_eq!(d.familles.len(), 2);
+        assert_eq!(d.familles.len(), 6);
         let mdl: Vec<&str> = d.modeles.iter().map(Modele::mdl).collect();
         assert_eq!(mdl, ["M12w", "M11w", "M13cw", "M12a", "M11a", "M13c"]);
         // Un seul modèle a été imprimé sur papier.
@@ -1094,7 +1095,19 @@ mod tests {
             .collect();
         assert_eq!(testes, ["M12w"]);
         let usb: Vec<&str> = d.familles.iter().map(|f| f.usb.as_str()).collect();
-        assert_eq!(usb, ["03f0:952a", "03f0:942a"]);
+        assert_eq!(
+            usb,
+            [
+                "03f0:952a",
+                "03f0:952a",
+                "03f0:952a",
+                "03f0:942a",
+                "03f0:942a",
+                "03f0:942a"
+            ]
+        );
+        let cles: Vec<&str> = d.familles.iter().map(|f| f.cle.as_str()).collect();
+        assert_eq!(cles, ["m12w", "m11w", "m13cw", "m12a", "m11a", "m13c"]);
         Ok(())
     }
 
@@ -1102,9 +1115,10 @@ mod tests {
     fn un_modele_sans_famille_est_refuse() -> Result<(), String> {
         refuse(
             |t| {
+                // Un modèle de plus, rattaché à une famille qui n'existe pas (chaque PPD garde son modèle).
                 t.replace(
-                    "modele|a|HP LaserJet Pro M13c|",
-                    "modele|z|HP LaserJet Pro M13c|",
+                    "version|1.2",
+                    "modele|z|HP LaserJet Pro M14a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M14a|untested\nversion|1.2",
                 )
             },
             "famille « z » inconnue",
@@ -1112,15 +1126,42 @@ mod tests {
     }
 
     #[test]
-    fn deux_familles_au_meme_identifiant_usb_sont_refusees() -> Result<(), String> {
-        refuse(|t| t.replace("03f0:942a", "03f0:952a"), "même VID:PID")
+    fn deux_ppd_peuvent_partager_un_identifiant_usb() -> Result<(), String> {
+        // Trois PPD par identifiant USB : voulu (un PPD par modèle), donc jamais un refus.
+        let d = lire(FICHIER)?;
+        assert_eq!(
+            d.familles.iter().filter(|f| f.usb == "03f0:942a").count(),
+            3
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn un_ppd_qui_sert_deux_modeles_est_refuse() -> Result<(), String> {
+        refuse(
+            |t| t.replace("modele|m11a|", "modele|m12a|"),
+            "un seul attendu",
+        )
+    }
+
+    #[test]
+    fn un_ppd_sans_modele_est_refuse() -> Result<(), String> {
+        refuse(
+            |t| {
+                t.replace(
+                    "modele|m11a|HP LaserJet Pro M11a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M11a|untested\n",
+                    "",
+                )
+            },
+            "0 `modele|` rattachés",
+        )
     }
 
     #[test]
     fn un_mdl_en_double_est_refuse() -> Result<(), String> {
         refuse(
             |t| {
-                t.replace("modele|a|HP LaserJet Pro M11a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M11a|", "modele|a|HP LaserJet Pro M12A|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M12A|")
+                t.replace("modele|m11a|HP LaserJet Pro M11a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M11a|", "modele|m11a|HP LaserJet Pro M12A|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M12A|")
             },
             "existe déjà",
         )

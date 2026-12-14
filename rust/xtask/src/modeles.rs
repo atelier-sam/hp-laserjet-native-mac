@@ -101,12 +101,12 @@ mod tests {
         assert_eq!(
             lignes,
             [
-                "M12w|w|HP LaserJet Pro M12w|03f0:952a|m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd|tested",
-                "M11w|w|HP LaserJet Pro M11w|03f0:952a|m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd|untested",
-                "M13cw|w|HP LaserJet Pro M13cw|03f0:952a|m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd|untested",
-                "M12a|a|HP LaserJet Pro M12a|03f0:942a|m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd|untested",
-                "M11a|a|HP LaserJet Pro M11a|03f0:942a|m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd|untested",
-                "M13c|a|HP LaserJet Pro M13c|03f0:942a|m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd|untested",
+                "M12w|m12w|HP LaserJet Pro M12w|03f0:952a|m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd|tested",
+                "M11w|m11w|HP LaserJet Pro M11w|03f0:952a|m11w-natif.ppd|HP_LaserJet_Pro_M11w_natif.ppd|untested",
+                "M13cw|m13cw|HP LaserJet Pro M13cw|03f0:952a|m13cw-natif.ppd|HP_LaserJet_Pro_M13cw_natif.ppd|untested",
+                "M12a|m12a|HP LaserJet Pro M12a|03f0:942a|m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd|untested",
+                "M11a|m11a|HP LaserJet Pro M11a|03f0:942a|m11a-natif.ppd|HP_LaserJet_Pro_M11a_natif.ppd|untested",
+                "M13c|m13c|HP LaserJet Pro M13c|03f0:942a|m13c-natif.ppd|HP_LaserJet_Pro_M13c_natif.ppd|untested",
             ]
         );
         assert!(bloc.starts_with(DEBUT) && bloc.ends_with(FIN));

@@ -2,17 +2,15 @@
 *% GENERE par `cargo xtask ppd` depuis data/options-m12w.txt : ne pas modifier a la main.
 *% `cargo xtask verifier` refuse tout ecart avec une regeneration. Exigences et sources : docs/PPD.md.
 *FormatVersion: "4.3"
-*FileVersion: "1.1"
+*FileVersion: "1.2"
 *LanguageVersion: English
 *LanguageEncoding: ISOLatin1
 *PCFileName: "m12wnat.ppd"
 *Manufacturer: "HP"
 *Product: "(HP LaserJet Pro M12w)"
-*Product: "(HP LaserJet Pro M11w)"
-*Product: "(HP LaserJet Pro M13cw)"
 *ModelName: "HP LaserJet Pro M12w"
 *ShortNickName: "HP LaserJet M12w (arm64)"
-*NickName: "HP LaserJet Pro M12w (natif arm64), 1.1"
+*NickName: "HP LaserJet Pro M12w (natif arm64)"
 *PSVersion: "(3010.000) 0"
 *LanguageLevel: "3"
 *ColorDevice: False
@@ -21,8 +19,6 @@
 *Throughput: "20"
 *LandscapeOrientation: Plus90
 *1284DeviceID: "MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M12w"
-*1284DeviceID: "MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M11w"
-*1284DeviceID: "MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M13cw"
 *cupsVersion: 1.6
 *cupsManualCopies: False
 *cupsBackSide: "Rotated"

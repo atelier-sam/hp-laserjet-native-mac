@@ -755,7 +755,7 @@ class TestPresenceUsb(Monde):
         self.assertEqual(valeur(sortie, "imprimante branchée (ioreg)"), "indéterminé (ioreg absent ou en échec)")
 
     def test_un_autre_modele_de_la_famille_est_vu_et_dit_untested(self):
-        for mdl, famille in (("M12a", "a"), ("M11a", "a"), ("M13c", "a"), ("M11w", "w"), ("M13cw", "w")):
+        for mdl in ("M12a", "M11a", "M13c", "M11w", "M13cw"):
             with self.subTest(modele=mdl):
                 self.usb(registre(periph("HP LaserJet Pro " + mdl, "IOUSBHostDevice", "HP", "HP LaserJet Pro " + mdl, 1008, "AUTRE" + mdl)))
                 sortie = self.rapport("--complet").stdout
@@ -763,7 +763,7 @@ class TestPresenceUsb(Monde):
                 self.assertEqual(valeur(sortie, "modèle vu sur l'USB"), mdl)
                 self.assertEqual(valeur(sortie, "modèle").split(" (")[0], mdl)
                 self.assertIn("untested model", valeur(sortie, "état du modèle"))
-                self.assertEqual(valeur(sortie, "PPD attendu").split(" (")[0], "HP_LaserJet_Pro_M12%s_natif.ppd" % famille)
+                self.assertEqual(valeur(sortie, "PPD attendu").split(" (")[0], "HP_LaserJet_Pro_%s_natif.ppd" % mdl)
                 # les noms de file dérivent du modèle : celles de la M12w (installées par ce monde) ne sont plus celles qu'on cherche
                 self.assertEqual(valeur(sortie, "file neuve HP_LaserJet_Pro_%s_natif" % mdl), "absente")
                 self.assertEqual(valeur(sortie, "file HP HP_LaserJet_Pro_%s" % mdl), "absente")

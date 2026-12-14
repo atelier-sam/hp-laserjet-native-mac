@@ -1,7 +1,7 @@
 //! xtask : outillage du dépôt `pilote-hp-m12w`. Bibliothèque standard seule (voir `rust/Cargo.toml`).
 //!
 //! Commandes :
-//! - `cargo xtask ppd` : génère les PPD commités (un par famille : `packaging/m12w-natif.ppd`, `packaging/m12a-natif.ppd`) et le tableau
+//! - `cargo xtask ppd` : génère les PPD commités (un par modèle : `packaging/m12w-natif.ppd`, `packaging/m11w-natif.ppd`... six en tout) et le tableau
 //!   des modèles de `packaging/lib-m12w.sh`, depuis `data/options-m12w.txt` (les fichiers sont COMMITÉS) ;
 //! - `cargo xtask tuiles` : génère `rust/m12w-core/src/tuiles.rs` (les deux tuiles de tramage) depuis `src/halftone_tables.c`
 //!   (le fichier est COMMITÉ, ratification D11) ;

@@ -29,8 +29,8 @@ Apple's.
 | HP LaserJet Pro M11w | `03f0:952a` | Untested, please report |
 | HP LaserJet Pro M13cw | `03f0:952a` | Untested, please report |
 
-HP serves these six printers from two PPDs (`hpm11` and `hpm11w`) and the same filters. This project does the same: the five
-untested models get the same filter and a PPD derived the same way, with the model names and IEEE 1284 IDs HP lists. They have
+HP serves these six printers from two PPDs (`hpm11` and `hpm11w`) and the same filters. This project uses the same filter for all six
+and gives each model its own PPD (its own name, `*Product` and IEEE 1284 ID, as HP lists them), so every model is found by name. They have
 **not** been tried on a real printer. If you own one, [tell us how it went](https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/issues/new?template=printer_compat.yml)
 (working or not): that report is what moves a model to "tested".
 
@@ -43,7 +43,7 @@ untested models get the same filter and a PPD derived the same way, with the mod
 
 ## Quick start
 
-**One driver for the whole family**: the installer detects which printer is plugged in and picks the right model description (there are two, one per USB id: M12w / M11w / M13cw and M12a / M11a / M13c). If none is plugged in, choose your model in System Settings › Printers & Scanners › Add › Use: System Settings does not list six models but **two entries**, "HP LaserJet Pro M12w (natif arm64)" (for the M12w, M11w and M13cw) and "HP LaserJet Pro M12 (natif arm64)" (for the M12a, M11a and M13c).
+**One driver for the whole family**: the installer detects which printer is plugged in and picks that model's own description; if none is plugged in, choose your model in System Settings › Printers & Scanners › Add › Use: the list shows all six models, each under its own name ("HP LaserJet Pro M12w (natif arm64)", "... M11w ...", "... M13cw ...", "... M12a ...", "... M11a ...", "... M13c ...").
 
 ### 1. Download the signed installer (.pkg) from the latest Release
 

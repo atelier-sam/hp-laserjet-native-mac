@@ -34,12 +34,12 @@ export PATH
 # d'autres modèles que ceux dont le PPD parle. Seule la M12w a été imprimée sur papier (état « tested ») ; les cinq autres sont « untested ».
 # >>> TABLEAU DES MODELES : GENERE par `cargo xtask ppd` depuis data/options-m12w.txt, ne pas modifier a la main (`cargo xtask verifier` le refait).
 # MDL|famille|nom du modele|VID:PID USB|PPD du depot (dans packaging/)|PPD pose pour Reglages > Imprimantes|etat (tested ou untested)
-M12W_MODELES='M12w|w|HP LaserJet Pro M12w|03f0:952a|m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd|tested
-M11w|w|HP LaserJet Pro M11w|03f0:952a|m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd|untested
-M13cw|w|HP LaserJet Pro M13cw|03f0:952a|m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd|untested
-M12a|a|HP LaserJet Pro M12a|03f0:942a|m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd|untested
-M11a|a|HP LaserJet Pro M11a|03f0:942a|m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd|untested
-M13c|a|HP LaserJet Pro M13c|03f0:942a|m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd|untested'
+M12W_MODELES='M12w|m12w|HP LaserJet Pro M12w|03f0:952a|m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd|tested
+M11w|m11w|HP LaserJet Pro M11w|03f0:952a|m11w-natif.ppd|HP_LaserJet_Pro_M11w_natif.ppd|untested
+M13cw|m13cw|HP LaserJet Pro M13cw|03f0:952a|m13cw-natif.ppd|HP_LaserJet_Pro_M13cw_natif.ppd|untested
+M12a|m12a|HP LaserJet Pro M12a|03f0:942a|m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd|untested
+M11a|m11a|HP LaserJet Pro M11a|03f0:942a|m11a-natif.ppd|HP_LaserJet_Pro_M11a_natif.ppd|untested
+M13c|m13c|HP LaserJet Pro M13c|03f0:942a|m13c-natif.ppd|HP_LaserJet_Pro_M13c_natif.ppd|untested'
 # <<< FIN DU TABLEAU DES MODELES
 # Le modèle quand rien ne dit lequel (aucune imprimante branchée, aucune file, ni --modele) : la M12w, la seule éprouvée sur papier. C'est aussi
 # le comportement de la v0.1.0, qui ne connaissait qu'elle.
@@ -57,7 +57,7 @@ FILE_PAR_DEFAUT=HP_LaserJet_Pro_M12w_natif
 DOSSIER_PAR_DEFAUT=$RACINE_IMP/pilote-hp-m12w
 A_BLANC=0
 # Où macOS cherche les PPD de pilotes tiers quand on ajoute une imprimante dans Réglages > Imprimantes. `install.sh --sans-file` y pose le PPD
-# (c'est ce qui rend « HP LaserJet Pro M12w (natif arm64) » choisissable sans file ni Terminal) ; uninstall.sh le retire s'il est à nous.
+# (c'est ce qui rend « HP LaserJet Pro M13cw (natif arm64) » et ses cinq pareils choisissables sans file ni Terminal) ; uninstall.sh le retire s'il est à nous.
 # Dérivé de RACINE_IMP : les tests, qui déplacent RACINE_IMP, ne touchent donc jamais au vrai /Library.
 PPD_SYSTEME_DIR=${M12W_PPD_SYSTEME_DIR:-$RACINE_IMP/PPDs/Contents/Resources}
 # Le nom du PPD posé là pour le modèle choisi (install.sh le règle ; la M12w par défaut, comme dans la v0.1.0). Les autres sont dans le tableau.
@@ -311,7 +311,7 @@ uris_du_modele() { # uris_du_modele MDL
     return 0
 }
 
-# Les noms de PPD de Réglages distincts (un par famille), un par ligne.
+# Les noms de PPD de Réglages distincts (un par modèle), un par ligne.
 ppds_systeme_noms() { printf '%s\n' "$M12W_MODELES" | cut -d'|' -f6 | grep -v '^$' | sort -u; }
 
 # URI USB des modèles connus (les six), LUE dans la sortie de `lpinfo -v` (entrée standard), jamais construite (revue R15). Une ligne de
@@ -557,7 +557,7 @@ ppd_systeme_a_nous() { # ppd_systeme_a_nous [NOM]
     [ -f "$f" ] && [ ! -L "$f" ] && grep -Fq '(natif arm64)' "$f"
 }
 
-# Ceux des PPD de Réglages (un par famille) qui existent ET sont à nous, un nom par ligne.
+# Ceux des PPD de Réglages (un par modèle) qui existent ET sont à nous, un nom par ligne.
 ppds_systeme_a_nous() {
     local n
     for n in $(ppds_systeme_noms); do

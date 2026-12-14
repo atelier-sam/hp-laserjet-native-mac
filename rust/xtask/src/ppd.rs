@@ -222,7 +222,7 @@ fn groupe(
     Ok(())
 }
 
-/// Le PPD complet d'UNE famille (un identifiant USB). Toute incohérence des données est une erreur (jamais un PPD à moitié écrit).
+/// Le PPD complet d'UNE famille (un modèle). Toute incohérence des données est une erreur (jamais un PPD à moitié écrit).
 pub fn generer(d: &Donnees, f: &Famille) -> Result<String, String> {
     let mut s = String::new();
     let mut ligne = |t: &str| {
@@ -242,7 +242,7 @@ pub fn generer(d: &Donnees, f: &Famille) -> Result<String, String> {
     ligne("*LanguageEncoding: ISOLatin1");
     ligne(&format!("*PCFileName: \"{}\"", f.pc_file_name));
     ligne(&format!("*Manufacturer: \"{}\"", f.fabricant));
-    // Un `*Product` par modèle de la famille, comme HP : macOS rattache le PPD au périphérique par ce nom et par le 1284DeviceID.
+    // Le `*Product` du modèle, comme HP : macOS rattache le PPD au périphérique par ce nom et par le 1284DeviceID.
     let modeles: Vec<_> = d.modeles.iter().filter(|m| m.famille == f.cle).collect();
     for m in &modeles {
         ligne(&format!("*Product: \"({})\"", m.nom));
@@ -253,10 +253,9 @@ pub fn generer(d: &Donnees, f: &Famille) -> Result<String, String> {
         "*ShortNickName: \"{} {}\"",
         f.nom_court, d.marque.courte
     ));
-    ligne(&format!(
-        "*NickName: \"{} {}, {}\"",
-        f.nom, d.marque.longue, d.version
-    ));
+    // Sans « , 1.2 » à la fin : ce que Réglages > Imprimantes > Ajouter montre est ce nom, et la révision n'y apprend rien
+    // (elle reste dans `*FileVersion`, que le diagnostic lit).
+    ligne(&format!("*NickName: \"{} {}\"", f.nom, d.marque.longue));
     ligne("*PSVersion: \"(3010.000) 0\"");
     ligne("*LanguageLevel: \"3\"");
     ligne("*ColorDevice: False");
@@ -439,7 +438,7 @@ mod tests {
 
     const FICHIER: &str = include_str!("../../../data/options-m12w.txt");
 
-    /// Le PPD généré de la famille `cle` (`w` ou `a`).
+    /// Le PPD généré de la famille `cle` (le MDL en minuscules : `m12w`).
     fn ppd_de(cle: &str) -> Result<String, String> {
         let d = donnees::lire(FICHIER)?;
         let f = d
@@ -450,17 +449,21 @@ mod tests {
         generer(&d, f)
     }
 
+    /// Les six PPD, dans l'ordre du fichier de données.
+    const CLES: [&str; 6] = ["m12w", "m11w", "m13cw", "m12a", "m11a", "m13c"];
+
     #[test]
     fn la_generation_est_deterministe() -> Result<(), String> {
-        assert_eq!(ppd_de("w")?, ppd_de("w")?);
-        assert_eq!(ppd_de("a")?, ppd_de("a")?);
+        for cle in CLES {
+            assert_eq!(ppd_de(cle)?, ppd_de(cle)?);
+        }
         Ok(())
     }
 
     #[test]
     fn le_ppd_porte_la_marque_le_filtre_et_le_bac_auto_par_defaut() -> Result<(), String> {
-        let ppd = ppd_de("w")?;
-        assert!(ppd.contains("*NickName: \"HP LaserJet Pro M12w (natif arm64), 1.1\"\n"));
+        let ppd = ppd_de("m12w")?;
+        assert!(ppd.contains("*NickName: \"HP LaserJet Pro M12w (natif arm64)\"\n"));
         assert!(ppd.contains("*cupsFilter: \"application/vnd.cups-raster 100 /Library/Printers/pilote-hp-m12w/rastertom12w\"\n"));
         assert!(ppd.contains("*DefaultInputSlot: Auto\n"));
         assert!(ppd.contains("*InputSlot Auto/Automatic: \"<</MediaPosition 7>>setpagedevice\"\n"));
@@ -474,7 +477,7 @@ mod tests {
 
     #[test]
     fn le_ppd_n_a_ni_usbink_ni_commandes() -> Result<(), String> {
-        let ppd = ppd_de("w")?;
+        let ppd = ppd_de("m12w")?;
         assert!(!ppd.contains("usbink"));
         assert!(!ppd.contains("cupsCommands"));
         assert!(!ppd.contains("vnd.cups-command"));
@@ -483,7 +486,7 @@ mod tests {
 
     #[test]
     fn les_seize_contraintes_sont_ecrites_dans_les_deux_sens() -> Result<(), String> {
-        let ppd = ppd_de("w")?;
+        let ppd = ppd_de("m12w")?;
         let n = ppd
             .lines()
             .filter(|l| l.starts_with("*UIConstraints:"))
@@ -496,7 +499,7 @@ mod tests {
 
     #[test]
     fn le_ppd_ne_contient_que_de_l_ascii_hors_traductions() -> Result<(), String> {
-        let ppd = ppd_de("w")?;
+        let ppd = ppd_de("m12w")?;
         // LanguageEncoding est ISOLatin1 : le texte de base reste ASCII, seules les lignes `*fr.` portent des accents.
         let fautif = ppd
             .lines()
@@ -506,36 +509,57 @@ mod tests {
     }
 
     #[test]
-    fn un_product_et_un_1284_par_modele_comme_hp() -> Result<(), String> {
-        let w = ppd_de("w")?;
-        for m in ["M12w", "M11w", "M13cw"] {
-            assert!(w.contains(&format!("*Product: \"(HP LaserJet Pro {m})\"\n")));
-            assert!(w.contains(&format!(
-                "*1284DeviceID: \"MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro {m}\"\n"
+    fn chaque_ppd_porte_le_nom_le_product_et_le_1284_de_son_seul_modele() -> Result<(), String> {
+        for (cle, mdl, pc) in [
+            ("m12w", "M12w", "m12wnat.ppd"),
+            ("m11w", "M11w", "m11wnat.ppd"),
+            ("m13cw", "M13cw", "m13cwnat.ppd"),
+            ("m12a", "M12a", "m12anat.ppd"),
+            ("m11a", "M11a", "m11anat.ppd"),
+            ("m13c", "M13c", "m13cnat.ppd"),
+        ] {
+            let ppd = ppd_de(cle)?;
+            let nom = format!("HP LaserJet Pro {mdl}");
+            assert!(ppd.contains(&format!("*Product: \"({nom})\"\n")), "{cle}");
+            assert!(ppd.contains(&format!("*ModelName: \"{nom}\"\n")), "{cle}");
+            assert!(
+                ppd.contains(&format!("*NickName: \"{nom} (natif arm64)\"\n")),
+                "{cle}"
+            );
+            assert!(
+                ppd.contains(&format!("*ShortNickName: \"HP LaserJet {mdl} (arm64)\"\n")),
+                "{cle}"
+            );
+            assert!(ppd.contains(&format!(
+                "*1284DeviceID: \"MANUFACTURER:Hewlett-Packard;MODEL:{nom}\"\n"
             )));
+            assert!(ppd.contains(&format!("*PCFileName: \"{pc}\"\n")), "{cle}");
+            // Un seul `*Product` et un seul 1284DeviceID, et le suffixe de révision du NickName n'y est plus.
+            assert_eq!(ppd.matches("\n*Product:").count(), 1, "{cle}");
+            assert_eq!(ppd.matches("\n*1284DeviceID:").count(), 1, "{cle}");
+            assert!(!ppd.contains("natif arm64), "), "{cle}");
         }
-        assert!(w.contains("*ModelName: \"HP LaserJet Pro M12w\"\n"));
-        assert!(w.contains("*PCFileName: \"m12wnat.ppd\"\n"));
-        let a = ppd_de("a")?;
-        for m in ["M12a", "M11a", "M13c"] {
-            assert!(a.contains(&format!("*Product: \"(HP LaserJet Pro {m})\"\n")));
-            assert!(a.contains(&format!(
-                "*1284DeviceID: \"MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro {m}\"\n"
-            )));
-        }
-        // HP appelle cette famille « M12 » tout court (hpm11.ppd) : le nom suit HP, la file porte le MDL réel.
-        assert!(a.contains("*ModelName: \"HP LaserJet Pro M12\"\n"));
-        assert!(a.contains("*ShortNickName: \"HP LaserJet M12 (arm64)\"\n"));
-        assert!(a.contains("*NickName: \"HP LaserJet Pro M12 (natif arm64), 1.1\"\n"));
-        assert!(a.contains("*PCFileName: \"m12anat.ppd\"\n"));
-        // Aucun modèle de l'autre famille ne fuit dans un PPD.
-        assert!(!a.contains("M12w") && !a.contains("M11w") && !a.contains("M13cw"));
-        assert!(!w.contains("M12a") && !w.contains("M11a") && !w.contains("M13c\""));
         Ok(())
     }
 
     #[test]
-    fn les_deux_ppd_ne_different_que_par_l_identite() -> Result<(), String> {
+    fn les_six_ppd_ont_des_noms_distincts_pour_reglages() -> Result<(), String> {
+        let mut vus = std::collections::BTreeSet::new();
+        for cle in CLES {
+            let ppd = ppd_de(cle)?;
+            let nick = ppd
+                .lines()
+                .find(|l| l.starts_with("*NickName:"))
+                .ok_or("NickName absent")?
+                .to_string();
+            assert!(vus.insert(nick), "NickName en double pour {cle}");
+        }
+        assert_eq!(vus.len(), 6);
+        Ok(())
+    }
+
+    #[test]
+    fn les_six_ppd_ne_different_que_par_l_identite() -> Result<(), String> {
         // Le filtre ne connaît pas le modèle : tout ce qui n'est pas un nom ou un identifiant est identique d'une famille à l'autre.
         const IDENTITE: [&str; 6] = [
             "*PCFileName:",
@@ -551,7 +575,10 @@ mod tests {
                 .map(str::to_string)
                 .collect()
         };
-        assert_eq!(sans_identite(&ppd_de("w")?), sans_identite(&ppd_de("a")?));
+        let reference = sans_identite(&ppd_de("m12w")?);
+        for cle in CLES {
+            assert_eq!(reference, sans_identite(&ppd_de(cle)?), "{cle}");
+        }
         Ok(())
     }
 }

@@ -55,9 +55,15 @@ codesign --force --options runtime --timestamp --identifier "$ID.rastertom12w" -
 codesign --verify --strict "$OUT/scripts/rastertom12w"
 
 # 2. The scripts folder: postinstall + the filter + install.sh and what it needs (same layout as the repo: it reads $ici/../VERSION): the
-# library, uninstall.sh, diagnostic.sh (install.sh lays it down in /Library/Printers/pilote-hp-m12w/) and one PPD per USB id (w and a families).
+# library, uninstall.sh, diagnostic.sh (install.sh lays it down in /Library/Printers/pilote-hp-m12w/) and one PPD per model (six).
 cp "$ici/scripts/postinstall" "$OUT/scripts/postinstall"
-for f in install.sh uninstall.sh lib-m12w.sh diagnostic.sh m12w-natif.ppd m12a-natif.ppd; do cp "$racine/packaging/$f" "$OUT/scripts/packaging/$f"; done
+for f in install.sh uninstall.sh lib-m12w.sh diagnostic.sh; do cp "$racine/packaging/$f" "$OUT/scripts/packaging/$f"; done
+# The six PPD (one per model: m12w, m11w, m13cw, m12a, m11a, m13c). A glob, so a model added to the table needs no edit here; the count is
+# checked against the table of models, so a PPD that went missing stops the build instead of shipping a package that cannot install it.
+nb_ppd=0
+for f in "$racine"/packaging/*-natif.ppd; do cp "$f" "$OUT/scripts/packaging/"; nb_ppd=$((nb_ppd + 1)); done
+nb_modeles=$(sed -n "/^M12W_MODELES='/,/^# <<< FIN/p" "$racine/packaging/lib-m12w.sh" | grep -c '^[^#].*|.*|.*|.*|.*|')
+[ "$nb_ppd" -gt 0 ] && [ "$nb_ppd" -eq "$nb_modeles" ] || { echo "$nb_ppd PPD for $nb_modeles models in lib-m12w.sh: refusing to build" >&2; exit 65; }
 printf '%s\n' "$VERSION" > "$OUT/scripts/VERSION"
 chmod 0755 "$OUT/scripts/postinstall" "$OUT/scripts/rastertom12w" "$OUT/scripts/packaging/install.sh" "$OUT/scripts/packaging/uninstall.sh" "$OUT/scripts/packaging/diagnostic.sh"
 # No extended attributes (com.apple.provenance, quarantine…) in the scripts folder: they would travel as `._*` AppleDouble files.

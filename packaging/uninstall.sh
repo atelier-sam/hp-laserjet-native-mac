@@ -96,7 +96,7 @@ if [ "$dossier_present" = 1 ] && [ -n "$nom_marque" ] && [ "$nom_marque" != "$FI
 fi
 # Les PPD que `install.sh --sans-file` a posés pour Réglages > Imprimantes, et les files que l'utilisateur a ajoutées avec lui (nom choisi par
 # macOS) : sans le filtre elles ne pourraient plus rien imprimer, elles partent avec lui. Seules celles qui sont À NOUS (files_a_nous_autres).
-# Les PPD de Réglages sont ceux des deux familles (M12w/M11w/M13cw et M12a/M11a/M13c) : tous ceux qui sont à nous partent.
+# Les PPD de Réglages sont les six (un par modèle ; ceux de la M12w et de la M12a ont le nom de la v0.2.0, qu'une machine non mise à jour porte encore) : tous ceux qui sont à nous partent.
 ppds_a_retirer=$(ppds_systeme_a_nous)
 retire_ppd=0
 [ -z "$ppds_a_retirer" ] || retire_ppd=1

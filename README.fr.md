@@ -31,9 +31,9 @@ restent ceux d'Apple.
 | HP LaserJet Pro M11w | `03f0:952a` | Non testée, merci de nous dire (untested — please report) |
 | HP LaserJet Pro M13cw | `03f0:952a` | Non testée, merci de nous dire (untested — please report) |
 
-HP sert ces six imprimantes avec deux PPD (`hpm11` et `hpm11w`) et les mêmes filtres. Ce projet fait pareil : les cinq modèles non
-testés reçoivent le même filtre et un PPD dérivé de la même façon, avec les noms de modèle et les identifiants IEEE 1284 que HP
-déclare. Ils n'ont **pas** été essayés sur une vraie imprimante. Si tu en as une, [dis-nous comment ça s'est passé](https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/issues/new?template=printer_compat.yml)
+HP sert ces six imprimantes avec deux PPD (`hpm11` et `hpm11w`) et les mêmes filtres. Ce projet garde le même filtre pour les six et
+donne à chaque modèle son propre PPD (son nom, son `*Product` et son identifiant IEEE 1284, tels que HP les déclare) : chaque modèle se
+trouve par son nom. Ils n'ont **pas** été essayés sur une vraie imprimante. Si tu en as une, [dis-nous comment ça s'est passé](https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/issues/new?template=printer_compat.yml)
 (que ça marche ou non) : c'est ce retour qui fait passer un modèle à « testé ».
 
 ## Autres modèles HP LaserJet
@@ -45,7 +45,7 @@ déclare. Ils n'ont **pas** été essayés sur une vraie imprimante. Si tu en as
 
 ## Démarrage rapide
 
-**Un seul pilote pour toute la famille** : l'installeur détecte l'imprimante branchée et choisit la bonne description de modèle (il y en a deux, une par identifiant USB : M12w / M11w / M13cw et M12a / M11a / M13c). Si aucune n'est branchée, choisis ton modèle dans Réglages Système › Imprimantes et scanners › Ajouter › Utiliser : les Réglages ne listent pas six modèles mais **deux entrées**, « HP LaserJet Pro M12w (natif arm64) » (pour la M12w, la M11w et la M13cw) et « HP LaserJet Pro M12 (natif arm64) » (pour la M12a, la M11a et la M13c).
+**Un seul pilote pour toute la famille** : l'installeur détecte l'imprimante branchée et choisit la description de CE modèle ; si aucune n'est branchée, choisis ton modèle dans Réglages Système › Imprimantes et scanners › Ajouter › Utiliser : la liste montre les six modèles, chacun sous son nom (« HP LaserJet Pro M12w (natif arm64) », « ... M11w ... », « ... M13cw ... », « ... M12a ... », « ... M11a ... », « ... M13c ... »).
 
 ### 1. Télécharger l'installeur signé (.pkg) depuis la dernière Release
 

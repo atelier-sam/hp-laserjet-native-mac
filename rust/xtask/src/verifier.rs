@@ -2,7 +2,7 @@
 //!
 //! Plusieurs familles de contrôles, toutes SANS réseau et sans rien exécuter du C :
 //!
-//! 1. chaque PPD commité (un par famille de modèles : `packaging/m12w-natif.ppd`, `packaging/m12a-natif.ppd`) et le tableau des modèles
+//! 1. chaque PPD commité (un par modèle : `packaging/m12w-natif.ppd`, `packaging/m11w-natif.ppd`, ... six en tout) et le tableau des modèles
 //!    de `packaging/lib-m12w.sh` sont octet pour octet ce que `cargo xtask ppd` régénère depuis `data/options-m12w.txt` (aucune
 //!    retouche à la main, aucune donnée modifiée sans régénération) ;
 //! 2. les formats du fichier de données sont ceux de `PAPIERS[]` dans `src/page.c`, lus comme du texte (aucune des deux
@@ -776,7 +776,11 @@ mod tests {
 
     const DONNEES: &str = include_str!("../../../data/options-m12w.txt");
     const PPD: &[u8] = include_bytes!("../../../packaging/m12w-natif.ppd");
+    const PPD_M11W: &[u8] = include_bytes!("../../../packaging/m11w-natif.ppd");
+    const PPD_M13CW: &[u8] = include_bytes!("../../../packaging/m13cw-natif.ppd");
     const PPD_A: &[u8] = include_bytes!("../../../packaging/m12a-natif.ppd");
+    const PPD_M11A: &[u8] = include_bytes!("../../../packaging/m11a-natif.ppd");
+    const PPD_M13C: &[u8] = include_bytes!("../../../packaging/m13c-natif.ppd");
     const LIB_SH: &str = include_str!("../../../packaging/lib-m12w.sh");
     const PAGE_C: &str = include_str!("../../../src/page.c");
     const PPDMIN_C: &str = include_str!("../../../src/ppdmin.c");
@@ -798,7 +802,7 @@ mod tests {
     fn avec<'a>(donnees: &'a str, ppd: &'a [u8], page_c: &'a str) -> Sources<'a> {
         Sources {
             donnees,
-            ppds: vec![ppd, PPD_A],
+            ppds: vec![ppd, PPD_M11W, PPD_M13CW, PPD_A, PPD_M11A, PPD_M13C],
             lib_sh: LIB_SH,
             page_c,
             ppdmin_c: PPDMIN_C,
@@ -1324,12 +1328,19 @@ mod tests {
     }
 
     #[test]
-    fn le_ppd_de_la_famille_a_est_controle_comme_celui_de_la_famille_w() {
+    fn chaque_ppd_est_controle_comme_celui_de_la_m12w() {
         let ppd_a = String::from_utf8_lossy(PPD_A)
-            .replace("HP LaserJet Pro M11a)", "HP LaserJet Pro M11b)");
+            .replace("HP LaserJet Pro M12a)", "HP LaserJet Pro M12b)");
         assert_ne!(ppd_a.as_bytes(), PPD_A);
         let mut s = avec(DONNEES, PPD, PAGE_C);
-        s.ppds = vec![PPD, ppd_a.as_bytes()];
+        s.ppds = vec![
+            PPD,
+            PPD_M11W,
+            PPD_M13CW,
+            ppd_a.as_bytes(),
+            PPD_M11A,
+            PPD_M13C,
+        ];
         let constats = controler_textes(&s);
         assert!(
             constats
@@ -1350,11 +1361,14 @@ mod tests {
     fn un_modele_ajoute_aux_donnees_sans_regeneration_est_refuse() {
         // Le modèle existe dans les données, mais ni les PPD ni le tableau du shell ne l'ont reçu.
         let donnees = DONNEES.replace(
-            "version|1.1",
-            "modele|a|HP LaserJet Pro M14a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M14a|untested\nversion|1.1",
+            "version|1.2",
+            "famille|m14a|HP|HP LaserJet Pro M14a|HP LaserJet M14a|m14anat.ppd|03f0:942a|packaging/m14a-natif.ppd|HP_LaserJet_Pro_M14a_natif.ppd\nmodele|m14a|HP LaserJet Pro M14a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M14a|untested\nversion|1.2",
         );
         assert_ne!(donnees, DONNEES);
-        let constats = controler_textes(&avec(&donnees, PPD, PAGE_C));
+        let mut s = avec(&donnees, PPD, PAGE_C);
+        // Le septième PPD (celui de la M14a) n'existe pas encore : on fournit un PPD qui n'est pas le sien.
+        s.ppds.push(PPD);
+        let constats = controler_textes(&s);
         assert!(
             constats
                 .iter()
@@ -1365,7 +1379,7 @@ mod tests {
         assert!(
             constats
                 .iter()
-                .any(|c| c.contains("packaging/m12a-natif.ppd") && c.contains("diverge")),
+                .any(|c| c.contains("packaging/m14a-natif.ppd") && c.contains("diverge")),
             "{constats:?}"
         );
     }
@@ -1373,8 +1387,8 @@ mod tests {
     #[test]
     fn une_ligne_du_tableau_des_modeles_retouchee_a_la_main_est_refusee() {
         let lib = LIB_SH.replace(
-            "M11a|a|HP LaserJet Pro M11a|03f0:942a",
-            "M11a|a|HP LaserJet Pro M11a|03f0:952a",
+            "M11a|m11a|HP LaserJet Pro M11a|03f0:942a",
+            "M11a|m11a|HP LaserJet Pro M11a|03f0:952a",
         );
         assert_ne!(lib, LIB_SH);
         let mut s = avec(DONNEES, PPD, PAGE_C);

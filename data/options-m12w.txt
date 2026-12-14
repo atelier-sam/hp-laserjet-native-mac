@@ -1,7 +1,7 @@
 # options-m12w.txt : SOURCE UNIQUE des modèles (HP LaserJet Pro M11/M12/M13) et des options du PPD pour le filtre natif.
 #
 # Qui le lit :
-#   - `cargo xtask ppd` en tire les PPD commités (un par famille, voir `famille|` plus bas) ET le tableau des modèles que lit le shell
+#   - `cargo xtask ppd` en tire les PPD commités (un par modèle, voir `famille|` plus bas) ET le tableau des modèles que lit le shell
 #     (bloc délimité de packaging/lib-m12w.sh) ; `cargo xtask verifier` refait cette génération et refuse toute différence, et compare
 #     les tailles de papier à la table PAPIERS[] de src/page.c ;
 #   - le cœur Rust du filtre (m12w-core, PR-B) relira CE fichier tel quel pour ses tables (DMPAPER, mode de résolution,
@@ -21,20 +21,26 @@
 
 format|2
 
-# Les modèles. UN PPD par identifiant USB, comme HP (famille « M11-M13 » : une PPD sans fil, une filaire) ; le filtre est le même pour tous et ne
-# connaît pas le modèle. Les noms et les identifiants IEEE 1284 sont ceux de HP (des FAITS d'identification, nécessaires pour que macOS rattache
-# le PPD au bon périphérique) ; le reste du PPD est écrit pour ce dépôt.
+# Les modèles. UN PPD PAR MODÈLE (six) : chaque PPD porte le NickName, le `*Product` et le 1284DeviceID de SON modèle, de sorte que Réglages >
+# Imprimantes > Ajouter propose les six par leur nom. Le filtre est le même pour tous et ne connaît pas le modèle ; les deux identifiants USB
+# (03f0:952a pour M12w / M11w / M13cw, 03f0:942a pour M12a / M11a / M13c) sont donc partagés par trois PPD chacun. Les noms et les identifiants
+# IEEE 1284 sont ceux de HP (des FAITS d'identification, nécessaires pour que macOS rattache le PPD au bon périphérique) ; le reste du PPD est
+# écrit pour ce dépôt. Les noms de PPD de la M12w et de la M12a sont ceux de la v0.2.0 (leurs files existantes les retrouvent).
 # famille|clé|fabricant|ModelName|nom court|PCFileName (8.3)|VID:PID USB|PPD commité|nom du PPD posé pour Réglages > Imprimantes
-famille|w|HP|HP LaserJet Pro M12w|HP LaserJet M12w|m12wnat.ppd|03f0:952a|packaging/m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd
-famille|a|HP|HP LaserJet Pro M12|HP LaserJet M12|m12anat.ppd|03f0:942a|packaging/m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd
+famille|m12w|HP|HP LaserJet Pro M12w|HP LaserJet M12w|m12wnat.ppd|03f0:952a|packaging/m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd
+famille|m11w|HP|HP LaserJet Pro M11w|HP LaserJet M11w|m11wnat.ppd|03f0:952a|packaging/m11w-natif.ppd|HP_LaserJet_Pro_M11w_natif.ppd
+famille|m13cw|HP|HP LaserJet Pro M13cw|HP LaserJet M13cw|m13cwnat.ppd|03f0:952a|packaging/m13cw-natif.ppd|HP_LaserJet_Pro_M13cw_natif.ppd
+famille|m12a|HP|HP LaserJet Pro M12a|HP LaserJet M12a|m12anat.ppd|03f0:942a|packaging/m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd
+famille|m11a|HP|HP LaserJet Pro M11a|HP LaserJet M11a|m11anat.ppd|03f0:942a|packaging/m11a-natif.ppd|HP_LaserJet_Pro_M11a_natif.ppd
+famille|m13c|HP|HP LaserJet Pro M13c|HP LaserJet M13c|m13cnat.ppd|03f0:942a|packaging/m13c-natif.ppd|HP_LaserJet_Pro_M13c_natif.ppd
 # modele|clé de la famille|nom du modèle (dernier mot = MDL, ex. M12w)|identifiant IEEE 1284|état (tested = imprimé sur papier ; untested = jamais vu sur le matériel)
-modele|w|HP LaserJet Pro M12w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M12w|tested
-modele|w|HP LaserJet Pro M11w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M11w|untested
-modele|w|HP LaserJet Pro M13cw|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M13cw|untested
-modele|a|HP LaserJet Pro M12a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M12a|untested
-modele|a|HP LaserJet Pro M11a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M11a|untested
-modele|a|HP LaserJet Pro M13c|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M13c|untested
-version|1.1
+modele|m12w|HP LaserJet Pro M12w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M12w|tested
+modele|m11w|HP LaserJet Pro M11w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M11w|untested
+modele|m13cw|HP LaserJet Pro M13cw|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M13cw|untested
+modele|m12a|HP LaserJet Pro M12a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M12a|untested
+modele|m11a|HP LaserJet Pro M11a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M11a|untested
+modele|m13c|HP LaserJet Pro M13c|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M13c|untested
+version|1.2
 # marque|suffixe du nom (long)|suffixe du nom court. packaging/lib-m12w.sh (`est_a_nous`) reconnaît nos files au suffixe long.
 marque|(natif arm64)|(arm64)
 # Chemin d'installation par défaut du filtre : docs/PPD.md §Chemin du filtre (substitution par `sed` si --dossier diffère).

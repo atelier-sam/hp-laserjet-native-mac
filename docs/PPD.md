@@ -1,11 +1,13 @@
 # Le PPD natif de la M12w (et des cinq modèles voisins)
 
-**v0.2.0 : deux PPD, comme HP.** `packaging/m12w-natif.ppd` (famille « w » : M12w, M11w, M13cw ; `*ModelName` « HP LaserJet Pro M12w ») et
-`packaging/m12a-natif.ppd` (famille « a » : M12a, M11a, M13c ; « HP LaserJet Pro M12 »), tous deux générés par `cargo xtask ppd` depuis
-les enregistrements `famille|` et `modele|` de `data/options-m12w.txt`. Chaque PPD porte les trois `*Product` et les trois `*1284DeviceID`
-de HP pour sa famille. La même commande écrit le tableau des modèles de `packaging/lib-m12w.sh` (entre `# >>> TABLEAU DES MODELES` et
+**v0.2.2 : un PPD par modèle.** `packaging/m12w-natif.ppd`, `m11w-natif.ppd`, `m13cw-natif.ppd`, `m12a-natif.ppd`, `m11a-natif.ppd` et
+`m13c-natif.ppd`, tous générés par `cargo xtask ppd` depuis les enregistrements `famille|` et `modele|` de `data/options-m12w.txt` (un
+`modele|` par `famille|`, imposé par le lecteur ; les identifiants USB `03f0:952a` et `03f0:942a` sont partagés par trois PPD chacun).
+Chaque PPD porte le `*ModelName`, le `*NickName` (« HP LaserJet Pro M13cw (natif arm64) », sans suffixe de révision : `*FileVersion` le
+porte), le `*Product` et le `*1284DeviceID` de SON modèle, comme les PPD par modèle de HP quand ils existent. La v0.2.0 en avait deux (un par
+identifiant USB, avec trois `*Product`), ce qui ne laissait que deux entrées dans Réglages. La même commande écrit le tableau des modèles de `packaging/lib-m12w.sh` (entre `# >>> TABLEAU DES MODELES` et
 `# <<< FIN DU TABLEAU DES MODELES`) que lisent l'installeur, le désinstalleur et le diagnostic ; `cargo xtask verifier` refuse tout écart.
-Seule la M12w a été essayée sur papier. Le reste de cette page décrit le PPD de la M12w ; l'autre en diffère par ces seules lignes.
+Seule la M12w a été essayée sur papier. Le reste de cette page décrit le PPD de la M12w ; les cinq autres en diffèrent par ces seules lignes d'identité (`*PCFileName`, `*Product`, `*ModelName`, `*ShortNickName`, `*NickName`, `*1284DeviceID`).
 
 `packaging/m12w-natif.ppd` est le PPD de la file d'impression du filtre natif. Il est **écrit pour ce dépôt** et **commité**.
 Ce n'est plus une copie retouchée du PPD de HP : `packaging/derive-ppd.py`, qui jouait ce rôle, est **retiré** (l'installeur v2
@@ -47,7 +49,7 @@ Pour ajouter une langue ou une colonne : passer à `format|2` (voir §Langues). 
 | 1 | La ligne `*cupsFilter:` du raster vise NOTRE binaire, par chemin absolu | `*cupsFilter: "application/vnd.cups-raster 100 /Library/Printers/pilote-hp-m12w/rastertom12w"` (une seule ligne de filtre) | `verifier` (PPD = régénération de `filtre\|...`) ; contrat `est_a_nous` de `lib-m12w.sh` (même chemin relu par `filtre_raster_du_ppd`) |
 | 2 | Pas de filtre de commande `usbink` (niveaux d'encre, hors V1) | absent : le générateur n'écrit aucun `application/vnd.cups-command` | test `ppd::le_ppd_n_a_ni_usbink_ni_commandes` ; `verifier` |
 | 3 | Pas de ligne `*cupsCommands:` | absente, même raison (une commande ne doit jamais viser un filtre absent) | idem |
-| 4 | `*NickName` et `*ShortNickName` suffixés, pour distinguer notre file dans les dialogues | `HP LaserJet Pro M12w (natif arm64), 1.0` et `HP LaserJet M12w (arm64)` | test `ppd::le_ppd_porte_la_marque...` ; `est_a_nous` cherche `(natif arm64)` |
+| 4 | `*NickName` et `*ShortNickName` suffixés, pour distinguer notre file dans les dialogues | `HP LaserJet Pro M12w (natif arm64)` (sans « , révision » depuis la v0.2.2) et `HP LaserJet M12w (arm64)` | test `ppd::le_ppd_porte_la_marque...` ; `est_a_nous` cherche `(natif arm64)` |
 | 5 | Bac `Auto` (`MediaPosition 7`, la source automatique de `src/page.c`) à côté de `Manual` (`MediaPosition 4`), **par défaut**, traduit dans chaque langue déclarée | `*DefaultInputSlot: Auto`, `*InputSlot Auto/...` puis `Manual/...`, traduits en `fr` | `cupstestppd` strict (une traduction manquante est un ÉCHEC) ; test `cupsfilter` (en-tête du raster : `MediaPosition 7`) |
 
 Les post-conditions de `derive-ppd.py` se retrouvent ainsi :

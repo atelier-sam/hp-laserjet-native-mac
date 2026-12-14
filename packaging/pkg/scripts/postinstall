@@ -9,9 +9,9 @@
 #
 #   1. a USB printer of the family (M12w, M12a, M11a, M11w, M13c, M13cw) is plugged in -> install.sh creates the queue
 #      HP_LaserJet_Pro_<model>_natif;
-#   2. none is found (or several) -> install.sh --sans-file lays down the filter and the two PPDs (one per USB id) only; the user then
-#      adds the printer in System Settings > Printers & Scanners and picks "HP LaserJet Pro M12w (natif arm64)" or "... M12 (natif arm64)"
-#      (the conclusion screen says so). Running the package again with the printer plugged in creates the queue (install.sh is its own
+#   2. none is found (or several) -> install.sh --sans-file lays down the filter and the six PPDs (one per model) only; the user then
+#      adds the printer in System Settings > Printers & Scanners and picks "HP LaserJet Pro <model> (natif arm64)" (the conclusion screen
+#      says so). Running the package again with the printer plugged in creates the queue (install.sh is its own
 #      updater).
 #
 # Output goes to Installer's log (/var/log/install.log, tagged m12w-cups).
