@@ -39,7 +39,9 @@ if [ -n "${GARDER_ENTREE:-}" ]; then
 fi
 
 export PPD=$ppd CUPS_SERVERROOT=/private/etc/cups CUPS_DATADIR=/usr/share/cups
-export DEVICE_URI='usb://HP/HP%20LaserJet%20Pro%20M12w?serial=0000000000000000' PRINTER=HP_LaserJet_Pro_M12w
+# URI et nom de file « de façade » : le filtre exige DEVICE_URI mais ne l'ouvre jamais ici. Une famille qui n'est pas la M12w donne
+# les siens (URI_CAPTURE, FILE_CAPTURE) : ainsi le filtre HP voit le nom de SON modèle, comme sous cupsd (v0.3.0, P1100 et M1130/M1210).
+export DEVICE_URI=${URI_CAPTURE:-'usb://HP/HP%20LaserJet%20Pro%20M12w?serial=0000000000000000'} PRINTER=${FILE_CAPTURE:-HP_LaserJet_Pro_M12w}
 : > "$sortie"
 "$filtre" 1 "${UTILISATEUR:-sam}" "${TITRE:-essai}" "$copies" "$options" < "$tmp/in.ras" > "$sortie" 2> "${sortie%.zjs}.err" 3</dev/null 4</dev/null &
 pid=$!

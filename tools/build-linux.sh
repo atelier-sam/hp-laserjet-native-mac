@@ -152,7 +152,7 @@ runuser -u build -- tar -x -C /src
 echo "== $(. /etc/os-release && echo "$PRETTY_NAME"), $(gcc --version | head -1), libcups $(cups-config --version), $(python3 --version)"
 cd /src
 # Le jeu d'or lit un PPD : celui de HP n'est pas dans le dépôt (et reste sur le Mac). Le PPD minimal du dépôt
-# donne les mêmes 309 octets identiques que le PPD de HP sur le Mac (mesuré le 23/10).
+# donne les mêmes octets que le PPD de HP sur le Mac : 309 cas M11-M13 (mesuré le 23/10), puis les 66 des P1100 et M1130/M1210, gelés avec le PPD de HP de leur famille et rejoués ici avec ce même PPD minimal (375 identiques, 15/12).
 export PPD_M12W=/src/tests/fixtures/m12w-min.ppd
 # Les cibles du filtre Rust veulent cargo ET la chaîne EXACTE de rust/rust-toolchain.toml. Une autre version de rustc ne prouve rien sur
 # celle que le projet livre : c'est un ÉCHEC net (code 70), jamais un essai « à peu près ». La chaîne vient de l'image (rustup, /usr/local) ;

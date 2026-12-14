@@ -116,12 +116,79 @@ famille_duplex() {   # recto-verso manuel : pages DISTINCTES (modèle, blanc, gr
   # volontairement NON gelé ; notre filtre complète par une page blanche (non vérifiable contre HP).
 }
 
+# ---- Familles matérielles de la v0.3.0 : P1100 (hp1100, hp1100w) et M1130/M1210 (hp1130, hp1210nf) -------------------------------------
+# POURQUOI : HP sert ces imprimantes par un `rastertozjs` qui porte le même LC_UUID que celui de la M12w (paquet Apple « HP Printer Drivers »
+# 5.1.1) ; ces captures transforment « même binaire » en preuve : le flux de HP, avec le PPD et le filtre PROPRES à chaque famille, est gelé
+# comme celui de la M12w, et le filtre natif doit le redonner à l'octet près (run-golden.sh, avec le PPD minimal du dépôt ou notre PPD
+# généré du modèle : le filtre ne lit du PPD que les gabarits PJL). Les fichiers HP (PPD, filtres) ne sont JAMAIS dans ce dépôt : HP_ORACLE désigne le dossier qui les porte,
+#   $HP_ORACLE/ppd/{hp1100,hp1100w,hp1130,hp1210nf}.ppd   $HP_ORACLE/filtres/{rastertozjs-p1100,rastertozjs-m1130-m1210}
+# (tirés du paquet Apple déplié, sans l'installer). Le filtre HP tourne depuis un dossier de travail neuf qui ne contient que lui et ses entrées.
+
+# modele_hp <famille> <ppd HP> <filtre HP> <URI USB de façade> <nom de file de façade> : règle l'environnement de capture-hp.sh
+modele_hp() {
+  local oracle=${HP_ORACLE:?HP_ORACLE doit désigner le dossier de oracle HP (ppd/ et filtres/)}
+  [ -d "$tmp/$1-hp" ] || { mkdir -p "$tmp/$1-hp"; cp "$oracle/ppd/$2" "$oracle/filtres/$3" "$tmp/$1-hp/"; }
+  export PPD_M12W=$tmp/$1-hp/$2 FILTRE_HP=$tmp/$1-hp/$3 URI_CAPTURE=$4 FILE_CAPTURE=$5
+  ppd=$PPD_M12W
+  rm -f "$tmp/modele-A4.ras"   # le raster modèle dépend du PPD
+}
+
+# cas_modele <famille> <complet|court> : ~25 cas (complet) ou 8 (court) qui couvrent les champs qui varient : papier, résolution, densité,
+# économie de toner, jeu de papier, bac, copies, recto-verso manuel, pages blanches et pleines.
+cas_modele() {
+  local fam=$1 etendue=$2
+  cas "$fam" coins-A4        "$pdfs/coins-A4.pdf" "PageSize=A4"
+  cas "$fam" texte-A4        "$pdfs/texte-A4.pdf" "PageSize=A4"
+  cas "$fam" gris-A4-r600    "$pdfs/gris-A4.pdf"  "PageSize=A4 Resolutions=600x600dpi"
+  cas "$fam" texte-A4-econo  "$pdfs/texte-A4.pdf" "PageSize=A4 EconoMode=True"
+  cas "$fam" coins-A4-dens5  "$pdfs/coins-A4.pdf" "PageSize=A4 pjlDensity=5"
+  cas "$fam" coins-Letter    "$pdfs/coins-Letter.pdf" "PageSize=Letter"
+  cas "$fam" coins-A4-copies3 "$pdfs/coins-A4.pdf" "PageSize=A4" 3
+  # recto-verso manuel sur A6 (comme la famille « duplex » de la M12w) : des pages DISTINCTES pour voir l'ordre de sortie
+  cupsfilter -p "$ppd" -m application/vnd.cups-raster -o PageSize=A6 -n 1 "$pdfs/coins-A6.pdf" > "$tmp/base-A6.ras" 2> /dev/null
+  python3 -I "$ici/gen-raster-pages.py" "$tmp/base-A6.ras" "$tmp/dup2.ras" "m,255" > /dev/null
+  cas "$fam" recto-verso-2-long "$tmp/dup2.ras" "PageSize=A6 sides=two-sided-long-edge"
+  [ "$etendue" = complet ] || return 0
+  cas "$fam" gris-A4         "$pdfs/gris-A4.pdf"  "PageSize=A4"
+  cas "$fam" noir-A4         "$pdfs/noir-A4.pdf"  "PageSize=A4"
+  cas "$fam" blanc-A4        "$pdfs/blanc-A4.pdf" "PageSize=A4"
+  cas "$fam" texte-A4-r600   "$pdfs/texte-A4.pdf" "PageSize=A4 Resolutions=600x600dpi"
+  cas "$fam" coins-A4-r600   "$pdfs/coins-A4.pdf" "PageSize=A4 Resolutions=600x600dpi"
+  cas "$fam" coins-A4-dens1  "$pdfs/coins-A4.pdf" "PageSize=A4 pjlDensity=1"
+  cas "$fam" coins-A4-jam    "$pdfs/coins-A4.pdf" "PageSize=A4 pjlJamRecovery=True"
+  cas "$fam" coins-Legal     "$pdfs/coins-Legal.pdf" "PageSize=Legal"
+  cas "$fam" coins-A5        "$pdfs/coins-A5.pdf" "PageSize=A5"
+  cas "$fam" coins-Env10     "$pdfs/coins-Env10.pdf" "PageSize=Env10"
+  cas "$fam" coins-A4-lourd  "$pdfs/coins-A4.pdf" "PageSize=A4 MediaType=Heavy111-130g"
+  cas "$fam" coins-A4-manuel "$pdfs/coins-A4.pdf" "PageSize=A4 InputSlot=Manual"
+  cas "$fam" texte-A4-combine "$pdfs/texte-A4.pdf" "PageSize=A4 Resolutions=600x600dpi EconoMode=True pjlDensity=4"
+  modele_a4
+  python3 -I "$ici/gen-raster-gris.py" "$tmp/modele-A4.ras" "$tmp/bandes256.ras" 24 > /dev/null
+  cas "$fam" bandes256-comp401 "$tmp/bandes256.ras" "PageSize=A4"
+  python3 -I - "$tmp/bandes256.ras" "$tmp/bandes256-c1.ras" <<'EOF'
+import struct, sys
+raw = bytearray(open(sys.argv[1], "rb").read())
+struct.pack_into("<I", raw, 4 + 404, 1)      # cupsCompression = 1 (mode « 1200 ») : offset 404 de cups_page_header2_t
+open(sys.argv[2], "wb").write(bytes(raw))
+EOF
+  cas "$fam" bandes256-comp1 "$tmp/bandes256-c1.ras" "PageSize=A4 Resolutions=600x600dpi"
+  python3 -I "$ici/gen-raster-pages.py" "$tmp/base-A6.ras" "$tmp/dup4.ras" "m,255,128,0" > /dev/null
+  cas "$fam" recto-verso-4-long "$tmp/dup4.ras" "PageSize=A6 sides=two-sided-long-edge"
+  cas "$fam" recto-verso-2-court "$tmp/dup2.ras" "PageSize=A6 sides=two-sided-short-edge"
+}
+
+famille_p1100()  { modele_hp p1100  hp1100.ppd  rastertozjs-p1100       'usb://HP/LaserJet%20Professional%20P1102?serial=0000000000000000'  HP_LaserJet_Professional_P1102;  cas_modele p1100 complet; }
+famille_p1100w() { modele_hp p1100w hp1100w.ppd rastertozjs-p1100       'usb://HP/LaserJet%20Professional%20P1102w?serial=0000000000000000' HP_LaserJet_Professional_P1102w; cas_modele p1100w court; }
+famille_m1130()  { modele_hp m1130  hp1130.ppd  rastertozjs-m1130-m1210 'usb://HP/LaserJet%20Professional%20M1132%20MFP?serial=0000000000000000'  HP_LaserJet_Professional_M1132_MFP;  cas_modele m1130 complet; }
+famille_m1210()  { modele_hp m1210  hp1210nf.ppd rastertozjs-m1130-m1210 'usb://HP/LaserJet%20Professional%20M1212nf%20MFP?serial=0000000000000000' HP_LaserJet_Professional_M1212nf_MFP; cas_modele m1210 court; }
+
 familles=("$@"); [ ${#familles[@]} -gt 0 ] || familles=(matrice a4-defaut variantes modes sondes duplex)
 for f in "${familles[@]}"; do
   echo "== famille $f"
   case $f in
     matrice) famille_matrice ;; a4-defaut) famille_a4_defaut ;; variantes) famille_variantes ;;
     modes) famille_modes ;; sondes) famille_sondes ;; duplex) famille_duplex ;;
+    p1100) famille_p1100 ;; p1100w) famille_p1100w ;; m1130) famille_m1130 ;; m1210) famille_m1210 ;;
     *) echo "famille inconnue : $f" >&2; ko=$((ko + 1)) ;;
   esac
 done

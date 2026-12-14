@@ -111,7 +111,7 @@ GARDE_MO_TEMOIN ?= 64
 # livraison. Les aides C (build/diff_*) sont construites AVANT : un test qui compare au C sans le C est un
 # échec, jamais un saut silencieux (R8). `differentiel tous --controle` rejoue chaque module avec UN octet retourné côté Rust et
 # exige que le différentiel le voie (contrôle positif, R16). `xtask jeu-d-or` est le différentiel TRIPLE : les pages ENTIÈRES des
-# 309 cas gelés de tests/golden/ (hors les 8 refus voulus) encodées par le C et par le Rust, comparées entre elles ET à la sortie gelée du filtre de HP
+# 375 cas gelés de tests/golden/ (309 M11-M13 + 66 P1100 et M1130/M1210, hors les 8 refus voulus) encodées par le C et par le Rust, comparées entre elles ET à la sortie gelée du filtre de HP
 # (captures/) ; il tourne en entier dans la porte (quelques secondes) et son propre contrôle positif avec lui.
 # `--reproductibilite` joue chaque aide DEUX fois sur le même tirage (la seconde avec la mémoire grattée) et exige des
 # enregistrements identiques, entrée comme sortie : un générateur qui lit du tas non écrit fait jouer des cas différents à chaque
@@ -308,8 +308,9 @@ fuzz-run: $(FUZZ)
 sanitize:
 	$(MAKE) B=build-san OPT="$(SAN_FATAL)" test
 
-# Familles du jeu d'or que le filtre sait rejouer (« duplex » = recto-verso manuel).
-GOLDEN_FAMILIES := matrice a4-defaut variantes modes sondes banc duplex
+# Familles du jeu d'or que le filtre sait rejouer (« duplex » = recto-verso manuel ; p1100, p1100w, m1130, m1210 = les familles P1100 et
+# M1130/M1210 de la v0.3.0, captées avec le PPD et le filtre HP de leur paquet : tools/geler-golden.sh).
+GOLDEN_FAMILIES := matrice a4-defaut variantes modes sondes banc duplex p1100 p1100w m1130 m1210
 
 golden: $(BIN)
 	tests/golden/run-golden.sh $(BIN) $(GOLDEN_FAMILIES)
@@ -359,7 +360,7 @@ triple-temoin: triple-dossiers
 
 # P3.6c : la TRANCHE x86_64 et le binaire UNIVERSEL. `rustup target add` est interdit (il télécharge) : la cible x86_64-apple-darwin est
 # celle qui est déjà installée (`rustup target list --installed`). La tranche se construit (`--target`), se teste (`cargo test --target` :
-# les exécutables de test x86_64 tournent sous Rosetta) et se REJOUE sur les 317 cas gelés du jeu d'or (309 flux identiques à HP + 8 refus
+# les exécutables de test x86_64 tournent sous Rosetta) et se REJOUE sur les 383 cas gelés du jeu d'or (375 flux identiques à HP + 8 refus
 # voulus), via `arch -x86_64`, puis la tranche arm64 via `arch -arm64` : même script, mêmes octets attendus (captures/hp-*, la sortie du
 # filtre HP d'origine). `lipo -create` assemble le binaire universel, `codesign -s -` le signe AD HOC (aucune identité, aucun secret : la
 # signature Developer ID et la notarisation sont PR-C et un geste de Sam), tests/diff/verifier_universel.py relit le FICHIER (lipo -info,
