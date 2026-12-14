@@ -6,8 +6,9 @@
 
 use std::collections::BTreeSet;
 
-/// Version du format que ce lecteur comprend (première ligne utile du fichier : `format|1`).
-pub const VERSION_FORMAT: u32 = 1;
+/// Version du format que ce lecteur comprend (première ligne utile du fichier : `format|2`). Le 2 remplace l'enregistrement unique
+/// `modele|` du format 1 par des `famille|` (un PPD par identifiant USB) et des `modele|` rattachés à une famille.
+pub const VERSION_FORMAT: u32 = 2;
 /// Plafond d'un nom d'option ou de choix : 47 octets (48 NUL compris, `M12W_PPD_NAME_MAX` de `src/ppdmin.h`). Dérivé de la
 /// constante de `m12w-core` : la valeur n'est écrite qu'à un endroit (R7), et `cargo xtask verifier` la recoupe avec le C.
 pub const NOM_MAX: usize = m12w_core::ppd::NOM_MAX - 1;
@@ -51,12 +52,40 @@ pub struct Libelle {
     pub fr: String,
 }
 
+/// Une famille de modèles = UN PPD = UN identifiant USB (comme les `hpm11.ppd` et `hpm11w.ppd` de HP). Les noms qui suivent HP.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Modele {
+pub struct Famille {
+    /// Clé courte de la famille (`w`, `a`), celle des `modele|`.
+    pub cle: String,
     pub fabricant: String,
+    /// `*ModelName` du PPD, celui de HP : « HP LaserJet Pro M12 » pour `hpm11.ppd` (M12a, M11a, M13c), « ... M12w » pour `hpm11w.ppd`.
     pub nom: String,
     pub nom_court: String,
+    /// `*PCFileName` (8.3 : la spécification PPD l'exige).
+    pub pc_file_name: String,
+    /// Identifiant USB `vvvv:pppp`, hexadécimal minuscule.
+    pub usb: String,
+    /// PPD commité, relatif à la racine du dépôt.
+    pub fichier: String,
+    /// Nom sous lequel `install.sh --sans-file` pose le PPD pour Réglages > Imprimantes.
+    pub fichier_systeme: String,
+}
+
+/// Un modèle servi par le PPD d'une famille. Son nom (`*Product`, `MODEL:` du 1284) est celui de HP.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Modele {
+    pub famille: String,
+    pub nom: String,
     pub id1284: String,
+    /// Imprimé sur papier par nous (`tested`) ou jamais vu sur le matériel (`untested`).
+    pub teste: bool,
+}
+
+impl Modele {
+    /// Le MDL : dernier mot du nom (« M12w »). Le shell le compare, en minuscules, à ce que `lpinfo -v` annonce.
+    pub fn mdl(&self) -> &str {
+        self.nom.rsplit(' ').next().unwrap_or_default()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -155,7 +184,8 @@ pub struct Pjl {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Donnees {
-    pub modele: Modele,
+    pub familles: Vec<Famille>,
+    pub modeles: Vec<Modele>,
     pub version: String,
     pub marque: Marque,
     pub filtre: String,
@@ -298,19 +328,14 @@ pub fn lire(texte: &str) -> Result<Donnees, String> {
         return Err("le fichier doit finir par une fin de ligne".into());
     }
     let mut format_vu = false;
-    let mut modele = None;
     let mut version = None;
     let mut marque = None;
     let mut filtre = None;
     let mut marges = None;
     let mut papier_libre = None;
     let mut d = Donnees {
-        modele: Modele {
-            fabricant: String::new(),
-            nom: String::new(),
-            nom_court: String::new(),
-            id1284: String::new(),
-        },
+        familles: Vec::new(),
+        modeles: Vec::new(),
         version: String::new(),
         marque: Marque {
             longue: String::new(),
@@ -394,16 +419,39 @@ pub fn lire(texte: &str) -> Result<Donnees, String> {
                 }
                 format_vu = true;
             }
-            "modele" => {
-                let m = Modele {
+            "famille" => {
+                let f = Famille {
+                    cle: c.nom("clé")?,
                     fabricant: c.libelle_seul("fabricant")?,
                     nom: c.libelle_seul("nom")?,
                     nom_court: c.libelle_seul("nom court")?,
-                    id1284: c.texte("id1284")?.to_string(),
+                    pc_file_name: c.texte("PCFileName")?.to_string(),
+                    usb: c.texte("VID:PID")?.to_string(),
+                    fichier: c.texte("PPD commité")?.to_string(),
+                    fichier_systeme: c.texte("PPD de Réglages")?.to_string(),
                 };
                 c.fin()?;
-                unique(cle_unique(""), &mut cles)?;
-                modele = Some(m);
+                unique(cle_unique(&f.cle), &mut cles)?;
+                d.familles.push(f);
+            }
+            "modele" => {
+                let m = Modele {
+                    famille: c.nom("famille")?,
+                    nom: c.libelle_seul("nom")?,
+                    id1284: c.texte("id1284")?.to_string(),
+                    teste: match c.texte("état")? {
+                        "tested" => true,
+                        "untested" => false,
+                        autre => {
+                            return Err(c.erreur(&format!(
+                                "état « {autre} » : `tested` ou `untested` attendu"
+                            )));
+                        }
+                    },
+                };
+                c.fin()?;
+                unique(cle_unique(&m.nom), &mut cles)?;
+                d.modeles.push(m);
             }
             "version" => {
                 let v = c.texte("version")?.to_string();
@@ -564,14 +612,13 @@ pub fn lire(texte: &str) -> Result<Donnees, String> {
     }
 
     let manque = |nom: &str| format!("enregistrement `{nom}` absent");
-    d.modele = modele.ok_or_else(|| manque("modele"))?;
     d.version = version.ok_or_else(|| manque("version"))?;
     d.marque = marque.ok_or_else(|| manque("marque"))?;
     d.filtre = filtre.ok_or_else(|| manque("filtre"))?;
     d.marges = marges.ok_or_else(|| manque("marges"))?;
     d.papier_libre = papier_libre.ok_or_else(|| manque("papier-perso"))?;
     if !format_vu {
-        return Err("`format|1` absent".into());
+        return Err(format!("`format|{VERSION_FORMAT}` absent"));
     }
     valider(&d)?;
     Ok(d)
@@ -604,8 +651,148 @@ pub fn noms_de_choix(d: &Donnees, option: &str) -> Vec<String> {
     }
 }
 
+/// `vvvv:pppp` en hexadécimal minuscule.
+fn usb_valide(s: &str) -> bool {
+    s.split_once(':').is_some_and(|(v, p)| {
+        [v, p].iter().all(|m| {
+            m.len() == 4
+                && m.bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        })
+    })
+}
+
+/// Un nom de fichier `.ppd` sans dossier : lettres, chiffres, `_`, `-`, `.` ; `max_souche` plafonne la partie avant `.ppd` (8 pour 8.3).
+fn nom_ppd_valide(s: &str, max_souche: usize) -> bool {
+    s.strip_suffix(".ppd").is_some_and(|souche| {
+        !souche.is_empty()
+            && souche.len() <= max_souche
+            && souche
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+    })
+}
+
+/// Les familles et les modèles : ce que le shell (tableau généré dans `lib-m12w.sh`) et le générateur de PPD lisent tous deux.
+fn valider_modeles(d: &Donnees) -> Result<(), String> {
+    if d.familles.is_empty() {
+        return Err("aucune `famille|`".into());
+    }
+    if d.modeles.is_empty() {
+        return Err("aucun `modele|`".into());
+    }
+    let distincts = |valeurs: Vec<String>, quoi: &str| -> Result<(), String> {
+        let ensemble: BTreeSet<&String> = valeurs.iter().collect();
+        if ensemble.len() == valeurs.len() {
+            Ok(())
+        } else {
+            Err(format!("deux familles partagent le même {quoi}"))
+        }
+    };
+    distincts(
+        d.familles.iter().map(|f| f.usb.clone()).collect(),
+        "VID:PID",
+    )?;
+    distincts(
+        d.familles.iter().map(|f| f.fichier.clone()).collect(),
+        "PPD commité",
+    )?;
+    distincts(
+        d.familles
+            .iter()
+            .map(|f| f.fichier_systeme.clone())
+            .collect(),
+        "nom de PPD pour Réglages",
+    )?;
+    distincts(
+        d.familles.iter().map(|f| f.pc_file_name.clone()).collect(),
+        "PCFileName",
+    )?;
+    distincts(
+        d.familles.iter().map(|f| f.nom.clone()).collect(),
+        "ModelName",
+    )?;
+    for f in &d.familles {
+        if !usb_valide(&f.usb) {
+            return Err(format!(
+                "famille {} : VID:PID « {} » : `vvvv:pppp` en hexadécimal minuscule attendu",
+                f.cle, f.usb
+            ));
+        }
+        if !nom_ppd_valide(&f.pc_file_name, 8) {
+            return Err(format!(
+                "famille {} : PCFileName « {} » n'est pas au format 8.3 (`.ppd`, 8 caractères au plus avant le point)",
+                f.cle, f.pc_file_name
+            ));
+        }
+        if !nom_ppd_valide(&f.fichier_systeme, 63) {
+            return Err(format!(
+                "famille {} : nom de PPD pour Réglages « {} » : lettres, chiffres, `_` et `-` seulement, `.ppd` au bout",
+                f.cle, f.fichier_systeme
+            ));
+        }
+        let ok_chemin = f
+            .fichier
+            .strip_prefix("packaging/")
+            .is_some_and(|nom| nom_ppd_valide(nom, 63));
+        if !ok_chemin {
+            return Err(format!(
+                "famille {} : PPD commité « {} » : `packaging/<nom>.ppd` attendu",
+                f.cle, f.fichier
+            ));
+        }
+        if !d.modeles.iter().any(|m| m.famille == f.cle) {
+            return Err(format!(
+                "famille {} : aucun `modele|` ne s'y rattache",
+                f.cle
+            ));
+        }
+    }
+    let mut mdl_vus: BTreeSet<String> = BTreeSet::new();
+    for m in &d.modeles {
+        if !d.familles.iter().any(|f| f.cle == m.famille) {
+            return Err(format!(
+                "modele « {} » : famille « {} » inconnue",
+                m.nom, m.famille
+            ));
+        }
+        // Le nom est écrit tel quel dans une variable shell citée (modeles.rs) : lettres, chiffres et espaces seulement.
+        if !m
+            .nom
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b' ')
+        {
+            return Err(format!(
+                "modele « {} » : lettres, chiffres et espaces seulement dans le nom",
+                m.nom
+            ));
+        }
+        let mdl = m.mdl();
+        if mdl.is_empty() || !mdl.bytes().all(|b| b.is_ascii_alphanumeric()) {
+            return Err(format!(
+                "modele « {} » : le dernier mot du nom (le MDL) doit être alphanumérique",
+                m.nom
+            ));
+        }
+        if !mdl_vus.insert(mdl.to_ascii_lowercase()) {
+            return Err(format!(
+                "modele « {} » : le MDL « {mdl} » existe déjà (la casse ne compte pas : `lpinfo -v` est lu en minuscules)",
+                m.nom
+            ));
+        }
+        if !m.id1284.ends_with(&format!(";MODEL:{}", m.nom)) {
+            return Err(format!(
+                "modele « {} » : l'identifiant IEEE 1284 doit finir par `;MODEL:{}`",
+                m.nom, m.nom
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// Cohérence du fichier pris EN ENTIER (la lecture ligne à ligne a déjà vérifié chaque forme).
 fn valider(d: &Donnees) -> Result<(), String> {
+    valider_modeles(d)?;
     // Options et groupes : exactement ceux que le générateur sait écrire, chacun une fois.
     let noms_options: Vec<&str> = d.options.iter().map(|o| o.nom.as_str()).collect();
     for attendu in OPTIONS {
@@ -889,7 +1076,80 @@ mod tests {
 
     #[test]
     fn un_format_inconnu_est_refuse() -> Result<(), String> {
-        refuse(|t| t.replace("format|1", "format|2"), "format 2 inconnu")
+        refuse(|t| t.replace("format|2", "format|3"), "format 3 inconnu")
+    }
+
+    #[test]
+    fn les_six_modeles_et_les_deux_familles_se_lisent() -> Result<(), String> {
+        let d = lire(FICHIER)?;
+        assert_eq!(d.familles.len(), 2);
+        let mdl: Vec<&str> = d.modeles.iter().map(Modele::mdl).collect();
+        assert_eq!(mdl, ["M12w", "M11w", "M13cw", "M12a", "M11a", "M13c"]);
+        // Un seul modèle a été imprimé sur papier.
+        let testes: Vec<&str> = d
+            .modeles
+            .iter()
+            .filter(|m| m.teste)
+            .map(Modele::mdl)
+            .collect();
+        assert_eq!(testes, ["M12w"]);
+        let usb: Vec<&str> = d.familles.iter().map(|f| f.usb.as_str()).collect();
+        assert_eq!(usb, ["03f0:952a", "03f0:942a"]);
+        Ok(())
+    }
+
+    #[test]
+    fn un_modele_sans_famille_est_refuse() -> Result<(), String> {
+        refuse(
+            |t| {
+                t.replace(
+                    "modele|a|HP LaserJet Pro M13c|",
+                    "modele|z|HP LaserJet Pro M13c|",
+                )
+            },
+            "famille « z » inconnue",
+        )
+    }
+
+    #[test]
+    fn deux_familles_au_meme_identifiant_usb_sont_refusees() -> Result<(), String> {
+        refuse(|t| t.replace("03f0:942a", "03f0:952a"), "même VID:PID")
+    }
+
+    #[test]
+    fn un_mdl_en_double_est_refuse() -> Result<(), String> {
+        refuse(
+            |t| {
+                t.replace("modele|a|HP LaserJet Pro M11a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M11a|", "modele|a|HP LaserJet Pro M12A|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M12A|")
+            },
+            "existe déjà",
+        )
+    }
+
+    #[test]
+    fn un_identifiant_1284_qui_ne_dit_pas_le_modele_est_refuse() -> Result<(), String> {
+        refuse(
+            |t| {
+                t.replace(
+                    ";MODEL:HP LaserJet Pro M13cw|",
+                    ";MODEL:HP LaserJet Pro M13w|",
+                )
+            },
+            "doit finir par",
+        )
+    }
+
+    #[test]
+    fn un_etat_inconnu_est_refuse() -> Result<(), String> {
+        refuse(
+            |t| t.replace("|untested\n", "|maybe\n"),
+            "`tested` ou `untested`",
+        )
+    }
+
+    #[test]
+    fn un_pcfilename_hors_8_3_est_refuse() -> Result<(), String> {
+        refuse(|t| t.replace("m12anat.ppd", "m12anative.ppd"), "8.3")
     }
 
     #[test]

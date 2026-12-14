@@ -1,8 +1,9 @@
-# options-m12w.txt : SOURCE UNIQUE des options de la HP LaserJet Pro M12w pour le filtre natif.
+# options-m12w.txt : SOURCE UNIQUE des modèles (HP LaserJet Pro M11/M12/M13) et des options du PPD pour le filtre natif.
 #
 # Qui le lit :
-#   - `cargo xtask ppd` en tire le PPD commité (packaging/m12w-natif.ppd) ; `cargo xtask verifier` refait cette génération
-#     et refuse toute différence, et compare les tailles de papier à la table PAPIERS[] de src/page.c ;
+#   - `cargo xtask ppd` en tire les PPD commités (un par famille, voir `famille|` plus bas) ET le tableau des modèles que lit le shell
+#     (bloc délimité de packaging/lib-m12w.sh) ; `cargo xtask verifier` refait cette génération et refuse toute différence, et compare
+#     les tailles de papier à la table PAPIERS[] de src/page.c ;
 #   - le cœur Rust du filtre (m12w-core, PR-B) relira CE fichier tel quel pour ses tables (DMPAPER, mode de résolution,
 #     gabarits PJL) : c'est pourquoi le format est volontairement nu, sans crate ni syntaxe propre à l'outil.
 #
@@ -18,11 +19,22 @@
 # (Yes/No, Oui/Non, Envelope C5, « Impression recto verso »...) : comptes dans docs/PPD.md §Comparaison, détail dans le rapport
 # de session (`cargo xtask comparer`). Ne rien y ajouter qui vienne du PPD de HP.
 
-format|1
+format|2
 
-# modele|fabricant|nom du modèle|nom court|identifiant IEEE 1284
-modele|HP|HP LaserJet Pro M12w|HP LaserJet M12w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M12w
-version|1.0
+# Les modèles. UN PPD par identifiant USB, comme HP (famille « M11-M13 » : une PPD sans fil, une filaire) ; le filtre est le même pour tous et ne
+# connaît pas le modèle. Les noms et les identifiants IEEE 1284 sont ceux de HP (des FAITS d'identification, nécessaires pour que macOS rattache
+# le PPD au bon périphérique) ; le reste du PPD est écrit pour ce dépôt.
+# famille|clé|fabricant|ModelName|nom court|PCFileName (8.3)|VID:PID USB|PPD commité|nom du PPD posé pour Réglages > Imprimantes
+famille|w|HP|HP LaserJet Pro M12w|HP LaserJet M12w|m12wnat.ppd|03f0:952a|packaging/m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd
+famille|a|HP|HP LaserJet Pro M12|HP LaserJet M12|m12anat.ppd|03f0:942a|packaging/m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd
+# modele|clé de la famille|nom du modèle (dernier mot = MDL, ex. M12w)|identifiant IEEE 1284|état (tested = imprimé sur papier ; untested = jamais vu sur le matériel)
+modele|w|HP LaserJet Pro M12w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M12w|tested
+modele|w|HP LaserJet Pro M11w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M11w|untested
+modele|w|HP LaserJet Pro M13cw|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M13cw|untested
+modele|a|HP LaserJet Pro M12a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M12a|untested
+modele|a|HP LaserJet Pro M11a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M11a|untested
+modele|a|HP LaserJet Pro M13c|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M13c|untested
+version|1.1
 # marque|suffixe du nom (long)|suffixe du nom court. packaging/lib-m12w.sh (`est_a_nous`) reconnaît nos files au suffixe long.
 marque|(natif arm64)|(arm64)
 # Chemin d'installation par défaut du filtre : docs/PPD.md §Chemin du filtre (substitution par `sed` si --dossier diffère).

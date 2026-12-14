@@ -27,6 +27,25 @@ else
 fi
 export PATH
 
+# ---- Les modèles servis (HP LaserJet Pro M11/M12/M13) ------------------------------------------------------------------------------
+# Un PPD par identifiant USB, comme HP : « w » (03f0:952a : M12w, M11w, M13cw) et « a » (03f0:942a : M12a, M11a, M13c). Le filtre est le même
+# pour les six. Le tableau ci-dessous n'est PAS écrit à la main : `cargo xtask ppd` le tire de data/options-m12w.txt (l'unique source, celle
+# des PPD) et `cargo xtask verifier` refuse tout écart, si bien que l'installeur, le désinstalleur et le diagnostic ne peuvent pas connaître
+# d'autres modèles que ceux dont le PPD parle. Seule la M12w a été imprimée sur papier (état « tested ») ; les cinq autres sont « untested ».
+# >>> TABLEAU DES MODELES : GENERE par `cargo xtask ppd` depuis data/options-m12w.txt, ne pas modifier a la main (`cargo xtask verifier` le refait).
+# MDL|famille|nom du modele|VID:PID USB|PPD du depot (dans packaging/)|PPD pose pour Reglages > Imprimantes|etat (tested ou untested)
+M12W_MODELES='M12w|w|HP LaserJet Pro M12w|03f0:952a|m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd|tested
+M11w|w|HP LaserJet Pro M11w|03f0:952a|m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd|untested
+M13cw|w|HP LaserJet Pro M13cw|03f0:952a|m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd|untested
+M12a|a|HP LaserJet Pro M12a|03f0:942a|m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd|untested
+M11a|a|HP LaserJet Pro M11a|03f0:942a|m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd|untested
+M13c|a|HP LaserJet Pro M13c|03f0:942a|m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd|untested'
+# <<< FIN DU TABLEAU DES MODELES
+# Le modèle quand rien ne dit lequel (aucune imprimante branchée, aucune file, ni --modele) : la M12w, la seule éprouvée sur papier. C'est aussi
+# le comportement de la v0.1.0, qui ne connaissait qu'elle.
+# shellcheck disable=SC2034  # lue par install.sh
+MODELE_PAR_DEFAUT=M12w
+
 RACINE_IMP=${M12W_RACINE_IMPRESSION:-/Library/Printers}
 PPD_DIR=${M12W_PPD_DIR:-/etc/cups/ppd}
 MARQUEUR=.pilote-hp-m12w
@@ -41,21 +60,21 @@ A_BLANC=0
 # (c'est ce qui rend « HP LaserJet Pro M12w (natif arm64) » choisissable sans file ni Terminal) ; uninstall.sh le retire s'il est à nous.
 # Dérivé de RACINE_IMP : les tests, qui déplacent RACINE_IMP, ne touchent donc jamais au vrai /Library.
 PPD_SYSTEME_DIR=${M12W_PPD_SYSTEME_DIR:-$RACINE_IMP/PPDs/Contents/Resources}
+# Le nom du PPD posé là pour le modèle choisi (install.sh le règle ; la M12w par défaut, comme dans la v0.1.0). Les autres sont dans le tableau.
 # shellcheck disable=SC2034
 PPD_SYSTEME_NOM=HP_LaserJet_Pro_M12w_natif.ppd
 # Les fichiers que install.sh pose dans le dossier d'installation, en plus du marqueur et de hp-avant.txt. uninstall.sh les retire un à un
-# (jamais rm -rf) : une liste, un seul endroit à tenir à jour. uninstall.sh et lib-m12w.sh y sont pour que la désinstallation se passe du dépôt.
+# (jamais rm -rf) : une liste, un seul endroit à tenir à jour. uninstall.sh et lib-m12w.sh y sont pour que la désinstallation se passe du dépôt ;
+# diagnostic.sh y est pour que le diagnostic se lance sans clone ni réseau (/Library/Printers/pilote-hp-m12w/diagnostic.sh, depuis la v0.2.0).
 # shellcheck disable=SC2034  # lue par install.sh et uninstall.sh
-FICHIERS_POSES="rastertom12w uninstall.sh lib-m12w.sh"
+FICHIERS_POSES="rastertom12w uninstall.sh lib-m12w.sh diagnostic.sh"
 
 # Chemin du filtre tel que le PPD du dépôt (packaging/m12w-natif.ppd) l'écrit : la partie que ppd_pour_dossier remplace.
 FILTRE_PPD_CANONIQUE=/Library/Printers/pilote-hp-m12w/rastertom12w
-# URI d'ATTENTE (--en-attente) : le périphérique USB sans numéro de série, que CUPS lit « la première M12w branchée ». C'est la forme
+# URI d'ATTENTE (--en-attente) : le périphérique USB sans numéro de série, que CUPS lit « la première M12w (ou autre modèle) branchée ». C'est la forme
 # que `lpinfo -v` annonce SANS le paramètre ?serial= (fixture sans-serie.txt) ; elle n'est donc pas inventée. Que CUPS rattache cette
 # file à l'imprimante une fois branchée n'a PAS été mesuré (il y faut l'imprimante) : l'installeur ne l'emploie que sur demande
-# explicite, et une relance imprimante branchée remplace l'URI par la vraie (docs/INSTALL.md).
-# shellcheck disable=SC2034  # lue par install.sh
-URI_EN_ATTENTE='usb://HP/HP%20LaserJet%20Pro%20M12w'
+# explicite, et une relance imprimante branchée remplace l'URI par la vraie (docs/INSTALL.md). `uri_en_attente MDL` l'écrit pour le modèle.
 
 dire() { printf '%s\n' "$*"; }
 avertir() { printf 'AVERTISSEMENT: %s\n' "$*" >&2; }
@@ -215,31 +234,108 @@ file_existe() { lpstat -p "$1" > /dev/null 2>&1; }
 # URI du périphérique d'une file (clé device-uri de lpoptions : non traduite).
 uri_de() { lpoptions -p "$1" 2> /dev/null | tr ' ' '\n' | sed -n 's/^device-uri=//p' | head -1; }
 
-# URI USB de la M12w, LUE dans la sortie de `lpinfo -v` (entrée standard), jamais construite (revue R15). Une ligne de `lpinfo -v` est
-# « classe URI » (la classe n'est pas traduite : direct, network, file). La forme réelle de l'URI RÉPÈTE la marque dans le modèle,
-# `usb://HP/HP%20LaserJet%20Pro%20M12w?serial=…` ; celle qu'on aurait écrite à la main, `usb://HP/LaserJet%20Pro%20M12w`, ne désigne rien.
-# On ne garde que `direct usb://<HP>/<modèle qui contient M12w>…` : ni une autre marque, ni un autre modèle HP, ni la même imprimante
-# vue par le réseau (dnssd), qui est l'affaire de P5.
+# ---- Reconnaître un modèle ----------------------------------------------------------------------------------------------------------------
+# Les fonctions ci-dessous lisent M12W_MODELES (lignes `MDL|famille|nom|VID:PID|PPD du dépôt|PPD de Réglages|état`). Le MDL est le nom court
+# que CUPS répète dans l'URI USB (`…M12w?serial=…`) ; il se compare sans tenir compte de la casse, mot entier : « xm12w » et « M12wx » ne sont
+# aucun des six. Aucune ne lit un message de CUPS : seulement des URI et des noms de file.
+minuscules() { printf '%s' "$1" | LC_ALL=C tr '[:upper:]' '[:lower:]'; }
+
+# La ligne du tableau d'un MDL (sortie standard), code 0 ; code 1 si le MDL n'est pas l'un des six.
+modele_ligne() { # modele_ligne MDL
+    local bas ligne
+    bas=$(minuscules "$1")
+    [ -n "$bas" ] || return 1
+    while IFS= read -r ligne; do
+        [ -n "$ligne" ] || continue
+        [ "$(minuscules "${ligne%%|*}")" = "$bas" ] || continue
+        printf '%s\n' "$ligne"
+        return 0
+    done << FIN
+$M12W_MODELES
+FIN
+    return 1
+}
+
+# Un champ de la ligne d'un MDL : 1 MDL, 2 famille, 3 nom, 4 VID:PID, 5 PPD du dépôt, 6 PPD de Réglages, 7 état (tested | untested).
+modele_champ() { # modele_champ MDL RANG
+    local ligne
+    ligne=$(modele_ligne "$1") || return 1
+    printf '%s\n' "$ligne" | cut -d'|' -f"$2"
+}
+
+# Les MDL connus, un par ligne, dans l'ordre du tableau (M12w d'abord).
+mdls_connus() { printf '%s\n' "$M12W_MODELES" | cut -d'|' -f1 | grep -v '^$'; }
+
+# Le MDL, écrit comme le tableau l'écrit (« M12w »), qu'une URI ou un nom désigne ; rien et code 1 sinon. L'URI est découpée en mots
+# (tout ce qui n'est pas une lettre ou un chiffre sépare, et toute séquence « %XX » aussi : « / », « %20 », « ? », « : »…) ; le premier mot qui est un MDL connu l'emporte.
+# Le numéro de série (après « ? ») n'est jamais lu : il pourrait ressembler à un modèle.
+mdl_de_uri() { # mdl_de_uri URI
+    local chemin mots mot ligne
+    chemin=$(minuscules "${1%%\?*}")
+    # « %20 » (et toute séquence %XX) sépare aussi : sans cela « %20m12w » donnerait le mot « 20m12w ».
+    mots=$(printf '%s' "$chemin" | LC_ALL=C sed 's/%[0-9a-f][0-9a-f]/ /g' | LC_ALL=C tr -c 'a-z0-9' ' ')
+    set -f
+    for mot in $mots; do
+        if ligne=$(modele_ligne "$mot"); then
+            set +f
+            printf '%s' "${ligne%%|*}"
+            return 0
+        fi
+    done
+    set +f
+    return 1
+}
+
+# Les noms par défaut de la file HP d'origine et de notre file pour un MDL : HP_LaserJet_Pro_M12a et HP_LaserJet_Pro_M12a_natif.
+hp_defaut_de() { printf 'HP_LaserJet_Pro_%s' "$1"; }
+file_defaut_de() { printf 'HP_LaserJet_Pro_%s_natif' "$1"; }
+
+# URI d'attente du MDL : `usb://HP/HP%20LaserJet%20Pro%20M12w` (le nom du tableau, espaces codées).
+uri_en_attente() { # uri_en_attente MDL
+    local nom
+    nom=$(modele_champ "$1" 3) || return 1
+    printf 'usb://HP/%s' "$(printf '%s' "$nom" | sed 's/ /%20/g')"
+}
+
+# Le nom du fichier PPD du dépôt (dans packaging/) et celui du PPD de Réglages d'un MDL : `m12w-natif.ppd`, `HP_LaserJet_Pro_M12w_natif.ppd`.
+ppd_depot_de() { local f; f=$(modele_champ "$1" 5) || return 1; printf '%s' "${f##*/}"; }
+ppd_systeme_de() { modele_champ "$1" 6; }
+
+# Les URI d'une liste (entrée standard, une par ligne) qui désignent le MDL donné ; rien sinon (code 0 toujours).
+uris_du_modele() { # uris_du_modele MDL
+    local u
+    while IFS= read -r u; do
+        [ -n "$u" ] || continue
+        [ "$(mdl_de_uri "$u")" = "$1" ] && printf '%s\n' "$u"
+    done
+    return 0
+}
+
+# Les noms de PPD de Réglages distincts (un par famille), un par ligne.
+ppds_systeme_noms() { printf '%s\n' "$M12W_MODELES" | cut -d'|' -f6 | grep -v '^$' | sort -u; }
+
+# URI USB des modèles connus (les six), LUE dans la sortie de `lpinfo -v` (entrée standard), jamais construite (revue R15). Une ligne de
+# `lpinfo -v` est « classe URI » (la classe n'est pas traduite : direct, network, file). La forme réelle de l'URI RÉPÈTE la marque dans le
+# modèle, `usb://HP/HP%20LaserJet%20Pro%20M12w?serial=…` ; celle qu'on aurait écrite à la main, `usb://HP/LaserJet%20Pro%20M12w`, ne désigne rien.
+# On ne garde que `direct usb://<HP>/<modèle qui contient un MDL connu>…` : ni une autre marque, ni un autre modèle HP, ni la même
+# imprimante vue par le réseau (dnssd), qui est l'affaire de P5.
 # Sortie standard : les URI trouvées, distinctes, une par ligne (la même URI vue deux fois n'est qu'une imprimante).
-# Code : 0 = UNE imprimante · 1 = aucune · 2 = plusieurs (l'appelant refuse de choisir à la place de l'utilisateur).
-uri_usb_m12w() {
+# Code : 0 = UNE imprimante · 1 = aucune · 2 = plusieurs (l'appelant refuse de choisir à la place de l'utilisateur, même de deux modèles).
+uri_usb_modeles() {
     local classe uri reste bas chemin nb=0 sep liste
     sep=$'\n'
     liste=$sep
     # shellcheck disable=SC2034  # `reste` absorbe la fin de ligne (un 3e champ éventuel), pour que `uri` n'en reçoive pas
     while read -r classe uri reste || [ -n "$classe" ]; do
         [ "$classe" = direct ] || continue
-        bas=$(printf '%s' "$uri" | LC_ALL=C tr '[:upper:]' '[:lower:]')
+        bas=$(minuscules "$uri")
         case "$bas" in
             usb://hp/* | usb://hewlett-packard/*) ;;
             *) continue ;;
         esac
-        chemin=${bas%%\?*}
-        # Le modèle commence après « / » ou après une espace codée (%20) : « xm12w » n'est pas une M12w.
-        case "$chemin" in
-            */m12w | */m12w/* | */m12w%20* | *%20m12w | *%20m12w/* | *%20m12w%20*) ;;
-            *) continue ;;
-        esac
+        # Le modèle est lu dans le CHEMIN seulement (« usb://hp/ » écarté : « hp » n'est pas un MDL de toute façon).
+        chemin=${bas#usb://*/}
+        mdl_de_uri "$chemin" > /dev/null || continue
         case "$liste" in *"$sep$uri$sep"*) continue ;; esac
         liste=$liste$uri$sep
         nb=$((nb + 1))
@@ -454,10 +550,20 @@ cle_du_marqueur() { # cle_du_marqueur DOSSIER CLE
     sed -n "s/^$2=//p" "$1/$MARQUEUR" 2> /dev/null | head -1
 }
 
-# Le PPD que `install.sh --sans-file` pose pour Réglages > Imprimantes : le nôtre (marque « natif arm64 ») et pas un fichier étranger du même
-# nom. Rend 0 si le fichier existe et porte notre marque.
-ppd_systeme_a_nous() {
-    [ -f "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM" ] && [ ! -L "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM" ] && grep -Fq '(natif arm64)' "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM"
+# Un PPD que `install.sh --sans-file` pose pour Réglages > Imprimantes : le nôtre (marque « natif arm64 ») et pas un fichier étranger du même
+# nom. Rend 0 si le fichier existe, n'est pas un lien et porte notre marque. NOM : le nom du PPD (défaut : PPD_SYSTEME_NOM).
+ppd_systeme_a_nous() { # ppd_systeme_a_nous [NOM]
+    local f=$PPD_SYSTEME_DIR/${1:-$PPD_SYSTEME_NOM}
+    [ -f "$f" ] && [ ! -L "$f" ] && grep -Fq '(natif arm64)' "$f"
+}
+
+# Ceux des PPD de Réglages (un par famille) qui existent ET sont à nous, un nom par ligne.
+ppds_systeme_a_nous() {
+    local n
+    for n in $(ppds_systeme_noms); do
+        ppd_systeme_a_nous "$n" && printf '%s\n' "$n"
+    done
+    return 0
 }
 
 # Les files À NOUS (PPD « natif arm64 » visant le filtre de DOSSIER) autres que FILE : celles que l'utilisateur a ajoutées lui-même dans

@@ -2,11 +2,12 @@
 //!
 //! Plusieurs familles de contrôles, toutes SANS réseau et sans rien exécuter du C :
 //!
-//! 1. le PPD commité (`packaging/m12w-natif.ppd`) est octet pour octet celui que `cargo xtask ppd` régénère depuis
-//!    `data/options-m12w.txt` (aucune retouche à la main, aucune donnée modifiée sans régénération) ;
+//! 1. chaque PPD commité (un par famille de modèles : `packaging/m12w-natif.ppd`, `packaging/m12a-natif.ppd`) et le tableau des modèles
+//!    de `packaging/lib-m12w.sh` sont octet pour octet ce que `cargo xtask ppd` régénère depuis `data/options-m12w.txt` (aucune
+//!    retouche à la main, aucune donnée modifiée sans régénération) ;
 //! 2. les formats du fichier de données sont ceux de `PAPIERS[]` dans `src/page.c`, lus comme du texte (aucune des deux
 //!    listes ne peut bouger sans que l'autre suive) ;
-//! 3. le PPD commité, relu COMME LE FILTRE LE RELIT (`src/ppdmin.c`), donne les gabarits `*cupsPJL`, les défauts et les choix
+//! 3. chaque PPD commité, relu COMME LE FILTRE LE RELIT (`src/ppdmin.c`), donne les gabarits `*cupsPJL`, les défauts et les choix
 //!    attendus, dans les bornes de `src/ppdmin.h` ; la règle `token_ok` du C a toujours la forme que le Rust reproduit ;
 //! 4. les constantes de `m12w-core` (codes et textes d'erreur, plafonds du lecteur PPD, taille des messages du journal, plafonds
 //!    de page et de ligne raster, table DMPAPER) sont celles du C, lues comme du texte : aucune liste n'existe deux fois sans
@@ -24,6 +25,7 @@
 use crate::c_source::{self, EntreePapier};
 use crate::donnees::{self, Donnees};
 use crate::lints;
+use crate::modeles;
 use crate::ppd;
 use crate::ppd_lecture;
 use crate::tuiles;
@@ -34,8 +36,6 @@ use std::path::Path;
 
 /// Fichier de données, relatif à la racine du dépôt.
 pub const FICHIER_DONNEES: &str = "data/options-m12w.txt";
-/// PPD commité, relatif à la racine du dépôt.
-pub const FICHIER_PPD: &str = "packaging/m12w-natif.ppd";
 const FICHIER_PAGE_C: &str = "src/page.c";
 const FICHIER_PPDMIN_C: &str = "src/ppdmin.c";
 const FICHIER_PPDMIN_H: &str = "src/ppdmin.h";
@@ -55,7 +55,10 @@ const FICHIER_TABLES_H: &str = "src/halftone_tables.h";
 /// Les textes que le contrôle recoupe.
 pub struct Sources<'a> {
     pub donnees: &'a str,
-    pub ppd: &'a [u8],
+    /// Les PPD commités, dans l'ordre des `famille|` du fichier de données.
+    pub ppds: Vec<&'a [u8]>,
+    /// `packaging/lib-m12w.sh`, qui porte le tableau des modèles du shell.
+    pub lib_sh: &'a str,
     pub page_c: &'a str,
     pub ppdmin_c: &'a str,
     pub ppdmin_h: &'a str,
@@ -122,9 +125,25 @@ fn ecart_regeneration(
     ))
 }
 
-/// Premier écart entre le PPD régénéré (`attendu`) et celui du dépôt (`trouve`).
-fn ecart_ppd(attendu: &[u8], trouve: &[u8]) -> Option<String> {
-    ecart_regeneration(FICHIER_PPD, "cargo xtask ppd", attendu, trouve)
+/// Premier écart entre le PPD régénéré (`attendu`) et celui du dépôt (`trouve`, lu dans `fichier`).
+fn ecart_ppd(fichier: &str, attendu: &[u8], trouve: &[u8]) -> Option<String> {
+    ecart_regeneration(fichier, "cargo xtask ppd", attendu, trouve)
+}
+
+/// Le tableau des modèles de `lib-m12w.sh` contre sa régénération depuis les données.
+fn controler_tableau_des_modeles(d: &Donnees, lib_sh: &str) -> Vec<String> {
+    let attendu = match modeles::bloc_shell(d).and_then(|b| modeles::remplacer_bloc(lib_sh, &b)) {
+        Ok(t) => t,
+        Err(e) => return vec![e],
+    };
+    ecart_regeneration(
+        modeles::FICHIER,
+        "cargo xtask ppd",
+        attendu.as_bytes(),
+        lib_sh.as_bytes(),
+    )
+    .into_iter()
+    .collect()
 }
 
 /// Le fichier des tuiles du dépôt contre sa régénération depuis `src/halftone_tables.c` (D11).
@@ -202,7 +221,12 @@ fn controler_papiers(d: &Donnees, page_c: &str) -> Vec<String> {
 }
 
 /// Le PPD commité, relu comme le filtre le relit, recoupé avec les données.
-fn controler_lecture_filtre(d: &Donnees, ppd_texte: &str, s: &Sources<'_>) -> Vec<String> {
+fn controler_lecture_filtre(
+    d: &Donnees,
+    fichier: &str,
+    ppd_texte: &str,
+    s: &Sources<'_>,
+) -> Vec<String> {
     let mut constats = Vec::new();
     if let Err(e) = c_source::controler_token_ok(s.ppdmin_c) {
         constats.push(e);
@@ -228,14 +252,14 @@ fn controler_lecture_filtre(d: &Donnees, ppd_texte: &str, s: &Sources<'_>) -> Ve
             constats.extend(
                 problemes
                     .into_iter()
-                    .map(|p| format!("{FICHIER_PPD} lu comme le filtre : {p}")),
+                    .map(|p| format!("{fichier} lu comme le filtre : {p}")),
             );
             return constats;
         }
     };
     if lues.len() != d.pjl.len() {
         constats.push(format!(
-            "{FICHIER_PPD} : le filtre y lit {} option(s) à gabarit PJL, le fichier de données en déclare {}",
+            "{fichier} : le filtre y lit {} option(s) à gabarit PJL, le fichier de données en déclare {}",
             lues.len(),
             d.pjl.len()
         ));
@@ -243,7 +267,7 @@ fn controler_lecture_filtre(d: &Donnees, ppd_texte: &str, s: &Sources<'_>) -> Ve
     for o in &lues {
         match d.pjl.iter().find(|p| p.option == o.nom) {
             None => constats.push(format!(
-                "{FICHIER_PPD} : *cupsPJL {} absent du fichier de données",
+                "{fichier} : *cupsPJL {} absent du fichier de données",
                 o.nom
             )),
             Some(p) if p.gabarit != o.gabarit => constats.push(format!(
@@ -634,26 +658,41 @@ pub fn controler_textes(s: &Sources<'_>) -> Vec<String> {
         Ok(d) => d,
         Err(e) => return vec![format!("{FICHIER_DONNEES} : {e}")],
     };
-    let attendu = match ppd::generer(&d) {
+    let attendus = match ppd::generer_tous(&d) {
         Ok(t) => t,
-        Err(e) => return vec![format!("génération du PPD impossible : {e}")],
+        Err(e) => return vec![format!("génération des PPD impossible : {e}")],
     };
     let mut constats = Vec::new();
-    if let Some(e) = ecart_ppd(attendu.as_bytes(), s.ppd) {
-        constats.push(e);
+    if attendus.len() != s.ppds.len() {
+        return vec![format!(
+            "{} PPD fournis au contrôle pour {} familles dans {FICHIER_DONNEES}",
+            s.ppds.len(),
+            attendus.len()
+        )];
     }
+    for ((fichier, attendu), trouve) in attendus.iter().zip(s.ppds.iter()) {
+        if let Some(e) = ecart_ppd(fichier, attendu.as_bytes(), trouve) {
+            constats.push(e);
+        }
+    }
+    constats.extend(controler_tableau_des_modeles(&d, s.lib_sh));
     constats.extend(controler_papiers(&d, s.page_c));
     constats.extend(controler_erreurs(s.errors_h));
     constats.extend(controler_plafonds_du_coeur(s));
     constats.extend(controler_table_dmpaper(s.page_c));
     constats.extend(controler_tuiles(s));
-    match std::str::from_utf8(s.ppd) {
-        Ok(texte) => constats.extend(controler_lecture_filtre(&d, texte, s)),
-        Err(e) => constats.push(format!(
-            "{FICHIER_PPD} n'est pas de l'UTF-8 valide (octet {})",
-            e.valid_up_to()
-        )),
+    for ((fichier, _), trouve) in attendus.iter().zip(s.ppds.iter()) {
+        match std::str::from_utf8(trouve) {
+            Ok(texte) => constats.extend(controler_lecture_filtre(&d, fichier, texte, s)),
+            Err(e) => constats.push(format!(
+                "{fichier} n'est pas de l'UTF-8 valide (octet {})",
+                e.valid_up_to()
+            )),
+        }
     }
+    // Un constat qui vaut pour toutes les familles (une règle du C) n'est dit qu'une fois.
+    let mut vus: BTreeSet<String> = BTreeSet::new();
+    constats.retain(|c| vus.insert(c.clone()));
     constats
 }
 
@@ -687,18 +726,24 @@ pub fn controler(racine: &Path) -> Vec<String> {
     let printer_c = texte(FICHIER_PRINTER_C);
     let tables_c = texte(FICHIER_TABLES_C);
     let tables_h = texte(FICHIER_TABLES_H);
+    let lib_sh = texte(modeles::FICHIER);
     let mut octets = |relatif: &str| -> Vec<u8> {
         fs::read(racine.join(relatif)).unwrap_or_else(|e| {
             illisibles.push(format!("{relatif} illisible : {e}"));
             Vec::new()
         })
     };
-    let ppd = octets(FICHIER_PPD);
+    // Les PPD à lire sont ceux que déclare le fichier de données ; s'il ne se lit pas, `controler_textes` le dit.
+    let fichiers_ppd: Vec<String> = donnees::lire(&donnees)
+        .map(|d| d.familles.iter().map(|f| f.fichier.clone()).collect())
+        .unwrap_or_default();
+    let ppds: Vec<Vec<u8>> = fichiers_ppd.iter().map(|f| octets(f)).collect();
     let tuiles_rs = octets(tuiles::FICHIER_TUILES);
     let mut constats = if illisibles.is_empty() {
         controler_textes(&Sources {
             donnees: &donnees,
-            ppd: &ppd,
+            ppds: ppds.iter().map(Vec::as_slice).collect(),
+            lib_sh: &lib_sh,
             page_c: &page_c,
             ppdmin_c: &ppdmin_c,
             ppdmin_h: &ppdmin_h,
@@ -731,6 +776,8 @@ mod tests {
 
     const DONNEES: &str = include_str!("../../../data/options-m12w.txt");
     const PPD: &[u8] = include_bytes!("../../../packaging/m12w-natif.ppd");
+    const PPD_A: &[u8] = include_bytes!("../../../packaging/m12a-natif.ppd");
+    const LIB_SH: &str = include_str!("../../../packaging/lib-m12w.sh");
     const PAGE_C: &str = include_str!("../../../src/page.c");
     const PPDMIN_C: &str = include_str!("../../../src/ppdmin.c");
     const PPDMIN_H: &str = include_str!("../../../src/ppdmin.h");
@@ -751,7 +798,8 @@ mod tests {
     fn avec<'a>(donnees: &'a str, ppd: &'a [u8], page_c: &'a str) -> Sources<'a> {
         Sources {
             donnees,
-            ppd,
+            ppds: vec![ppd, PPD_A],
+            lib_sh: LIB_SH,
             page_c,
             ppdmin_c: PPDMIN_C,
             ppdmin_h: PPDMIN_H,
@@ -1276,8 +1324,74 @@ mod tests {
     }
 
     #[test]
+    fn le_ppd_de_la_famille_a_est_controle_comme_celui_de_la_famille_w() {
+        let ppd_a = String::from_utf8_lossy(PPD_A)
+            .replace("HP LaserJet Pro M11a)", "HP LaserJet Pro M11b)");
+        assert_ne!(ppd_a.as_bytes(), PPD_A);
+        let mut s = avec(DONNEES, PPD, PAGE_C);
+        s.ppds = vec![PPD, ppd_a.as_bytes()];
+        let constats = controler_textes(&s);
+        assert!(
+            constats
+                .iter()
+                .any(|c| c.contains("packaging/m12a-natif.ppd")
+                    && c.contains("diverge de la régénération")),
+            "{constats:?}"
+        );
+        assert!(
+            !constats
+                .iter()
+                .any(|c| c.contains("packaging/m12w-natif.ppd")),
+            "{constats:?}"
+        );
+    }
+
+    #[test]
+    fn un_modele_ajoute_aux_donnees_sans_regeneration_est_refuse() {
+        // Le modèle existe dans les données, mais ni les PPD ni le tableau du shell ne l'ont reçu.
+        let donnees = DONNEES.replace(
+            "version|1.1",
+            "modele|a|HP LaserJet Pro M14a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M14a|untested\nversion|1.1",
+        );
+        assert_ne!(donnees, DONNEES);
+        let constats = controler_textes(&avec(&donnees, PPD, PAGE_C));
+        assert!(
+            constats
+                .iter()
+                .any(|c| c.contains("packaging/lib-m12w.sh")
+                    && c.contains("diverge de la régénération")),
+            "{constats:?}"
+        );
+        assert!(
+            constats
+                .iter()
+                .any(|c| c.contains("packaging/m12a-natif.ppd") && c.contains("diverge")),
+            "{constats:?}"
+        );
+    }
+
+    #[test]
+    fn une_ligne_du_tableau_des_modeles_retouchee_a_la_main_est_refusee() {
+        let lib = LIB_SH.replace(
+            "M11a|a|HP LaserJet Pro M11a|03f0:942a",
+            "M11a|a|HP LaserJet Pro M11a|03f0:952a",
+        );
+        assert_ne!(lib, LIB_SH);
+        let mut s = avec(DONNEES, PPD, PAGE_C);
+        s.lib_sh = &lib;
+        let constats = controler_textes(&s);
+        assert!(
+            constats
+                .iter()
+                .any(|c| c.contains("packaging/lib-m12w.sh")
+                    && c.contains("diverge de la régénération")),
+            "{constats:?}"
+        );
+    }
+
+    #[test]
     fn l_ecart_de_longueur_est_signale() {
-        let ecart = ecart_ppd(b"a\nb\n", b"a\n");
+        let ecart = ecart_ppd("x.ppd", b"a\nb\n", b"a\n");
         assert!(ecart.is_some_and(|e| e.contains("ligne 2")));
     }
 }

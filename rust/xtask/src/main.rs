@@ -1,7 +1,8 @@
 //! xtask : outillage du dépôt `pilote-hp-m12w`. Bibliothèque standard seule (voir `rust/Cargo.toml`).
 //!
 //! Commandes :
-//! - `cargo xtask ppd` : génère `packaging/m12w-natif.ppd` depuis `data/options-m12w.txt` (le fichier est COMMITÉ) ;
+//! - `cargo xtask ppd` : génère les PPD commités (un par famille : `packaging/m12w-natif.ppd`, `packaging/m12a-natif.ppd`) et le tableau
+//!   des modèles de `packaging/lib-m12w.sh`, depuis `data/options-m12w.txt` (les fichiers sont COMMITÉS) ;
 //! - `cargo xtask tuiles` : génère `rust/m12w-core/src/tuiles.rs` (les deux tuiles de tramage) depuis `src/halftone_tables.c`
 //!   (le fichier est COMMITÉ, ratification D11) ;
 //! - `cargo xtask verifier` : refuse (code 1) toute divergence entre le PPD commité, le fichier de données et le C, entre les
@@ -26,6 +27,7 @@ mod comparer;
 mod differentiel;
 mod donnees;
 mod lints;
+mod modeles;
 mod plancher;
 mod ppd;
 mod ppd_lecture;
@@ -39,7 +41,7 @@ use std::process::ExitCode;
 
 /// Texte d'aide, une ligne par commande.
 const USAGE: &str = "usage : cargo xtask <commande> [--racine DOSSIER]\n\
-  ppd                                  génère packaging/m12w-natif.ppd depuis data/options-m12w.txt\n\
+  ppd                                  génère les PPD (un par famille) et le tableau des modèles de lib-m12w.sh depuis data/options-m12w.txt\n\
   tuiles                               génère rust/m12w-core/src/tuiles.rs depuis src/halftone_tables.c\n\
   verifier                             refuse toute divergence PPD / tuiles / données / C / constantes de m12w-core, et tout `unsafe` hors m12w-sys\n\
   comparer <ppd-hp> --rapport FICHIER  compare notre PPD à celui de HP (rapport à écrire HORS du dépôt)\n\
@@ -313,13 +315,22 @@ fn commande_ppd(racine: &Path) -> Result<(), String> {
         .map_err(|e| format!("{} illisible : {e}", verifier::FICHIER_DONNEES))?;
     let donnees =
         donnees::lire(&source).map_err(|e| format!("{} : {e}", verifier::FICHIER_DONNEES))?;
-    let texte = ppd::generer(&donnees)?;
-    ecrire_atomiquement(&racine.join(verifier::FICHIER_PPD), texte.as_bytes())?;
+    for (fichier, texte) in ppd::generer_tous(&donnees)? {
+        ecrire_atomiquement(&racine.join(&fichier), texte.as_bytes())?;
+        println!(
+            "ppd : {fichier} écrit ({} octets, {} lignes)",
+            texte.len(),
+            texte.lines().count()
+        );
+    }
+    let lib = fs::read_to_string(racine.join(modeles::FICHIER))
+        .map_err(|e| format!("{} illisible : {e}", modeles::FICHIER))?;
+    let neuf = modeles::remplacer_bloc(&lib, &modeles::bloc_shell(&donnees)?)?;
+    ecrire_atomiquement(&racine.join(modeles::FICHIER), neuf.as_bytes())?;
     println!(
-        "ppd : {} écrit ({} octets, {} lignes)",
-        verifier::FICHIER_PPD,
-        texte.len(),
-        texte.lines().count()
+        "ppd : tableau des {} modèles écrit dans {}",
+        donnees.modeles.len(),
+        modeles::FICHIER
     );
     Ok(())
 }
@@ -347,8 +358,8 @@ fn commande_verifier(racine: &Path) -> bool {
     let constats = verifier::controler(racine);
     if constats.is_empty() {
         println!(
-            "verifier : conforme ({} et {} identiques à leur régénération, PAPIERS[], plafonds et lecteur du filtre concordent, `unsafe` seulement dans la liaison de m12w-sys, tables de lints sans dérive)",
-            verifier::FICHIER_PPD,
+            "verifier : conforme (les PPD de chaque famille, le tableau des modèles de {} et {} identiques à leur régénération, PAPIERS[], plafonds et lecteur du filtre concordent, `unsafe` seulement dans la liaison de m12w-sys, tables de lints sans dérive)",
+            modeles::FICHIER,
             tuiles::FICHIER_TUILES
         );
         return true;
@@ -382,10 +393,27 @@ fn commande_comparer(racine: &Path, ppd_hp: &Path, rapport: &Path) -> Result<(),
         .map_err(|e| format!("{} illisible : {e}", verifier::FICHIER_DONNEES))?;
     let donnees =
         donnees::lire(&nos_donnees).map_err(|e| format!("{} : {e}", verifier::FICHIER_DONNEES))?;
-    let notre_ppd = ppd::generer(&donnees)?;
     let octets_hp =
         fs::read(ppd_hp).map_err(|e| format!("{} illisible : {e}", ppd_hp.display()))?;
     let texte_hp = String::from_utf8_lossy(&octets_hp);
+    // La famille de notre PPD qui répond à celui de HP : celle dont un modèle figure dans ses `*Product` (hpm11 : M12a, hpm11w : M12w).
+    let famille = donnees
+        .familles
+        .iter()
+        .find(|f| {
+            donnees
+                .modeles
+                .iter()
+                .filter(|m| m.famille == f.cle)
+                .any(|m| texte_hp.contains(&format!("*Product: \"({})\"", m.nom)))
+        })
+        .ok_or_else(|| {
+            format!(
+                "{} : aucun `*Product` d'une de nos familles (hpm11.ppd, hpm11w.ppd attendus)",
+                ppd_hp.display()
+            )
+        })?;
+    let notre_ppd = ppd::generer(&donnees, famille)?;
     let resultat = comparer::comparer(
         &ppd_lecture::lire_structure(&notre_ppd),
         &ppd_lecture::lire_structure(&texte_hp),
