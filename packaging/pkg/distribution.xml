@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Installer distribution for hp-laserjet-pro-m11-m13-mac (formerly m12w-cups; the receipt id and installed paths keep the old name on purpose). build-pkg.sh substitutes @VERSION@. -->
+<!-- Installer distribution for hp-laserjet-native-mac (formerly m12w-cups; the receipt id and installed paths keep the old name on purpose). build-pkg.sh substitutes @VERSION@. -->
 <installer-gui-script minSpecVersion="2">
     <title>HP LaserJet Pro M11–M13 native driver for Mac</title>
     <welcome file="welcome.html" mime-type="text/html"/>

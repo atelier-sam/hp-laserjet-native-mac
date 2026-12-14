@@ -98,17 +98,30 @@ mod tests {
                     .trim_end_matches('\'')
             })
             .collect();
+        assert_eq!(lignes.len(), 35);
         assert_eq!(
-            lignes,
-            [
-                "M12w|m12w|HP LaserJet Pro M12w|03f0:952a|m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd|tested",
-                "M11w|m11w|HP LaserJet Pro M11w|03f0:952a|m11w-natif.ppd|HP_LaserJet_Pro_M11w_natif.ppd|untested",
-                "M13cw|m13cw|HP LaserJet Pro M13cw|03f0:952a|m13cw-natif.ppd|HP_LaserJet_Pro_M13cw_natif.ppd|untested",
-                "M12a|m12a|HP LaserJet Pro M12a|03f0:942a|m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd|untested",
-                "M11a|m11a|HP LaserJet Pro M11a|03f0:942a|m11a-natif.ppd|HP_LaserJet_Pro_M11a_natif.ppd|untested",
-                "M13c|m13c|HP LaserJet Pro M13c|03f0:942a|m13c-natif.ppd|HP_LaserJet_Pro_M13c_natif.ppd|untested",
-            ]
+            lignes.get(..6),
+            Some(
+                &[
+                    "M12w|m12w|HP LaserJet Pro M12w|03f0:952a|m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd|tested",
+                    "M11w|m11w|HP LaserJet Pro M11w|03f0:952a|m11w-natif.ppd|HP_LaserJet_Pro_M11w_natif.ppd|untested",
+                    "M13cw|m13cw|HP LaserJet Pro M13cw|03f0:952a|m13cw-natif.ppd|HP_LaserJet_Pro_M13cw_natif.ppd|untested",
+                    "M12a|m12a|HP LaserJet Pro M12a|03f0:942a|m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd|untested",
+                    "M11a|m11a|HP LaserJet Pro M11a|03f0:942a|m11a-natif.ppd|HP_LaserJet_Pro_M11a_natif.ppd|untested",
+                    "M13c|m13c|HP LaserJet Pro M13c|03f0:942a|m13c-natif.ppd|HP_LaserJet_Pro_M13c_natif.ppd|untested",
+                ][..]
+            )
         );
+        // La v0.3.0 : un identifiant USB établi (usb.ids), un identifiant inconnu (« - »), et un multifonction dont le MDL n'est pas le dernier mot.
+        assert!(lignes.contains(
+            &"P1102|p1102|HP LaserJet Professional P1102|03f0:002a|p1102-natif.ppd|HP_LaserJet_Professional_P1102_natif.ppd|untested"
+        ));
+        assert!(lignes.contains(
+            &"P1104w|p1104w|HP LaserJet Professional P1104w|-|p1104w-natif.ppd|HP_LaserJet_Professional_P1104w_natif.ppd|untested"
+        ));
+        assert!(lignes.contains(
+            &"M1132|m1132|HP LaserJet Professional M1132 MFP|03f0:042a|m1132-natif.ppd|HP_LaserJet_Professional_M1132_MFP_natif.ppd|untested"
+        ));
         assert!(bloc.starts_with(DEBUT) && bloc.ends_with(FIN));
         Ok(())
     }

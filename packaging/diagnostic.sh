@@ -140,13 +140,13 @@ serie_de_uri() { # serie_de_uri URI
     printf '%s' "$1" | sed -n 's/.*[?&]serial=\([^&]*\).*/\1/p' | head -1
 }
 
-# Les imprimantes de la famille (les six modèles du tableau de lib-m12w.sh) que le système voit sur l'USB : une ligne « MDL:numéro de
+# Les imprimantes de la famille (les modèles du tableau de lib-m12w.sh) que le système voit sur l'USB : une ligne « MDL:numéro de
 # série » par imprimante (numéro vide si elle n'en annonce pas : la ligne existe quand même, c'est ce qui distingue « sans numéro » de
 # « absente »). Code 0 = ioreg a répondu (zéro ligne = aucune imprimante branchée), 1 = ioreg absent ou en échec. Un périphérique en est
-# une si son fabricant est HP (idVendor 1008 = 0x03F0) et qu'un MOT de son nom de produit est un des six MDL (« M12w », pas « xm12w »).
+# une si son fabricant est HP (idVendor 1008 = 0x03F0) et qu'un MOT de son nom de produit est un des MDL du tableau (« M12w », pas « xm12w »).
 # La forme du registre (`+-o nom@id <class IOUSBHostDevice…>`, puis `"USB Product Name" = "…"`) a été mesurée le 06/11 sur ce Mac : M12w
 # branchée, 1 imprimante vue, numéro de série identique à celui de l'adresse des deux files. Une M12w SANS numéro de série (ou sous un
-# autre nom de produit), et les cinq autres modèles, n'ont pas été vus : cas couverts par les tests sur un registre simulé seulement.
+# autre nom de produit), et les autres modèles, n'ont pas été vus : cas couverts par les tests sur un registre simulé seulement.
 usb_modeles() {
     local sortie
     dispo ioreg || return 1
@@ -600,7 +600,9 @@ rapport() {
     else
         ligne "état du modèle" "untested model : le filtre est le même que celui de la M12w, mais personne ne l'a encore essayé sur une $MDL ; ton rapport (même « ça marche ») nous aide"
     fi
-    ligne "PPD attendu" "$(ppd_systeme_de "$MDL") (USB $(modele_champ "$MDL" 4))"
+    usb_attendu=$(modele_champ "$MDL" 4)
+    [ "$usb_attendu" != - ] || usb_attendu="identifiant USB non établi : le modèle se reconnaît à son nom"
+    ligne "PPD attendu" "$(ppd_systeme_de "$MDL") (USB $usb_attendu)"
 
     printf '\n-- installation --\n'
     bin=$DOSSIER/rastertom12w
@@ -705,7 +707,7 @@ rapport() {
         nb_usb=0
         [ -z "$usb" ] || nb_usb=$(printf '%s\n' "$usb" | grep -c .)
         if [ "$nb_usb" -eq 0 ]; then
-            ligne "imprimante branchée (ioreg)" "non (aucune des six vue sur l'USB : M12w, M12a, M11a, M11w, M13c, M13cw)"
+            ligne "imprimante branchée (ioreg)" "non (aucun des $(mdls_connus | wc -l | tr -d ' ') modèles pris en charge n'est vu sur l'USB ; liste : docs/INSTALL.md)"
         else
             ligne "imprimante branchée (ioreg)" "oui ($nb_usb)"
             while IFS= read -r s_usb; do
@@ -1065,7 +1067,7 @@ fi
 # fermerait le bloc avant l'heure : elle devient des apostrophes.
 cloture='```'
 texte=$(printf '%s\n' "$texte" | sed "s/$cloture/'''/g")
-bloc=$(printf '<details><summary>Diagnostic output (hp-laserjet-pro-m11-m13-mac)</summary>\n\n%stext\n%s\n%s\n\n</details>' "$cloture" "$texte" "$cloture")
+bloc=$(printf '<details><summary>Diagnostic output (hp-laserjet-native-mac)</summary>\n\n%stext\n%s\n%s\n\n</details>' "$cloture" "$texte" "$cloture")
 printf '%s\n' "$bloc"
 statut=0
 [ "$FICHIER" = 0 ] || ecrire_le_rapport "$bloc" || statut=$?

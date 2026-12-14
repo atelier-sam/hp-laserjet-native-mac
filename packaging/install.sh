@@ -4,16 +4,17 @@
 #   sudo packaging/install.sh [--a-blanc] [--modele MDL] [--file NOM] [--dossier DIR] [--hp NOM] [--binaire CHEMIN] [--ppd CHEMIN]
 #                             [--uri URI | --en-attente | --sans-file]
 #
-# Les modèles servis (le filtre est le même ; seul le PPD change, UN PAR MODÈLE depuis la v0.2.2 : packaging/<mdl>-natif.ppd) : M12w, M11w,
-# M13cw (USB 03f0:952a) et M12a, M11a, M13c (USB 03f0:942a). Seule la M12w a été imprimée sur papier. Le modèle (MDL)
+# Les modèles servis (le filtre est le même ; seul le PPD change, UN PAR MODÈLE : packaging/<mdl>-natif.ppd) : les six M11-M13 (M12w, M11w,
+# M13cw en USB 03f0:952a ; M12a, M11a, M13c en 03f0:942a), les douze P1100 et les dix-sept multifonctions M1130 / M1210 (impression seulement),
+# soit 35 en tout : le tableau de lib-m12w.sh en est la liste. Seule la M12w a été imprimée sur papier. Le modèle (MDL)
 # est LU, jamais deviné, dans cet ordre : `--modele MDL` ; l'URI imposée ; la file HP ; l'imprimante branchée en USB (`lpinfo -v`) ; l'une
-# de nos files déjà là ; sinon la M12w. Les noms de files en dérivent (HP_LaserJet_Pro_<MDL>_natif, file HP HP_LaserJet_Pro_<MDL>) sauf
+# de nos files déjà là ; sinon la M12w. Les noms de files en dérivent (HP_LaserJet_Pro_<MDL>_natif pour la M11-M13, HP_LaserJet_Professional_<MDL>_natif pour les autres : le nom du modèle aux espaces remplacées par des soulignés ; file HP du même nom sans _natif) sauf
 # `--file` / `--hp`.
 #
 # `--sans-file` (le paquet .pkg le joue quand aucune imprimante n'est branchée) : pose le filtre, le marqueur et les PPD, mais ne crée AUCUNE
-# file. Sans `--modele` (ni `--ppd`), les SIX PPD sont posés ; avec, seulement celui du modèle. Ils sont copiés dans
+# file. Sans `--modele` (ni `--ppd`), les PPD de TOUS les modèles sont posés ; avec, seulement celui du modèle. Ils sont copiés dans
 # /Library/Printers/PPDs/Contents/Resources/ : c'est là que macOS cherche les pilotes tiers, donc « HP LaserJet Pro M13cw (natif arm64) » (et
-# les cinq autres, chacun sous son nom) est choisissable dans Réglages > Imprimantes > Ajouter, sans Terminal. Les PPD de la M12w et de la M12a
+# les autres modèles, chacun sous son nom) est choisissable dans Réglages > Imprimantes > Ajouter, sans Terminal. Les PPD de la M12w et de la M12a
 # gardent le nom de la v0.2.0 : relancer l'installeur les remplace, et celui d'une file existante est remplacé par `lpadmin -P` (mise à jour).
 # uninstall.sh retire ces PPD et les files ajoutées ainsi. Relancer sans `--sans-file`, imprimante branchée, crée la file.
 #
@@ -93,7 +94,7 @@ exiger_root
 # Le MDL (M12w, M12a, M11a, M11w, M13c, M13cw) choisit le PPD et les noms par défaut des files (HP_LaserJet_Pro_<MDL>[_natif]). Il est LU,
 # jamais deviné, dans cet ordre : --modele ; l'URI imposée par --uri ; la file HP (celle de --hp, ou la seule file HP aux noms par défaut) ;
 # l'imprimante branchée en USB (lpinfo -v) ; l'une de NOS files déjà là ; sinon la M12w, comme la v0.1.0. `--sans-file` sans --modele ne
-# lit rien : il pose les six PPD. La sonde USB n'est lancée qu'une fois, et seulement quand elle sert.
+# lit rien : il pose les PPD de tous les modèles. La sonde USB n'est lancée qu'une fois, et seulement quand elle sert.
 DECOUVERTE_FAITE=0
 TROUVEES=
 CODE_USB=1
@@ -124,7 +125,7 @@ elif [ "$URI_DONNEE" = 1 ]; then
     fi
 elif [ "$SANS_FILE" = 1 ]; then
     MDL=$MODELE_PAR_DEFAUT
-    SOURCE_MDL="aucun (--sans-file pose les six PPD)"
+    SOURCE_MDL="aucun (--sans-file pose les PPD de tous les modèles)"
 else
     MDL=
     if [ "$HP_DONNE" = 1 ] && file_existe "$HP"; then
@@ -177,7 +178,7 @@ fi
 [ "$FILE_DONNE" = 1 ] || FILE=$(file_defaut_de "$MDL")
 PPD_SYSTEME_NOM=$(ppd_systeme_de "$MDL") || echec 70 "le tableau des modèles de lib-m12w.sh n'a pas de PPD de Réglages pour $MDL"
 [ "$PPD_DONNE" = 1 ] || PPD_SRC=$ici/$(ppd_depot_de "$MDL")
-# Les PPD que --sans-file pose dans Réglages > Imprimantes : les six quand rien ne choisit un modèle, celui du modèle sinon.
+# Les PPD que --sans-file pose dans Réglages > Imprimantes : tous quand rien ne choisit un modèle, celui du modèle sinon.
 # Une ligne `source|nom dans Réglages` par PPD.
 if [ "$SANS_FILE" = 1 ] && [ -z "$MODELE" ] && [ "$PPD_DONNE" = 0 ]; then
     LISTE_PPD=
@@ -432,7 +433,7 @@ FIN
 fi
 
 if [ "$SANS_FILE" = 0 ]; then
-    muter lpadmin -p "$FILE" -E -v "$URI" -P "$tmp/ppd-1.ppd" -D "HP LaserJet Pro $MDL (pilote natif arm64)" \
+    muter lpadmin -p "$FILE" -E -v "$URI" -P "$tmp/ppd-1.ppd" -D "$(modele_champ "$MDL" 3) (pilote natif arm64)" \
         -o printer-is-shared=false || { annuler; echec 74 "lpadmin a échoué : retiré ce que ce passage avait créé"; }
 fi
 

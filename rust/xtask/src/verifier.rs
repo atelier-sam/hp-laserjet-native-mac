@@ -776,11 +776,32 @@ mod tests {
 
     const DONNEES: &str = include_str!("../../../data/options-m12w.txt");
     const PPD: &[u8] = include_bytes!("../../../packaging/m12w-natif.ppd");
-    const PPD_M11W: &[u8] = include_bytes!("../../../packaging/m11w-natif.ppd");
-    const PPD_M13CW: &[u8] = include_bytes!("../../../packaging/m13cw-natif.ppd");
     const PPD_A: &[u8] = include_bytes!("../../../packaging/m12a-natif.ppd");
-    const PPD_M11A: &[u8] = include_bytes!("../../../packaging/m11a-natif.ppd");
-    const PPD_M13C: &[u8] = include_bytes!("../../../packaging/m13c-natif.ppd");
+
+    /// Les PPD commités (un par modèle), dans l'ordre du fichier de données : le contrôle en exige un par `famille|`.
+    macro_rules! ppds_commites {
+        ($($cle:literal),+ $(,)?) => {
+            [$({
+                const F: &[u8] = include_bytes!(concat!("../../../packaging/", $cle, "-natif.ppd"));
+                F
+            }),+]
+        };
+    }
+    const PPDS: [&[u8]; 35] = ppds_commites![
+        "m12w", "m11w", "m13cw", "m12a", "m11a", "m13c", "p1102", "p1104", "p1106", "p1107",
+        "p1108", "p1109", "p1102w", "p1104w", "p1106w", "p1107w", "p1108w", "p1109w", "m1132",
+        "m1134", "m1136", "m1137", "m1138", "m1139", "m1212nf", "m1213nf", "m1214nfh", "m1216nfh",
+        "m1217nfw", "m1218nf", "m1219nf", "m1218nfs", "m1218nfg", "m1219nfs", "m1219nfg",
+    ];
+
+    /// Les PPD commités, avec `ppd` à la place de celui de la M12w (rang 0) : les mutations se jouent sur celui-là.
+    fn ppds_avec(ppd: &[u8]) -> Vec<&[u8]> {
+        let mut v = PPDS.to_vec();
+        if let Some(premier) = v.first_mut() {
+            *premier = ppd;
+        }
+        v
+    }
     const LIB_SH: &str = include_str!("../../../packaging/lib-m12w.sh");
     const PAGE_C: &str = include_str!("../../../src/page.c");
     const PPDMIN_C: &str = include_str!("../../../src/ppdmin.c");
@@ -802,7 +823,7 @@ mod tests {
     fn avec<'a>(donnees: &'a str, ppd: &'a [u8], page_c: &'a str) -> Sources<'a> {
         Sources {
             donnees,
-            ppds: vec![ppd, PPD_M11W, PPD_M13CW, PPD_A, PPD_M11A, PPD_M13C],
+            ppds: ppds_avec(ppd),
             lib_sh: LIB_SH,
             page_c,
             ppdmin_c: PPDMIN_C,
@@ -1333,14 +1354,10 @@ mod tests {
             .replace("HP LaserJet Pro M12a)", "HP LaserJet Pro M12b)");
         assert_ne!(ppd_a.as_bytes(), PPD_A);
         let mut s = avec(DONNEES, PPD, PAGE_C);
-        s.ppds = vec![
-            PPD,
-            PPD_M11W,
-            PPD_M13CW,
-            ppd_a.as_bytes(),
-            PPD_M11A,
-            PPD_M13C,
-        ];
+        // Le rang 3 est la M12a (ordre du fichier de données).
+        if let Some(m12a) = s.ppds.get_mut(3) {
+            *m12a = ppd_a.as_bytes();
+        }
         let constats = controler_textes(&s);
         assert!(
             constats

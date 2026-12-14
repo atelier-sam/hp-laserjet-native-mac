@@ -1,4 +1,4 @@
-# options-m12w.txt : SOURCE UNIQUE des modèles (HP LaserJet Pro M11/M12/M13) et des options du PPD pour le filtre natif.
+# options-m12w.txt : SOURCE UNIQUE des modèles (HP LaserJet Pro M11/M12/M13, P1100, M1130/M1210) et des options du PPD pour le filtre natif.
 #
 # Qui le lit :
 #   - `cargo xtask ppd` en tire les PPD commités (un par modèle, voir `famille|` plus bas) ET le tableau des modèles que lit le shell
@@ -21,8 +21,8 @@
 
 format|2
 
-# Les modèles. UN PPD PAR MODÈLE (six) : chaque PPD porte le NickName, le `*Product` et le 1284DeviceID de SON modèle, de sorte que Réglages >
-# Imprimantes > Ajouter propose les six par leur nom. Le filtre est le même pour tous et ne connaît pas le modèle ; les deux identifiants USB
+# Les modèles. UN PPD PAR MODÈLE (35) : chaque PPD porte le NickName, le `*Product` et le 1284DeviceID de SON modèle, de sorte que Réglages >
+# Imprimantes > Ajouter propose chaque modèle par son nom. Le filtre est le même pour tous et ne connaît pas le modèle ; les deux identifiants USB
 # (03f0:952a pour M12w / M11w / M13cw, 03f0:942a pour M12a / M11a / M13c) sont donc partagés par trois PPD chacun. Les noms et les identifiants
 # IEEE 1284 sont ceux de HP (des FAITS d'identification, nécessaires pour que macOS rattache le PPD au bon périphérique) ; le reste du PPD est
 # écrit pour ce dépôt. Les noms de PPD de la M12w et de la M12a sont ceux de la v0.2.0 (leurs files existantes les retrouvent).
@@ -33,13 +33,75 @@ famille|m13cw|HP|HP LaserJet Pro M13cw|HP LaserJet M13cw|m13cwnat.ppd|03f0:952a|
 famille|m12a|HP|HP LaserJet Pro M12a|HP LaserJet M12a|m12anat.ppd|03f0:942a|packaging/m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd
 famille|m11a|HP|HP LaserJet Pro M11a|HP LaserJet M11a|m11anat.ppd|03f0:942a|packaging/m11a-natif.ppd|HP_LaserJet_Pro_M11a_natif.ppd
 famille|m13c|HP|HP LaserJet Pro M13c|HP LaserJet M13c|m13cnat.ppd|03f0:942a|packaging/m13c-natif.ppd|HP_LaserJet_Pro_M13c_natif.ppd
-# modele|clé de la famille|nom du modèle (dernier mot = MDL, ex. M12w)|identifiant IEEE 1284|état (tested = imprimé sur papier ; untested = jamais vu sur le matériel)
+# v0.3.0 : famille P1100 (PPD hp1100 et hp1100w du paquet Apple « HP Printer Drivers » 5.1.1) et multifonctions M1130 / M1210 (hp1130, hp1210nf ;
+# impression seulement, ni scanner ni télécopie). Même filtre HP que la M12w (même LC_UUID, mêmes tables). Les noms (ModelName, *Product, 1284) sont
+# ceux de HP, avec « Professional » ; PCFileName = le MDL (8 caractères au plus). VID:PID `-` = identifiant USB non établi (seuls P1102 002a,
+# P1102w 102a, M1132 042a et M1212nf 052a figurent dans usb.ids) : ces modèles se reconnaissent par le nom de l'URI USB.
+famille|p1102|HP|HP LaserJet Professional P1102|HP LaserJet P1102|p1102.ppd|03f0:002a|packaging/p1102-natif.ppd|HP_LaserJet_Professional_P1102_natif.ppd
+famille|p1104|HP|HP LaserJet Professional P1104|HP LaserJet P1104|p1104.ppd|-|packaging/p1104-natif.ppd|HP_LaserJet_Professional_P1104_natif.ppd
+famille|p1106|HP|HP LaserJet Professional P1106|HP LaserJet P1106|p1106.ppd|-|packaging/p1106-natif.ppd|HP_LaserJet_Professional_P1106_natif.ppd
+famille|p1107|HP|HP LaserJet Professional P1107|HP LaserJet P1107|p1107.ppd|-|packaging/p1107-natif.ppd|HP_LaserJet_Professional_P1107_natif.ppd
+famille|p1108|HP|HP LaserJet Professional P1108|HP LaserJet P1108|p1108.ppd|-|packaging/p1108-natif.ppd|HP_LaserJet_Professional_P1108_natif.ppd
+famille|p1109|HP|HP LaserJet Professional P1109|HP LaserJet P1109|p1109.ppd|-|packaging/p1109-natif.ppd|HP_LaserJet_Professional_P1109_natif.ppd
+famille|p1102w|HP|HP LaserJet Professional P1102w|HP LaserJet P1102w|p1102w.ppd|03f0:102a|packaging/p1102w-natif.ppd|HP_LaserJet_Professional_P1102w_natif.ppd
+famille|p1104w|HP|HP LaserJet Professional P1104w|HP LaserJet P1104w|p1104w.ppd|-|packaging/p1104w-natif.ppd|HP_LaserJet_Professional_P1104w_natif.ppd
+famille|p1106w|HP|HP LaserJet Professional P1106w|HP LaserJet P1106w|p1106w.ppd|-|packaging/p1106w-natif.ppd|HP_LaserJet_Professional_P1106w_natif.ppd
+famille|p1107w|HP|HP LaserJet Professional P1107w|HP LaserJet P1107w|p1107w.ppd|-|packaging/p1107w-natif.ppd|HP_LaserJet_Professional_P1107w_natif.ppd
+famille|p1108w|HP|HP LaserJet Professional P1108w|HP LaserJet P1108w|p1108w.ppd|-|packaging/p1108w-natif.ppd|HP_LaserJet_Professional_P1108w_natif.ppd
+famille|p1109w|HP|HP LaserJet Professional P1109w|HP LaserJet P1109w|p1109w.ppd|-|packaging/p1109w-natif.ppd|HP_LaserJet_Professional_P1109w_natif.ppd
+famille|m1132|HP|HP LaserJet Professional M1132 MFP|HP LaserJet M1132 MFP|m1132.ppd|03f0:042a|packaging/m1132-natif.ppd|HP_LaserJet_Professional_M1132_MFP_natif.ppd
+famille|m1134|HP|HP LaserJet Professional M1134 MFP|HP LaserJet M1134 MFP|m1134.ppd|-|packaging/m1134-natif.ppd|HP_LaserJet_Professional_M1134_MFP_natif.ppd
+famille|m1136|HP|HP LaserJet Professional M1136 MFP|HP LaserJet M1136 MFP|m1136.ppd|-|packaging/m1136-natif.ppd|HP_LaserJet_Professional_M1136_MFP_natif.ppd
+famille|m1137|HP|HP LaserJet Professional M1137 MFP|HP LaserJet M1137 MFP|m1137.ppd|-|packaging/m1137-natif.ppd|HP_LaserJet_Professional_M1137_MFP_natif.ppd
+famille|m1138|HP|HP LaserJet Professional M1138 MFP|HP LaserJet M1138 MFP|m1138.ppd|-|packaging/m1138-natif.ppd|HP_LaserJet_Professional_M1138_MFP_natif.ppd
+famille|m1139|HP|HP LaserJet Professional M1139 MFP|HP LaserJet M1139 MFP|m1139.ppd|-|packaging/m1139-natif.ppd|HP_LaserJet_Professional_M1139_MFP_natif.ppd
+famille|m1212nf|HP|HP LaserJet Professional M1212nf MFP|HP LaserJet M1212nf MFP|m1212nf.ppd|03f0:052a|packaging/m1212nf-natif.ppd|HP_LaserJet_Professional_M1212nf_MFP_natif.ppd
+famille|m1213nf|HP|HP LaserJet Professional M1213nf MFP|HP LaserJet M1213nf MFP|m1213nf.ppd|-|packaging/m1213nf-natif.ppd|HP_LaserJet_Professional_M1213nf_MFP_natif.ppd
+famille|m1214nfh|HP|HP LaserJet Professional M1214nfh MFP|HP LaserJet M1214nfh MFP|m1214nfh.ppd|-|packaging/m1214nfh-natif.ppd|HP_LaserJet_Professional_M1214nfh_MFP_natif.ppd
+famille|m1216nfh|HP|HP LaserJet Professional M1216nfh MFP|HP LaserJet M1216nfh MFP|m1216nfh.ppd|-|packaging/m1216nfh-natif.ppd|HP_LaserJet_Professional_M1216nfh_MFP_natif.ppd
+famille|m1217nfw|HP|HP LaserJet Professional M1217nfw MFP|HP LaserJet M1217nfw MFP|m1217nfw.ppd|-|packaging/m1217nfw-natif.ppd|HP_LaserJet_Professional_M1217nfw_MFP_natif.ppd
+famille|m1218nf|HP|HP LaserJet Professional M1218nf MFP|HP LaserJet M1218nf MFP|m1218nf.ppd|-|packaging/m1218nf-natif.ppd|HP_LaserJet_Professional_M1218nf_MFP_natif.ppd
+famille|m1219nf|HP|HP LaserJet Professional M1219nf MFP|HP LaserJet M1219nf MFP|m1219nf.ppd|-|packaging/m1219nf-natif.ppd|HP_LaserJet_Professional_M1219nf_MFP_natif.ppd
+famille|m1218nfs|HP|HP LaserJet Professional M1218nfs MFP|HP LaserJet M1218nfs MFP|m1218nfs.ppd|-|packaging/m1218nfs-natif.ppd|HP_LaserJet_Professional_M1218nfs_MFP_natif.ppd
+famille|m1218nfg|HP|HP LaserJet Professional M1218nfg MFP|HP LaserJet M1218nfg MFP|m1218nfg.ppd|-|packaging/m1218nfg-natif.ppd|HP_LaserJet_Professional_M1218nfg_MFP_natif.ppd
+famille|m1219nfs|HP|HP LaserJet Professional M1219nfs MFP|HP LaserJet M1219nfs MFP|m1219nfs.ppd|-|packaging/m1219nfs-natif.ppd|HP_LaserJet_Professional_M1219nfs_MFP_natif.ppd
+famille|m1219nfg|HP|HP LaserJet Professional M1219nfg MFP|HP LaserJet M1219nfg MFP|m1219nfg.ppd|-|packaging/m1219nfg-natif.ppd|HP_LaserJet_Professional_M1219nfg_MFP_natif.ppd
+# modele|clé de la famille|nom du modèle (MDL = dernier mot, sauf un « MFP » final ; ex. M12w, M1132)|identifiant IEEE 1284|état (tested = imprimé sur papier ; untested = jamais vu sur le matériel)
 modele|m12w|HP LaserJet Pro M12w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M12w|tested
 modele|m11w|HP LaserJet Pro M11w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M11w|untested
 modele|m13cw|HP LaserJet Pro M13cw|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M13cw|untested
 modele|m12a|HP LaserJet Pro M12a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M12a|untested
 modele|m11a|HP LaserJet Pro M11a|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M11a|untested
 modele|m13c|HP LaserJet Pro M13c|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M13c|untested
+modele|p1102|HP LaserJet Professional P1102|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional P1102|untested
+modele|p1104|HP LaserJet Professional P1104|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional P1104|untested
+modele|p1106|HP LaserJet Professional P1106|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional P1106|untested
+modele|p1107|HP LaserJet Professional P1107|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional P1107|untested
+modele|p1108|HP LaserJet Professional P1108|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional P1108|untested
+modele|p1109|HP LaserJet Professional P1109|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional P1109|untested
+modele|p1102w|HP LaserJet Professional P1102w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional P1102w|untested
+modele|p1104w|HP LaserJet Professional P1104w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional P1104w|untested
+modele|p1106w|HP LaserJet Professional P1106w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional P1106w|untested
+modele|p1107w|HP LaserJet Professional P1107w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional P1107w|untested
+modele|p1108w|HP LaserJet Professional P1108w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional P1108w|untested
+modele|p1109w|HP LaserJet Professional P1109w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional P1109w|untested
+modele|m1132|HP LaserJet Professional M1132 MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1132 MFP|untested
+modele|m1134|HP LaserJet Professional M1134 MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1134 MFP|untested
+modele|m1136|HP LaserJet Professional M1136 MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1136 MFP|untested
+modele|m1137|HP LaserJet Professional M1137 MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1137 MFP|untested
+modele|m1138|HP LaserJet Professional M1138 MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1138 MFP|untested
+modele|m1139|HP LaserJet Professional M1139 MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1139 MFP|untested
+modele|m1212nf|HP LaserJet Professional M1212nf MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1212nf MFP|untested
+modele|m1213nf|HP LaserJet Professional M1213nf MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1213nf MFP|untested
+modele|m1214nfh|HP LaserJet Professional M1214nfh MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1214nfh MFP|untested
+modele|m1216nfh|HP LaserJet Professional M1216nfh MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1216nfh MFP|untested
+modele|m1217nfw|HP LaserJet Professional M1217nfw MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1217nfw MFP|untested
+modele|m1218nf|HP LaserJet Professional M1218nf MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1218nf MFP|untested
+modele|m1219nf|HP LaserJet Professional M1219nf MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1219nf MFP|untested
+modele|m1218nfs|HP LaserJet Professional M1218nfs MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1218nfs MFP|untested
+modele|m1218nfg|HP LaserJet Professional M1218nfg MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1218nfg MFP|untested
+modele|m1219nfs|HP LaserJet Professional M1219nfs MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1219nfs MFP|untested
+modele|m1219nfg|HP LaserJet Professional M1219nfg MFP|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Professional M1219nfg MFP|untested
 version|1.2
 # marque|suffixe du nom (long)|suffixe du nom court. packaging/lib-m12w.sh (`est_a_nous`) reconnaît nos files au suffixe long.
 marque|(natif arm64)|(arm64)

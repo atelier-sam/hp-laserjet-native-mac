@@ -27,11 +27,12 @@ else
 fi
 export PATH
 
-# ---- Les modèles servis (HP LaserJet Pro M11/M12/M13) ------------------------------------------------------------------------------
-# Un PPD par identifiant USB, comme HP : « w » (03f0:952a : M12w, M11w, M13cw) et « a » (03f0:942a : M12a, M11a, M13c). Le filtre est le même
-# pour les six. Le tableau ci-dessous n'est PAS écrit à la main : `cargo xtask ppd` le tire de data/options-m12w.txt (l'unique source, celle
+# ---- Les modèles servis (HP LaserJet Pro M11/M12/M13, P1100, M1130/M1210) ------------------------------------------------------------------------------
+# UN PPD PAR MODÈLE (35 depuis la v0.3.0) : les six de la M11-M13 (USB 03f0:952a pour « w », 03f0:942a pour « a »), les douze P1100 et les dix-sept
+# multifonctions M1130 / M1210 (impression seulement). Le filtre est le même pour tous. Colonne USB `-` = identifiant non établi (le modèle se
+# reconnaît alors au nom de l'URI USB seulement). Le tableau ci-dessous n'est PAS écrit à la main : `cargo xtask ppd` le tire de data/options-m12w.txt (l'unique source, celle
 # des PPD) et `cargo xtask verifier` refuse tout écart, si bien que l'installeur, le désinstalleur et le diagnostic ne peuvent pas connaître
-# d'autres modèles que ceux dont le PPD parle. Seule la M12w a été imprimée sur papier (état « tested ») ; les cinq autres sont « untested ».
+# d'autres modèles que ceux dont le PPD parle. Seule la M12w a été imprimée sur papier (état « tested ») ; les autres sont « untested ».
 # >>> TABLEAU DES MODELES : GENERE par `cargo xtask ppd` depuis data/options-m12w.txt, ne pas modifier a la main (`cargo xtask verifier` le refait).
 # MDL|famille|nom du modele|VID:PID USB|PPD du depot (dans packaging/)|PPD pose pour Reglages > Imprimantes|etat (tested ou untested)
 M12W_MODELES='M12w|m12w|HP LaserJet Pro M12w|03f0:952a|m12w-natif.ppd|HP_LaserJet_Pro_M12w_natif.ppd|tested
@@ -39,7 +40,36 @@ M11w|m11w|HP LaserJet Pro M11w|03f0:952a|m11w-natif.ppd|HP_LaserJet_Pro_M11w_nat
 M13cw|m13cw|HP LaserJet Pro M13cw|03f0:952a|m13cw-natif.ppd|HP_LaserJet_Pro_M13cw_natif.ppd|untested
 M12a|m12a|HP LaserJet Pro M12a|03f0:942a|m12a-natif.ppd|HP_LaserJet_Pro_M12a_natif.ppd|untested
 M11a|m11a|HP LaserJet Pro M11a|03f0:942a|m11a-natif.ppd|HP_LaserJet_Pro_M11a_natif.ppd|untested
-M13c|m13c|HP LaserJet Pro M13c|03f0:942a|m13c-natif.ppd|HP_LaserJet_Pro_M13c_natif.ppd|untested'
+M13c|m13c|HP LaserJet Pro M13c|03f0:942a|m13c-natif.ppd|HP_LaserJet_Pro_M13c_natif.ppd|untested
+P1102|p1102|HP LaserJet Professional P1102|03f0:002a|p1102-natif.ppd|HP_LaserJet_Professional_P1102_natif.ppd|untested
+P1104|p1104|HP LaserJet Professional P1104|-|p1104-natif.ppd|HP_LaserJet_Professional_P1104_natif.ppd|untested
+P1106|p1106|HP LaserJet Professional P1106|-|p1106-natif.ppd|HP_LaserJet_Professional_P1106_natif.ppd|untested
+P1107|p1107|HP LaserJet Professional P1107|-|p1107-natif.ppd|HP_LaserJet_Professional_P1107_natif.ppd|untested
+P1108|p1108|HP LaserJet Professional P1108|-|p1108-natif.ppd|HP_LaserJet_Professional_P1108_natif.ppd|untested
+P1109|p1109|HP LaserJet Professional P1109|-|p1109-natif.ppd|HP_LaserJet_Professional_P1109_natif.ppd|untested
+P1102w|p1102w|HP LaserJet Professional P1102w|03f0:102a|p1102w-natif.ppd|HP_LaserJet_Professional_P1102w_natif.ppd|untested
+P1104w|p1104w|HP LaserJet Professional P1104w|-|p1104w-natif.ppd|HP_LaserJet_Professional_P1104w_natif.ppd|untested
+P1106w|p1106w|HP LaserJet Professional P1106w|-|p1106w-natif.ppd|HP_LaserJet_Professional_P1106w_natif.ppd|untested
+P1107w|p1107w|HP LaserJet Professional P1107w|-|p1107w-natif.ppd|HP_LaserJet_Professional_P1107w_natif.ppd|untested
+P1108w|p1108w|HP LaserJet Professional P1108w|-|p1108w-natif.ppd|HP_LaserJet_Professional_P1108w_natif.ppd|untested
+P1109w|p1109w|HP LaserJet Professional P1109w|-|p1109w-natif.ppd|HP_LaserJet_Professional_P1109w_natif.ppd|untested
+M1132|m1132|HP LaserJet Professional M1132 MFP|03f0:042a|m1132-natif.ppd|HP_LaserJet_Professional_M1132_MFP_natif.ppd|untested
+M1134|m1134|HP LaserJet Professional M1134 MFP|-|m1134-natif.ppd|HP_LaserJet_Professional_M1134_MFP_natif.ppd|untested
+M1136|m1136|HP LaserJet Professional M1136 MFP|-|m1136-natif.ppd|HP_LaserJet_Professional_M1136_MFP_natif.ppd|untested
+M1137|m1137|HP LaserJet Professional M1137 MFP|-|m1137-natif.ppd|HP_LaserJet_Professional_M1137_MFP_natif.ppd|untested
+M1138|m1138|HP LaserJet Professional M1138 MFP|-|m1138-natif.ppd|HP_LaserJet_Professional_M1138_MFP_natif.ppd|untested
+M1139|m1139|HP LaserJet Professional M1139 MFP|-|m1139-natif.ppd|HP_LaserJet_Professional_M1139_MFP_natif.ppd|untested
+M1212nf|m1212nf|HP LaserJet Professional M1212nf MFP|03f0:052a|m1212nf-natif.ppd|HP_LaserJet_Professional_M1212nf_MFP_natif.ppd|untested
+M1213nf|m1213nf|HP LaserJet Professional M1213nf MFP|-|m1213nf-natif.ppd|HP_LaserJet_Professional_M1213nf_MFP_natif.ppd|untested
+M1214nfh|m1214nfh|HP LaserJet Professional M1214nfh MFP|-|m1214nfh-natif.ppd|HP_LaserJet_Professional_M1214nfh_MFP_natif.ppd|untested
+M1216nfh|m1216nfh|HP LaserJet Professional M1216nfh MFP|-|m1216nfh-natif.ppd|HP_LaserJet_Professional_M1216nfh_MFP_natif.ppd|untested
+M1217nfw|m1217nfw|HP LaserJet Professional M1217nfw MFP|-|m1217nfw-natif.ppd|HP_LaserJet_Professional_M1217nfw_MFP_natif.ppd|untested
+M1218nf|m1218nf|HP LaserJet Professional M1218nf MFP|-|m1218nf-natif.ppd|HP_LaserJet_Professional_M1218nf_MFP_natif.ppd|untested
+M1219nf|m1219nf|HP LaserJet Professional M1219nf MFP|-|m1219nf-natif.ppd|HP_LaserJet_Professional_M1219nf_MFP_natif.ppd|untested
+M1218nfs|m1218nfs|HP LaserJet Professional M1218nfs MFP|-|m1218nfs-natif.ppd|HP_LaserJet_Professional_M1218nfs_MFP_natif.ppd|untested
+M1218nfg|m1218nfg|HP LaserJet Professional M1218nfg MFP|-|m1218nfg-natif.ppd|HP_LaserJet_Professional_M1218nfg_MFP_natif.ppd|untested
+M1219nfs|m1219nfs|HP LaserJet Professional M1219nfs MFP|-|m1219nfs-natif.ppd|HP_LaserJet_Professional_M1219nfs_MFP_natif.ppd|untested
+M1219nfg|m1219nfg|HP LaserJet Professional M1219nfg MFP|-|m1219nfg-natif.ppd|HP_LaserJet_Professional_M1219nfg_MFP_natif.ppd|untested'
 # <<< FIN DU TABLEAU DES MODELES
 # Le modèle quand rien ne dit lequel (aucune imprimante branchée, aucune file, ni --modele) : la M12w, la seule éprouvée sur papier. C'est aussi
 # le comportement de la v0.1.0, qui ne connaissait qu'elle.
@@ -237,23 +267,17 @@ uri_de() { lpoptions -p "$1" 2> /dev/null | tr ' ' '\n' | sed -n 's/^device-uri=
 # ---- Reconnaître un modèle ----------------------------------------------------------------------------------------------------------------
 # Les fonctions ci-dessous lisent M12W_MODELES (lignes `MDL|famille|nom|VID:PID|PPD du dépôt|PPD de Réglages|état`). Le MDL est le nom court
 # que CUPS répète dans l'URI USB (`…M12w?serial=…`) ; il se compare sans tenir compte de la casse, mot entier : « xm12w » et « M12wx » ne sont
-# aucun des six. Aucune ne lit un message de CUPS : seulement des URI et des noms de file.
+# aucun des modèles du tableau. Aucune ne lit un message de CUPS : seulement des URI et des noms de file.
 minuscules() { printf '%s' "$1" | LC_ALL=C tr '[:upper:]' '[:lower:]'; }
 
-# La ligne du tableau d'un MDL (sortie standard), code 0 ; code 1 si le MDL n'est pas l'un des six.
+# La ligne du tableau d'un MDL (sortie standard), code 0 ; code 1 si le MDL n'est pas dans le tableau.
 modele_ligne() { # modele_ligne MDL
-    local bas ligne
+    local bas
     bas=$(minuscules "$1")
     [ -n "$bas" ] || return 1
-    while IFS= read -r ligne; do
-        [ -n "$ligne" ] || continue
-        [ "$(minuscules "${ligne%%|*}")" = "$bas" ] || continue
-        printf '%s\n' "$ligne"
-        return 0
-    done << FIN
-$M12W_MODELES
-FIN
-    return 1
+    # Un seul `awk` (le tableau compte 35 lignes depuis la v0.3.0 : un `tr` par ligne faisait 35 processus par mot d'URI lu).
+    # `-v` interprète les barres inverses : le MDL n'en contient jamais, et un MDL qui en porterait ne serait aucun de ceux du tableau.
+    printf '%s\n' "$M12W_MODELES" | LC_ALL=C awk -F'|' -v bas="$bas" 'NF > 0 && tolower($1) == bas { print; trouve = 1; exit } END { exit !trouve }'
 }
 
 # Un champ de la ligne d'un MDL : 1 MDL, 2 famille, 3 nom, 4 VID:PID, 5 PPD du dépôt, 6 PPD de Réglages, 7 état (tested | untested).
@@ -286,9 +310,17 @@ mdl_de_uri() { # mdl_de_uri URI
     return 1
 }
 
-# Les noms par défaut de la file HP d'origine et de notre file pour un MDL : HP_LaserJet_Pro_M12a et HP_LaserJet_Pro_M12a_natif.
-hp_defaut_de() { printf 'HP_LaserJet_Pro_%s' "$1"; }
-file_defaut_de() { printf 'HP_LaserJet_Pro_%s_natif' "$1"; }
+# Les noms par défaut de la file HP d'origine et de notre file pour un MDL : le NOM du modèle (colonne 3 du tableau) aux espaces remplacées
+# par des soulignés, comme macOS nomme la file d'une imprimante : HP_LaserJet_Pro_M12a et HP_LaserJet_Pro_M12a_natif, mais
+# HP_LaserJet_Professional_P1102 et HP_LaserJet_Professional_M1132_MFP_natif (le nom de HP). Pour un MDL inconnu : le nom de la M12w de
+# la v0.1.0 (jamais appelée ainsi par les scripts, qui ont validé le MDL avant).
+nom_de_file_hp() { # nom_de_file_hp MDL
+    local nom
+    nom=$(modele_champ "$1" 3) || nom="HP LaserJet Pro $1"
+    printf '%s' "$nom" | tr ' ' '_'
+}
+hp_defaut_de() { nom_de_file_hp "$1"; }
+file_defaut_de() { printf '%s_natif' "$(nom_de_file_hp "$1")"; }
 
 # URI d'attente du MDL : `usb://HP/HP%20LaserJet%20Pro%20M12w` (le nom du tableau, espaces codées).
 uri_en_attente() { # uri_en_attente MDL
@@ -314,7 +346,7 @@ uris_du_modele() { # uris_du_modele MDL
 # Les noms de PPD de Réglages distincts (un par modèle), un par ligne.
 ppds_systeme_noms() { printf '%s\n' "$M12W_MODELES" | cut -d'|' -f6 | grep -v '^$' | sort -u; }
 
-# URI USB des modèles connus (les six), LUE dans la sortie de `lpinfo -v` (entrée standard), jamais construite (revue R15). Une ligne de
+# URI USB des modèles connus (le tableau), LUE dans la sortie de `lpinfo -v` (entrée standard), jamais construite (revue R15). Une ligne de
 # `lpinfo -v` est « classe URI » (la classe n'est pas traduite : direct, network, file). La forme réelle de l'URI RÉPÈTE la marque dans le
 # modèle, `usb://HP/HP%20LaserJet%20Pro%20M12w?serial=…` ; celle qu'on aurait écrite à la main, `usb://HP/LaserJet%20Pro%20M12w`, ne désigne rien.
 # On ne garde que `direct usb://<HP>/<modèle qui contient un MDL connu>…` : ni une autre marque, ni un autre modèle HP, ni la même

@@ -7,9 +7,9 @@
 # cannot drift apart: same folder (/Library/Printers/pilote-hp-m12w, root:wheel 0755), same PPD, same queue name, same guards
 # (the existing HP queue is fingerprinted before and after and never modified; a queue or folder that is not ours is refused).
 #
-#   1. a USB printer of the family (M12w, M12a, M11a, M11w, M13c, M13cw) is plugged in -> install.sh creates the queue
-#      HP_LaserJet_Pro_<model>_natif;
-#   2. none is found (or several) -> install.sh --sans-file lays down the filter and the six PPDs (one per model) only; the user then
+#   1. a USB printer of the family (any model of the table in lib-m12w.sh: M11-M13, P1100, M1130/M1210) is plugged in -> install.sh creates the queue
+#      HP_LaserJet_Pro_<model>_natif (HP_LaserJet_Professional_<model>_natif for the P1100 and M1130/M1210);
+#   2. none is found (or several) -> install.sh --sans-file lays down the filter and the PPDs of every model (one each) only; the user then
 #      adds the printer in System Settings > Printers & Scanners and picks "HP LaserJet Pro <model> (natif arm64)" (the conclusion screen
 #      says so). Running the package again with the printer plugged in creates the queue (install.sh is its own
 #      updater).

@@ -449,8 +449,13 @@ mod tests {
         generer(&d, f)
     }
 
-    /// Les six PPD, dans l'ordre du fichier de données.
-    const CLES: [&str; 6] = ["m12w", "m11w", "m13cw", "m12a", "m11a", "m13c"];
+    /// Les PPD (un par modèle), dans l'ordre du fichier de données : les six de la M11-M13, puis les douze P1100 et les dix-sept M1130 / M1210.
+    const CLES: [&str; 35] = [
+        "m12w", "m11w", "m13cw", "m12a", "m11a", "m13c", "p1102", "p1104", "p1106", "p1107",
+        "p1108", "p1109", "p1102w", "p1104w", "p1106w", "p1107w", "p1108w", "p1109w", "m1132",
+        "m1134", "m1136", "m1137", "m1138", "m1139", "m1212nf", "m1213nf", "m1214nfh", "m1216nfh",
+        "m1217nfw", "m1218nf", "m1219nf", "m1218nfs", "m1218nfg", "m1219nfs", "m1219nfg",
+    ];
 
     #[test]
     fn la_generation_est_deterministe() -> Result<(), String> {
@@ -510,16 +515,42 @@ mod tests {
 
     #[test]
     fn chaque_ppd_porte_le_nom_le_product_et_le_1284_de_son_seul_modele() -> Result<(), String> {
-        for (cle, mdl, pc) in [
-            ("m12w", "M12w", "m12wnat.ppd"),
-            ("m11w", "M11w", "m11wnat.ppd"),
-            ("m13cw", "M13cw", "m13cwnat.ppd"),
-            ("m12a", "M12a", "m12anat.ppd"),
-            ("m11a", "M11a", "m11anat.ppd"),
-            ("m13c", "M13c", "m13cnat.ppd"),
+        // (clé, nom du modèle = ModelName, *Product et MODEL: du 1284 ; nom court sans la marque ; PCFileName)
+        let mut attendus: Vec<(String, String, String, String)> = Vec::new();
+        for mdl in ["M12w", "M11w", "M13cw", "M12a", "M11a", "M13c"] {
+            attendus.push((
+                mdl.to_ascii_lowercase(),
+                format!("HP LaserJet Pro {mdl}"),
+                format!("HP LaserJet {mdl}"),
+                format!("{}nat.ppd", mdl.to_ascii_lowercase()),
+            ));
+        }
+        for mdl in [
+            "P1102", "P1104", "P1106", "P1107", "P1108", "P1109", "P1102w", "P1104w", "P1106w",
+            "P1107w", "P1108w", "P1109w",
         ] {
-            let ppd = ppd_de(cle)?;
-            let nom = format!("HP LaserJet Pro {mdl}");
+            attendus.push((
+                mdl.to_ascii_lowercase(),
+                format!("HP LaserJet Professional {mdl}"),
+                format!("HP LaserJet {mdl}"),
+                format!("{}.ppd", mdl.to_ascii_lowercase()),
+            ));
+        }
+        for mdl in [
+            "M1132", "M1134", "M1136", "M1137", "M1138", "M1139", "M1212nf", "M1213nf", "M1214nfh",
+            "M1216nfh", "M1217nfw", "M1218nf", "M1219nf", "M1218nfs", "M1218nfg", "M1219nfs",
+            "M1219nfg",
+        ] {
+            attendus.push((
+                mdl.to_ascii_lowercase(),
+                format!("HP LaserJet Professional {mdl} MFP"),
+                format!("HP LaserJet {mdl} MFP"),
+                format!("{}.ppd", mdl.to_ascii_lowercase()),
+            ));
+        }
+        assert_eq!(attendus.len(), CLES.len());
+        for (cle, nom, court, pc) in attendus {
+            let ppd = ppd_de(&cle)?;
             assert!(ppd.contains(&format!("*Product: \"({nom})\"\n")), "{cle}");
             assert!(ppd.contains(&format!("*ModelName: \"{nom}\"\n")), "{cle}");
             assert!(
@@ -527,12 +558,15 @@ mod tests {
                 "{cle}"
             );
             assert!(
-                ppd.contains(&format!("*ShortNickName: \"HP LaserJet {mdl} (arm64)\"\n")),
+                ppd.contains(&format!("*ShortNickName: \"{court} (arm64)\"\n")),
                 "{cle}"
             );
-            assert!(ppd.contains(&format!(
-                "*1284DeviceID: \"MANUFACTURER:Hewlett-Packard;MODEL:{nom}\"\n"
-            )));
+            assert!(
+                ppd.contains(&format!(
+                    "*1284DeviceID: \"MANUFACTURER:Hewlett-Packard;MODEL:{nom}\"\n"
+                )),
+                "{cle}"
+            );
             assert!(ppd.contains(&format!("*PCFileName: \"{pc}\"\n")), "{cle}");
             // Un seul `*Product` et un seul 1284DeviceID, et le suffixe de révision du NickName n'y est plus.
             assert_eq!(ppd.matches("\n*Product:").count(), 1, "{cle}");
@@ -543,7 +577,7 @@ mod tests {
     }
 
     #[test]
-    fn les_six_ppd_ont_des_noms_distincts_pour_reglages() -> Result<(), String> {
+    fn les_ppd_ont_des_noms_distincts_pour_reglages() -> Result<(), String> {
         let mut vus = std::collections::BTreeSet::new();
         for cle in CLES {
             let ppd = ppd_de(cle)?;
@@ -554,12 +588,12 @@ mod tests {
                 .to_string();
             assert!(vus.insert(nick), "NickName en double pour {cle}");
         }
-        assert_eq!(vus.len(), 6);
+        assert_eq!(vus.len(), CLES.len());
         Ok(())
     }
 
     #[test]
-    fn les_six_ppd_ne_different_que_par_l_identite() -> Result<(), String> {
+    fn les_ppd_ne_different_que_par_l_identite() -> Result<(), String> {
         // Le filtre ne connaît pas le modèle : tout ce qui n'est pas un nom ou un identifiant est identique d'une famille à l'autre.
         const IDENTITE: [&str; 6] = [
             "*PCFileName:",

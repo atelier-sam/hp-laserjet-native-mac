@@ -84,9 +84,14 @@ pub struct Modele {
 }
 
 impl Modele {
-    /// Le MDL : dernier mot du nom (« M12w »). Le shell le compare, en minuscules, à ce que `lpinfo -v` annonce.
+    /// Le MDL : dernier mot du nom (« M12w »), hors le mot « MFP » que HP met derrière le nom d'un multifonction (« HP LaserJet
+    /// Professional M1132 MFP » a pour MDL « M1132 »). Le shell le compare, en minuscules, à ce que `lpinfo -v` annonce.
     pub fn mdl(&self) -> &str {
-        self.nom.rsplit(' ').next().unwrap_or_default()
+        let mut mots = self.nom.rsplit(' ');
+        match mots.next() {
+            Some("MFP") => mots.next().unwrap_or_default(),
+            autre => autre.unwrap_or_default(),
+        }
     }
 }
 
@@ -653,16 +658,21 @@ pub fn noms_de_choix(d: &Donnees, option: &str) -> Vec<String> {
     }
 }
 
-/// `vvvv:pppp` en hexadécimal minuscule.
+/// `vvvv:pppp` en hexadécimal minuscule, ou `-` : l'identifiant USB du modèle n'est pas établi (aucune source : ni usb.ids ni HP ne le
+/// donnent). On n'invente jamais un identifiant ; le shell l'affiche alors comme inconnu et reconnaît le modèle par le nom de l'URI.
 fn usb_valide(s: &str) -> bool {
-    s.split_once(':').is_some_and(|(v, p)| {
-        [v, p].iter().all(|m| {
-            m.len() == 4
-                && m.bytes()
-                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    s == USB_INCONNU
+        || s.split_once(':').is_some_and(|(v, p)| {
+            [v, p].iter().all(|m| {
+                m.len() == 4
+                    && m.bytes()
+                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            })
         })
-    })
 }
+
+/// Valeur de la colonne VID:PID quand l'identifiant USB du modèle n'est pas établi.
+pub const USB_INCONNU: &str = "-";
 
 /// Un nom de fichier `.ppd` sans dossier : lettres, chiffres, `_`, `-`, `.` ; `max_souche` plafonne la partie avant `.ppd` (8 pour 8.3).
 fn nom_ppd_valide(s: &str, max_souche: usize) -> bool {
@@ -1081,11 +1091,22 @@ mod tests {
     }
 
     #[test]
-    fn les_six_modeles_et_les_six_ppd_se_lisent() -> Result<(), String> {
+    fn les_modeles_et_leurs_ppd_se_lisent() -> Result<(), String> {
         let d = lire(FICHIER)?;
-        assert_eq!(d.familles.len(), 6);
+        // Six M11-M13, douze P1100 (six « sans w », six « w »), dix-sept multifonctions M1130 / M1210 : un PPD par modèle.
+        assert_eq!(d.familles.len(), 35);
+        assert_eq!(d.modeles.len(), 35);
         let mdl: Vec<&str> = d.modeles.iter().map(Modele::mdl).collect();
-        assert_eq!(mdl, ["M12w", "M11w", "M13cw", "M12a", "M11a", "M13c"]);
+        assert_eq!(
+            mdl,
+            [
+                "M12w", "M11w", "M13cw", "M12a", "M11a", "M13c", "P1102", "P1104", "P1106",
+                "P1107", "P1108", "P1109", "P1102w", "P1104w", "P1106w", "P1107w", "P1108w",
+                "P1109w", "M1132", "M1134", "M1136", "M1137", "M1138", "M1139", "M1212nf",
+                "M1213nf", "M1214nfh", "M1216nfh", "M1217nfw", "M1218nf", "M1219nf", "M1218nfs",
+                "M1218nfg", "M1219nfs", "M1219nfg"
+            ]
+        );
         // Un seul modèle a été imprimé sur papier.
         let testes: Vec<&str> = d
             .modeles
@@ -1096,19 +1117,59 @@ mod tests {
         assert_eq!(testes, ["M12w"]);
         let usb: Vec<&str> = d.familles.iter().map(|f| f.usb.as_str()).collect();
         assert_eq!(
-            usb,
+            usb.get(..6),
+            Some(
+                &[
+                    "03f0:952a",
+                    "03f0:952a",
+                    "03f0:952a",
+                    "03f0:942a",
+                    "03f0:942a",
+                    "03f0:942a"
+                ][..]
+            )
+        );
+        // Les seuls identifiants USB des nouveaux modèles qu'une source établit (usb.ids) : P1102, P1102w, M1132, M1212nf.
+        let connus: Vec<(&str, &str)> = d
+            .familles
+            .iter()
+            .skip(6)
+            .filter(|f| f.usb != USB_INCONNU)
+            .map(|f| (f.cle.as_str(), f.usb.as_str()))
+            .collect();
+        assert_eq!(
+            connus,
             [
-                "03f0:952a",
-                "03f0:952a",
-                "03f0:952a",
-                "03f0:942a",
-                "03f0:942a",
-                "03f0:942a"
+                ("p1102", "03f0:002a"),
+                ("p1102w", "03f0:102a"),
+                ("m1132", "03f0:042a"),
+                ("m1212nf", "03f0:052a")
             ]
         );
         let cles: Vec<&str> = d.familles.iter().map(|f| f.cle.as_str()).collect();
-        assert_eq!(cles, ["m12w", "m11w", "m13cw", "m12a", "m11a", "m13c"]);
+        assert_eq!(
+            cles.get(..6),
+            Some(&["m12w", "m11w", "m13cw", "m12a", "m11a", "m13c"][..])
+        );
         Ok(())
+    }
+
+    #[test]
+    fn le_mdl_d_un_multifonction_saute_le_mot_mfp() {
+        let m = Modele {
+            famille: "m1132".into(),
+            nom: "HP LaserJet Professional M1132 MFP".into(),
+            id1284: String::new(),
+            teste: false,
+        };
+        assert_eq!(m.mdl(), "M1132");
+        let p = Modele {
+            famille: "p1102".into(),
+            nom: "HP LaserJet Professional P1102".into(),
+            id1284: String::new(),
+            teste: false,
+        };
+        assert_eq!(p.mdl(), "P1102");
     }
 
     #[test]

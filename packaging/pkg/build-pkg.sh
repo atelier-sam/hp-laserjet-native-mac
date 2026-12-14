@@ -1,5 +1,5 @@
 #!/bin/bash
-# build-pkg.sh : builds the signed, notarized installer package build/pkg/hp-laserjet-pro-m11-m13-VERSION.pkg (macOS only; `make pkg VERSION=x.y.z`).
+# build-pkg.sh : builds the signed, notarized installer package build/pkg/hp-laserjet-native-mac-VERSION.pkg (macOS only; `make pkg VERSION=x.y.z`).
 #
 #   packaging/pkg/build-pkg.sh VERSION [--sans-notarisation]
 #
@@ -33,7 +33,7 @@ SIGN_INSTALLER=${M12W_SIGN_INSTALLER:-"Developer ID Installer: L'ATELIER DE SAM 
 ID=fr.ateliersam.m12w-cups
 BIN_SRC=$racine/build/livre/rastertom12w
 OUT=$racine/build/pkg
-SORTIE=$OUT/hp-laserjet-pro-m11-m13-$VERSION.pkg
+SORTIE=$OUT/hp-laserjet-native-mac-$VERSION.pkg
 
 [ -x "$BIN_SRC" ] || { echo "$BIN_SRC missing: run 'make livre' first" >&2; exit 66; }
 if [ "$NOTARISER" = 1 ]; then
@@ -55,10 +55,10 @@ codesign --force --options runtime --timestamp --identifier "$ID.rastertom12w" -
 codesign --verify --strict "$OUT/scripts/rastertom12w"
 
 # 2. The scripts folder: postinstall + the filter + install.sh and what it needs (same layout as the repo: it reads $ici/../VERSION): the
-# library, uninstall.sh, diagnostic.sh (install.sh lays it down in /Library/Printers/pilote-hp-m12w/) and one PPD per model (six).
+# library, uninstall.sh, diagnostic.sh (install.sh lays it down in /Library/Printers/pilote-hp-m12w/) and one PPD per model (35).
 cp "$ici/scripts/postinstall" "$OUT/scripts/postinstall"
 for f in install.sh uninstall.sh lib-m12w.sh diagnostic.sh; do cp "$racine/packaging/$f" "$OUT/scripts/packaging/$f"; done
-# The six PPD (one per model: m12w, m11w, m13cw, m12a, m11a, m13c). A glob, so a model added to the table needs no edit here; the count is
+# The PPDs (one per model: the six M11-M13, the twelve P1100, the seventeen M1130/M1210). A glob, so a model added to the table needs no edit here; the count is
 # checked against the table of models, so a PPD that went missing stops the build instead of shipping a package that cannot install it.
 nb_ppd=0
 for f in "$racine"/packaging/*-natif.ppd; do cp "$f" "$OUT/scripts/packaging/"; nb_ppd=$((nb_ppd + 1)); done
@@ -98,5 +98,5 @@ if [ "$NOTARISER" = 1 ]; then
     spctl -a -vv -t install "$SORTIE"
 fi
 
-( cd "$OUT" && shasum -a 256 "hp-laserjet-pro-m11-m13-$VERSION.pkg" | tee "hp-laserjet-pro-m11-m13-$VERSION.pkg.sha256" )
+( cd "$OUT" && shasum -a 256 "hp-laserjet-native-mac-$VERSION.pkg" | tee "hp-laserjet-native-mac-$VERSION.pkg.sha256" )
 echo "built: $SORTIE"
