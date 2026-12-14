@@ -9,7 +9,7 @@ Contrôles (P3.6c) :
   - `lipo -detailed_info` : la taille de chaque tranche, pour le rapport.
 
 Ce que ce script NE prouve PAS : que la tranche x86_64 tourne sur un Intel réel (elle est jouée sous Rosetta : « testé sous Rosetta,
-pas sur Intel réel », docs/RUST-ARCHITECTURE.md R14), ni qu'elle est signée Developer ID / notarisée (PR-C, geste de Sam).
+pas sur Intel réel », docs/dev/RUST-ARCHITECTURE.md R14), ni qu'elle est signée Developer ID / notarisée (PR-C, geste de Sam).
 
 Usage : verifier_universel.py <binaire universel> [--plancher 27.0] [--rapport FICHIER.txt]
 Code de sortie : 0 = tout tient, 1 = au moins un contrôle échoue, 78 = outil Apple absent.

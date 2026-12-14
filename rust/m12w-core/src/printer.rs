@@ -406,7 +406,7 @@ fn duree_lisible(ms: u32) -> String {
 /// POURQUOI `clamp` et pas `if reste > PAS_MS { PAS_MS } else { u32::try_from(reste.max(1)).unwrap_or(PAS_MS) }` : cette forme, plus
 /// lisible, est MAL COMPILÉE par rustc 1.99.1 (opt-level >= 1, un seul site d'appel) et rend `reste` au lieu de `PAS_MS` : la pompe
 /// recevait 5000 ms au lieu de 200, donc l'arrêt demandé n'était plus vu qu'à 5 s près (voir le test `un_tour_d_attente_est_borne` et
-/// `docs/RUST-ARCHITECTURE.md`). Le test est la garde : il rougit si une version future de la chaîne ou une réécriture la fait revenir.
+/// `docs/dev/RUST-ARCHITECTURE.md`). Le test est la garde : il rougit si une version future de la chaîne ou une réécriture la fait revenir.
 fn pas(reste: u64) -> u32 {
     u32::try_from(reste.clamp(1, u64::from(PAS_MS))).unwrap_or(PAS_MS)
 }

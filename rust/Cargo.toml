@@ -8,11 +8,11 @@
 # - `rastertom12w` : le binaire que cupsd lance (P3.5b) : le branchement du processus (argv, environnement, signaux, code de sortie)
 #   et la garde contre les paniques (D24), SANS `unsafe`, deux dépendances qui sont nos propres paquets ;
 # - `xtask`     : l'outillage (PPD, vérification, différentiel contre le C).
-# Le filtre C de src/ reste l'oracle d'ici la bascule ; docs/RUST-ARCHITECTURE.md dit comment on le compare.
+# Le filtre C de src/ reste l'oracle d'ici la bascule ; docs/dev/RUST-ARCHITECTURE.md dit comment on le compare.
 #
 # POURQUOI aucune dépendance : le dépôt est destiné à être publié et audité ; chaque crate tierce est une surface de
 # confiance de plus (A3). `Cargo.lock` ne liste donc que nos propres paquets, et la porte tourne sans réseau
-# (docs/RUST-ARCHITECTURE.md, ratification D5).
+# (docs/dev/RUST-ARCHITECTURE.md, ratification D5).
 [workspace]
 members = ["xtask", "m12w-core", "m12w-sys", "rastertom12w"]
 resolver = "3"

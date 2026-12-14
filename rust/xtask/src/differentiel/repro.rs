@@ -22,7 +22,7 @@
 //!
 //! Avec `--controle`, le contrôle est lui-même éprouvé : un octet de l'ENTRÉE de la seconde passe est retourné à un cas connu, et le
 //! contrôle DOIT rougir à ce cas, sur l'entrée, au bon décalage. (La preuve contre un vrai défaut d'aide, celui de `diff_raster`
-//! d'avant P3.4, se rejoue à la main : voir `docs/RUST-ARCHITECTURE.md`, D15.)
+//! d'avant P3.4, se rejoue à la main : voir `docs/dev/RUST-ARCHITECTURE.md`, D15.)
 
 use super::{Defaut, Module, Source, enreg, localiser_aide, premier_ecart, terminer};
 use std::io::BufReader;

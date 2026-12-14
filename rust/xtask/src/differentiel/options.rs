@@ -1,5 +1,5 @@
 //! Différentiel `options` : `m12w_core::options` contre la VRAIE libcups du système (`cupsParseOptions` / `cupsGetOption`), jouée
-//! par `tests/diff/diff_options` (ratification D6 de `docs/RUST-ARCHITECTURE.md`).
+//! par `tests/diff/diff_options` (ratification D6 de `docs/dev/RUST-ARCHITECTURE.md`).
 //!
 //! Entrée : champ chaîne (les octets d'`argv[5]`, NUL compris : la chaîne C s'arrête au premier), `u32` nq, nq champs nom (les
 //! options consultées). Sortie : `u32` n, n × (champ nom, champ valeur) dans l'ORDRE du tableau de libcups, puis nq × (`u32`

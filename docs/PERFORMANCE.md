@@ -167,7 +167,7 @@ mesurés seul, sous garde, avec `xtask`). Le plafond de 3 072 Mo en fait 1,97 fo
 
 - Aucune durée sur la tranche x86_64 : elle ne se joue que sous Rosetta, qui traduit le code et change les durées (R14). T10 mesure la tranche native.
 - Aucune mesure Linux : le banc de performance lit `/usr/bin/time -l` (BSD) et ne s'exécute que sous macOS. Le filtre Rust compile et passe ses tests de crates sous
-  Linux x86_64 glibc (D29 de `RUST-ARCHITECTURE.md`), mais sa vitesse n'y est pas mesurée ; l'écriture du transport y vaut 512 octets (8 fois plus d'appels `write` par page
+  Linux x86_64 glibc (D29 de `dev/RUST-ARCHITECTURE.md`), mais sa vitesse n'y est pas mesurée ; l'écriture du transport y vaut 512 octets (8 fois plus d'appels `write` par page
   que le C, qui suit `PIPE_BUF`) sans que j'aie chiffré ce que cela coûte.
 - Aucune mesure sur `main` : cette table est celle de la branche `chantier/rust-core` (export de `a6f8aa2`). Elle se refait sur `main` après la fusion, avec `make perf` ; la
   ligne « arbre » de la table dit le commit mesuré.

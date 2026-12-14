@@ -1,4 +1,4 @@
-//! LA LIAISON avec JBIG-KIT : le SEUL fichier du dépôt qui contient de l'`unsafe` (ratification D14 de `docs/RUST-ARCHITECTURE.md`).
+//! LA LIAISON avec JBIG-KIT : le SEUL fichier du dépôt qui contient de l'`unsafe` (ratification D14 de `docs/dev/RUST-ARCHITECTURE.md`).
 //!
 //! Tout `unsafe` de `m12w-sys` est ici, et le reste du crate (donc tout `m12w-core`) n'y touche que par [`coder`], une fonction
 //! SÛRE : elle prend un bitmap, rend les octets du flux JBIG1 ou un [`Echec`] typé, et ne laisse aucun pointeur sortir. Le `allow`
@@ -7,7 +7,7 @@
 //!
 //! La liste COMPLÈTE de l'`unsafe` (six blocs, quatre dans [`coder`] et deux dans [`recueillir`] ; plus le bloc `unsafe extern` qui
 //! déclare les quatre fonctions de JBIG-KIT, et la fonction `unsafe extern "C" fn recueillir` elle-même) est dans
-//! `docs/RUST-ARCHITECTURE.md` ; chaque bloc porte son `// SAFETY:`, vérifié par `clippy::undocumented_unsafe_blocks`.
+//! `docs/dev/RUST-ARCHITECTURE.md` ; chaque bloc porte son `// SAFETY:`, vérifié par `clippy::undocumented_unsafe_blocks`.
 //!
 //! CE QUE FAIT L'APPEL. Comme `src/jbigw.c` (l'oracle) : `jbg_enc_init`, `jbg_enc_options`, `jbg_enc_out`, `jbg_enc_free`, dans
 //! cet ordre. JBIG-KIT ne sait rendre ses octets que par un RAPPEL (`data_out`) : [`recueillir`] les range dans un [`Contexte`].

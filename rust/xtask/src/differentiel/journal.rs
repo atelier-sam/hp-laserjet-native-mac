@@ -87,7 +87,7 @@ fn rust(entree: &[u8]) -> Result<Vec<u8>, String> {
 }
 
 /// Un NUL dans un message ou une raison est hors du domaine du C : le Rust le remplace par `?`, le C coupe la chaîne. Le
-/// générateur n'en tire jamais ; en voir un ici est une faute du flux, pas un écart (docs/RUST-ARCHITECTURE.md, « Différences voulues »).
+/// générateur n'en tire jamais ; en voir un ici est une faute du flux, pas un écart (docs/dev/RUST-ARCHITECTURE.md, « Différences voulues »).
 fn refuser_nul(b: &[u8]) -> Result<(), String> {
     if b.contains(&0) {
         Err("le champ contient un NUL : hors du domaine du C (une chaîne s'arrête au NUL)".into())

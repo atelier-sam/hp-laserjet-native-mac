@@ -81,7 +81,7 @@ exiger_root() {
     [ -n "${SUDO_USER:-}" ] || echec 77 "SUDO_USER absent : lancer par sudo depuis ta session, pas depuis un shell root"
 }
 
-# ---- Le binaire face à Gatekeeper (docs/MESURE-GATEKEEPER.md) ------------------------------------------------------------------
+# ---- Le binaire face à Gatekeeper (docs/dev/MESURE-GATEKEEPER.md) ------------------------------------------------------------------
 # Un binaire NON notarisé qui porte `com.apple.quarantine` (reçu par un navigateur, AirDrop, courriel) est SUSPENDU par macOS à son
 # premier lancement : syspolicyd attend une réponse humaine, et l'auto-test d'install.sh restait figé sans un mot (mesuré, T5). D'où
 # deux gardes, dans cet ordre : (1) LIRE l'attribut avant de lancer quoi que ce soit ; (2) borner l'auto-test. Ces scripts ne retirent

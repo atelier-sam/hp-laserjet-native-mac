@@ -1,6 +1,6 @@
 //! `m12w-core` : le cœur du filtre `rastertom12w`, en bibliothèque, identique à l'octet au filtre C de `src/`.
 //!
-//! Façade étroite : les modules ci-dessous, rien d'autre n'est public (docs/RUST-ARCHITECTURE.md, « Façade »).
+//! Façade étroite : les modules ci-dessous, rien d'autre n'est public (docs/dev/RUST-ARCHITECTURE.md, « Façade »).
 //! - [`erreurs`]  : les codes d'erreur internes et leur texte (`src/errors.h`) ;
 //! - [`journal`]  : les lignes écrites pour cupsd, assainies (`src/log.c`) ;
 //! - [`options`]  : la chaîne d'options de cupsd, analysée comme `cupsParseOptions` de libcups ;

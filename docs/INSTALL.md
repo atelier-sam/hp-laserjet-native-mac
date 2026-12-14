@@ -73,7 +73,7 @@ périphérique : sert au vérificateur pour viser un écouteur local), `--en-att
 
 ## Gatekeeper et quarantaine
 
-Mesuré le 08/11/2026 (`docs/MESURE-GATEKEEPER.md`) : VM macOS 27 d'une image tierce, Gatekeeper réactivé à la main, quarantaine
+Mesuré le 08/11/2026 (`docs/dev/MESURE-GATEKEEPER.md`) : VM macOS 27 d'une image tierce, Gatekeeper réactivé à la main, quarantaine
 **simulée** (`xattr -w`), sans affichage (l'invite n'a jamais été vue).
 
 - Sans quarantaine, `cupsd` lance le filtre quelle que soit sa signature (lieur, ad hoc, Developer ID non notarisé). Un binaire compilé
@@ -243,7 +243,7 @@ vrai CUPS Linux.)
 
 ### Construire et éprouver sous Linux depuis le Mac
 
-Le Mac n'a pas de Docker : `tools/build-linux.sh` envoie l'arbre du projet à un hôte Docker distant (alias ssh, `--hote`, `unraid` par défaut) et y lance
+Le Mac n'a pas de Docker : `tools/build-linux.sh` envoie l'arbre du projet à un hôte Docker distant (alias ssh, `--hote`) et y lance
 un conteneur **jetable et borné** (Debian 12, gcc 12, libcups 2.4), qui compile `rastertom12w` avec les mêmes drapeaux
 `-Werror` que sur le Mac puis déroule `make all test sanitize golden` sous un utilisateur non root.
 

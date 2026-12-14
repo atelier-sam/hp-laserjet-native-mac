@@ -1,6 +1,6 @@
 //! Les tests du transport, jouées sur le faux système (`faux.rs`) : le temps est simulé, aucun ne dort.
 //!
-//! Ils portent un à un les scénarios de `tests/unit/test_emit.c` (la table R17 de `docs/RUST-ARCHITECTURE.md` dit lequel devient lequel)
+//! Ils portent un à un les scénarios de `tests/unit/test_emit.c` (la table R17 de `docs/dev/RUST-ARCHITECTURE.md` dit lequel devient lequel)
 //! et y ajoutent ce que le C ne pouvait pas dire : le temps est EXACT ici (« expire à 300 ms » est une égalité, pas une fenêtre de
 //! tolérance), et chaque délai passé à `poll` est enregistré, donc les rognages de durée (`delai_i32`, `jusqu_a`) sont épinglés
 //! pour la configuration optimisée (audit E : une mauvaise compilation de `pas()` par rustc 1.99.1 a déjà coûté cher).

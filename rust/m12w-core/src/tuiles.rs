@@ -1,7 +1,7 @@
 //! GÉNÉRÉ par `cargo xtask tuiles` depuis `src/halftone_tables.c` : NE PAS ÉDITER.
 //!
 //! `cargo xtask verifier` exige que ce fichier soit octet pour octet sa régénération (ratification D11 de
-//! `docs/RUST-ARCHITECTURE.md`) : changer un seuil ici, ou dans le C sans régénérer, fait rougir `make portes`.
+//! `docs/dev/RUST-ARCHITECTURE.md`) : changer un seuil ici, ou dans le C sans régénérer, fait rougir `make portes`.
 //!
 //! Chaque tableau est `seuils[y][x][k]` : trois seuils par case de la tuile de 12 x 12, dans l'ordre du C.
 

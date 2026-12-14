@@ -8,7 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 # Une seule dépendance, et c'est NOTRE paquet : `m12w-sys`, qui compile JBIG-KIT et porte le seul `unsafe` du dépôt derrière une API sûre
-# (ratifications D12 à D14 de docs/RUST-ARCHITECTURE.md). Aucune crate tierce (A3, D5). Pas de `build.rs` ici : c'est `m12w-sys` qui
+# (ratifications D12 à D14 de docs/dev/RUST-ARCHITECTURE.md). Aucune crate tierce (A3, D5). Pas de `build.rs` ici : c'est `m12w-sys` qui
 # compile les deux fichiers C ; `m12w-core` reste `forbid(unsafe_code)`.
 [dependencies]
 m12w-sys = { path = "../m12w-sys" }

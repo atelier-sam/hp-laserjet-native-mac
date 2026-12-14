@@ -1,4 +1,4 @@
-//! Garde de DÉRIVE des tables de lints (ratification D14 de `docs/RUST-ARCHITECTURE.md`), un contrôle de `cargo xtask verifier`.
+//! Garde de DÉRIVE des tables de lints (ratification D14 de `docs/dev/RUST-ARCHITECTURE.md`), un contrôle de `cargo xtask verifier`.
 //!
 //! POURQUOI. `m12w-core`, `rastertom12w` (le binaire livré) et `xtask` reprennent la barre commune de l'espace de travail (`[lints] workspace = true`). `m12w-sys`
 //! ne peut pas : il a besoin de `unsafe_code = "deny"` (au lieu de `forbid`, que rien ne lève) et d'un lint de plus,

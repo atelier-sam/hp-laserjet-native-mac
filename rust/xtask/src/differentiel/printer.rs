@@ -21,7 +21,7 @@
 //! Hors du champ de ce banc, par construction (gardé par `printer/tests.rs`) : `m12w_printer_init` (lit l'environnement),
 //! `m12w_printer_arm` (pid et horloge réelle), l'horloge par défaut, une raison ou un jeton NULL, une pompe ou un arrêt qui viole son
 //! contrat. Un NUL dans une raison ou un jeton est hors du domaine du C (une chaîne s'y arrête) : l'aide en meurt, le générateur n'en
-//! tire pas, et le Rust le REFUSE (différence voulue, docs/RUST-ARCHITECTURE.md).
+//! tire pas, et le Rust le REFUSE (différence voulue, docs/dev/RUST-ARCHITECTURE.md).
 
 use super::{CorpusReel, Module, echapper, enreg, retour_reel};
 use m12w_core::durees::{DELAIS, Duree, Durees};

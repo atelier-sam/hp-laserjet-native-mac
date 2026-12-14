@@ -836,7 +836,7 @@ lien, rejoué à blanc hors dépôt avec `-Wl,-dead_strip` :
 $ make -n -B | grep -- "-o build/rastertom12w"   (la ligne d edition de liens du Makefile, jouee a blanc)
 cc -std=c11 -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_DEFAULT_SOURCE -Wall -Wextra -Werror -Wconversion -Wshadow -Wformat=2 -fstack-protector-strong -O2 -MMD -MP -Isrc -Ithird_party/jbig -o build/rastertom12w build/buf.o build/duplex.o build/emit.o build/encode.o build/halftone.o build/halftone_tables.o build/jbigw.o build/job.o build/log.o build/main.o build/page.o build/pjl.o build/ppdmin.o build/printer.o build/raster_in.o build/spool.o build/states.o build/ustatus.o build/zjs.o build/jbig.o build/jbig_ar.o -lcups
 
-$ cc -o <scratchpad>/rastertom12w-dead-strip <memes 21 objets> -lcups -Wl,-dead_strip   (variante HORS depot)
+$ cc -o <tmp>/rastertom12w-dead-strip <memes 21 objets> -lcups -Wl,-dead_strip   (variante HORS depot)
 rc=0
 
 $ nm <variante> | grep -c " [Tt] _jbg_"
@@ -854,7 +854,7 @@ $ nm <variante> | grep -c _jbg_dec_
 0
 
 $ ls -l build/rastertom12w <variante>
--rwxr-xr-x@ 1 <utilisateur>  wheel  108680 Nov  6 18:59 <scratchpad>/rastertom12w-dead-strip
+-rwxr-xr-x@ 1 <utilisateur>  wheel  108680 Nov  6 18:59 <tmp>/rastertom12w-dead-strip
 -rwxr-xr-x@ 1 <utilisateur>  staff  127312 Nov  5 23:06 build/rastertom12w
 ```
 
@@ -891,7 +891,7 @@ déclare que les `jbg_enc_*`) ne lie donc **aucun** `jbg_dec_*`. Conclusion R19b
 $ date -u +%Y-%m-%dT%H:%M:%SZ
 2026-11-06T18:00:34Z
 
-$ curl -sS --max-time 40 -D - -o jbigkit-CHANGES.txt https://www.cl.cam.ac.uk/~mgk25/jbigkit/CHANGES   (lecture seule, dans le scratchpad, pas dans le dépôt)
+$ curl -sS --max-time 40 -D - -o jbigkit-CHANGES.txt https://www.cl.cam.ac.uk/~mgk25/jbigkit/CHANGES   (lecture seule, dans un dossier temporaire, pas dans le dépôt)
 HTTP/1.1 200 OK
 Last-Modified: Fri, 09 Oct 2026 22:28:59 GMT
 Content-Length: 11294
@@ -913,7 +913,7 @@ La page amont (extraits pertinents, balises ôtées) :
 $ date -u +%Y-%m-%dT%H:%M:%SZ
 2026-11-06T18:03:23Z
 
-$ curl -sS --max-time 40 -D - -o jbigkit-index.html https://www.cl.cam.ac.uk/~mgk25/jbigkit/   (lecture seule, scratchpad)
+$ curl -sS --max-time 40 -D - -o jbigkit-index.html https://www.cl.cam.ac.uk/~mgk25/jbigkit/   (lecture seule, dossier temporaire)
 HTTP/1.1 200 OK
 Last-Modified: Sun, 11 Oct 2026 13:34:40 GMT
 Content-Length: 13109
@@ -1374,7 +1374,7 @@ $ git status --short ; echo "(fin)"
 ## 8. Decision-record
 
 **D1. Ce document plutôt que `third_party/jbig/PATCH.md`.** Le plan prévoyait une note dans `PATCH.md`. Choix : un document neuf,
-`docs/PREVOL-RUST.md`, parce que `third_party/` est du code tiers « jamais modifié à la main » (règle du dépôt) et que `make check-vendor` doit
+`docs/dev/PREVOL-RUST.md`, parce que `third_party/` est du code tiers « jamais modifié à la main » (règle du dépôt) et que `make check-vendor` doit
 rester vert sans que la mission y touche. `PATCH.md` reste exact : sa phrase « la 2.2 n'a pas été éprouvée » est confirmée au §4.5 et complétée
 par le `CHANGES` (§4.3). Alternative écartée : ajouter la note dans `PATCH.md` (la mission l'interdit). Critère : `git diff --stat b4524de -- third_party` vide (§7).
 

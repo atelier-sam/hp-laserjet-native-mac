@@ -86,7 +86,7 @@ if quarantaine=$(quarantaine_de "$BIN"); then
     echec 78 "le binaire $BIN porte la quarantaine de macOS (com.apple.quarantine = $quarantaine).
   Cause : macOS marque ainsi un fichier reçu par téléchargement (navigateur, AirDrop, courriel). Un programme non notarisé qui la porte
   est SUSPENDU par macOS au premier lancement, qui attend une réponse humaine : l'auto-test de ce script resterait figé, et cupsd ne
-  pourrait pas lancer le filtre non plus (mesuré, docs/MESURE-GATEKEEPER.md).
+  pourrait pas lancer le filtre non plus (mesuré, docs/dev/MESURE-GATEKEEPER.md).
   Rien n'a été modifié : ni file, ni dossier. Ce script ne retire jamais la quarantaine lui-même.
   Voies : compiler soi-même (make livre ; un binaire compilé ici ne vient pas d'un téléchargement), ou le paquet signé quand il sera publié.
   Détail et mesure : docs/INSTALL.md, « Gatekeeper et quarantaine »."

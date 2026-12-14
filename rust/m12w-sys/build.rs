@@ -1,4 +1,4 @@
-//! Compile JBIG-KIT (`third_party/jbig/jbig.c`, `jbig_ar.c`) pour `m12w-sys` (ratification D13 de `docs/RUST-ARCHITECTURE.md`).
+//! Compile JBIG-KIT (`third_party/jbig/jbig.c`, `jbig_ar.c`) pour `m12w-sys` (ratification D13 de `docs/dev/RUST-ARCHITECTURE.md`).
 //!
 //! POURQUOI à la main, sans la crate `cc`. Le dépôt n'a AUCUNE dépendance tierce (D5) : `Cargo.lock` ne liste que nos paquets et
 //! la porte tourne sans réseau. Ce script n'a besoin que de la bibliothèque standard : il lance le compilateur C de la machine,

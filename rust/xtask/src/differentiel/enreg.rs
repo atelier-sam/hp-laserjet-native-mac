@@ -1,5 +1,5 @@
 //! Le codec des enregistrements échangés avec les aides C de `tests/diff/` (format défini dans `tests/diff/diff.h`, décrit en
-//! tête de `docs/RUST-ARCHITECTURE.md`).
+//! tête de `docs/dev/RUST-ARCHITECTURE.md`).
 //!
 //! Un enregistrement : un `u32` petit-boutiste N, puis N octets de charge utile. Dans la charge utile, un entier est un `u32`
 //! petit-boutiste et un « champ » est un `u32` de longueur suivi de ces octets. Aucun séparateur : des octets quelconques (NUL

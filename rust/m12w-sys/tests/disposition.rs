@@ -10,7 +10,7 @@
 //! comparé, ligne pour ligne, à ce que les déclarations Rust donnent.
 //!
 //! La tranche x86_64 se joue sous Rosetta : `cargo test --target x86_64-apple-darwin -p m12w-sys` (la porte `plancher` de
-//! `cargo xtask` le fait). Sur Intel réel elle n'a pas été jouée (voir docs/RUST-ARCHITECTURE.md).
+//! `cargo xtask` le fait). Sur Intel réel elle n'a pas été jouée (voir docs/dev/RUST-ARCHITECTURE.md).
 //!
 //! SOUS LINUX (x86_64, glibc) le même test compile la même sonde avec le `cc` de la machine, sans `-arch` (gcc n'en a pas : il
 //! compile pour la machine qui le porte). Les constantes et les structures que le Rust déclare pour Linux sont donc comparées à

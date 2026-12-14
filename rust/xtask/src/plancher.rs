@@ -1,4 +1,4 @@
-//! `cargo xtask plancher` : ratification D7 de `docs/RUST-ARCHITECTURE.md`, le plancher de déploiement macOS 27.0 des DEUX tranches.
+//! `cargo xtask plancher` : ratification D7 de `docs/dev/RUST-ARCHITECTURE.md`, le plancher de déploiement macOS 27.0 des DEUX tranches.
 //!
 //! Sans consigne, rustc fabrique du Mach-O avec un plancher de 11.0 (arm64) ou 10.12 (x86_64) : un binaire qui prétend tourner
 //! sur des macOS que personne n'a jamais essayés. La valeur est écrite UNE fois, dans `rust/.cargo/config.toml`

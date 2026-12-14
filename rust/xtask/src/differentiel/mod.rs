@@ -1,4 +1,4 @@
-//! `cargo xtask differentiel <module|tous>` : le DIFFÉRENTIEL C / Rust (docs/RUST-ARCHITECTURE.md, « Méthode du différentiel »).
+//! `cargo xtask differentiel <module|tous>` : le DIFFÉRENTIEL C / Rust (docs/dev/RUST-ARCHITECTURE.md, « Méthode du différentiel »).
 //!
 //! Le filtre C de `src/` est l'ORACLE : le Rust doit rendre les mêmes octets. Pour chaque module (`erreurs`, `journal`, `options`,
 //! `ppd`, `page`, `raster`, `tramage`, `zjs`, `jbig`, `encode`, `pjl`, `job`, `duplex`, `spool`, `flux`, `ustatus`, `states`, `printer`, `printer_trame`), une aide C en mode lot

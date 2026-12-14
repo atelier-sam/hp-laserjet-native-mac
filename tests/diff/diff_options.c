@@ -1,5 +1,5 @@
 /* Aide du différentiel pour `options` : l'ORACLE est la VRAIE libcups du système (cupsParseOptions / cupsGetOption /
- * cupsFreeOptions), la même que le filtre C lie encore. Ratification D6 de docs/RUST-ARCHITECTURE.md : le filtre Rust ne lie
+ * cupsFreeOptions), la même que le filtre C lie encore. Ratification D6 de docs/dev/RUST-ARCHITECTURE.md : le filtre Rust ne lie
  * plus libcups, mais c'est ici, et ici seulement, que l'on joue la bibliothèque de cupsd pour exiger l'octet près.
  *
  * Entrée : champ chaîne (les octets d'argv[5], NUL compris : le C la lit comme une chaîne, un NUL la coupe, le Rust fait de

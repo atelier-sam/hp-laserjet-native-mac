@@ -1,7 +1,7 @@
 /* probe_sys : imprime la DISPOSITION MÉMOIRE des trois structures de la libc que le filtre manipule (struct pollfd, struct
  * sigaction, struct timespec), le stockage de struct jbg_enc_state (JBIG-KIT : le Rust n'en déclare que la taille et l'alignement,
  * pas un champ) et la valeur des constantes que src/ emploie. C'est la moitié C de la preuve de la ratification D5
- * (docs/RUST-ARCHITECTURE.md) : la moitié Rust est rust/m12w-sys/tests/disposition.rs, qui compare ces lignes à size_of,
+ * (docs/dev/RUST-ARCHITECTURE.md) : la moitié Rust est rust/m12w-sys/tests/disposition.rs, qui compare ces lignes à size_of,
  * align_of et offset_of de ses propres déclarations.
  *
  * POURQUOI une sonde plutôt qu'un chiffre écrit dans le test : un décalage supposé juste ne casse rien à la compilation, il lit

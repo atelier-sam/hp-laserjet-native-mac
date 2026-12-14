@@ -150,7 +150,7 @@ Les champs `cupsPageSize` (flottants) et les dimensions en pixels n'ont aucun ef
   - DMCOLLATE du START_DOC vient de la 1re page lue ; `PAGE: n 1` est écrit à l'émission de chaque page réelle (dans l'ordre
     d'émission), jamais pour la page blanche.
 
-- **Flux coupé, arrêt de cupsd, épilogue** (revue Codex, 23/10) :
+- **Flux coupé, arrêt de cupsd, épilogue** (revue externe, 23/10) :
   - un échec ou un SIGTERM clôt TOUT flux dont un octet est parti, même pendant la 1re page : un travail PJL ouvert ne reste
     pas ouvert dans l'imprimante ; la sortie est 1 ;
   - **sauf** si une écriture a été coupée au milieu d'un chunk (backend mort, ou backend qui n'avale plus) : chaque chunk annonce

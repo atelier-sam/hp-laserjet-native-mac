@@ -2296,7 +2296,7 @@ static void check_durations(cx *c)
                                                         "M12W_T_ATTENTION_MID_MS", "M12W_T_CLOSE_MS", "M12W_T_JOBEND_MS",
                                                         "M12W_T_DEBOUNCE_MS"};
         const char *nm = m12w_duration_env_name((m12w_duration_id)i);
-        if (nm == NULL || strcmp(nm, NAMES[i]) != 0) /* ces noms sont documentés (docs/RUST-ARCHITECTURE.md) et posés par les bancs */
+        if (nm == NULL || strcmp(nm, NAMES[i]) != 0) /* ces noms sont documentés (docs/dev/RUST-ARCHITECTURE.md) et posés par les bancs */
             fail("nom de variable n° %d : %s, attendu %s", i, nm == NULL ? "(null)" : nm, NAMES[i]);
     }
     if (m12w_duration_env_name((m12w_duration_id)M12W_T_COUNT) != NULL || m12w_duration_env_name((m12w_duration_id)-1) != NULL ||

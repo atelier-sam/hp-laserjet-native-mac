@@ -79,7 +79,7 @@ CARGO      ?= $(or $(shell command -v cargo 2>/dev/null),/opt/homebrew/opt/rustu
 RUST_PATH  = $(if $(findstring /,$(CARGO)),PATH="$(dir $(CARGO)):$$PATH" )
 RUST_FLAGS := --frozen --offline
 
-# LE GARDE MÉMOIRE (D26, docs/RUST-ARCHITECTURE.md) : TOUT lancement lourd de ce périmètre passe par `$(GARDE) LIMITE_MO DELAI_S -- cmd`.
+# LE GARDE MÉMOIRE (D26, docs/dev/RUST-ARCHITECTURE.md) : TOUT lancement lourd de ce périmètre passe par `$(GARDE) LIMITE_MO DELAI_S -- cmd`.
 # POURQUOI dans le Makefile et pas dans une consigne : un test de chantier sans plafond a fait paniquer le Mac (51 puis 84 Go résidents,
 # 10/11/2026), et un plafond « qu'on pense à poser » finit oublié ; ici la porte ne peut pas l'oublier, et
 # tests/diff/test_garde_memoire.py lit `make -n` pour rougir le jour où une ligne cargo/xtask/unittest n'a plus le sien.
@@ -115,7 +115,7 @@ GARDE_MO_TEMOIN ?= 64
 # (captures/) ; il tourne en entier dans la porte (quelques secondes) et son propre contrôle positif avec lui.
 # `--reproductibilite` joue chaque aide DEUX fois sur le même tirage (la seconde avec la mémoire grattée) et exige des
 # enregistrements identiques, entrée comme sortie : un générateur qui lit du tas non écrit fait jouer des cas différents à chaque
-# lancement sans qu'aucun écart ne le dise (docs/RUST-ARCHITECTURE.md, D15). La porte le joue sur les modules RAPIDES ; `jbig`
+# lancement sans qu'aucun écart ne le dise (docs/dev/RUST-ARCHITECTURE.md, D15). La porte le joue sur les modules RAPIDES ; `jbig`
 # (son corpus à la main seul coûte ~15 s, joué deux fois) ne le subit que dans `make differentiel`.
 portes-rust: diff-aides build-rust livre
 	$(GARDE) $(GARDE_MO_PORTE) $(GARDE_S_PORTE) -- $(MAKE) --no-print-directory portes-rust-corps
@@ -174,7 +174,7 @@ DIFF_TRAVAIL_DUREE ?= 1800
 $(B)/diff_%: tests/diff/diff_%.c tests/diff/diff.h tests/fuzz/fuzz.h tests/unit/hp_ppd.h tests/unit/rasgen.h $(OBJ_LIB) $(VENDOR) | $(B)
 	$(CC) $(CFLAGS_N) -Itests/diff -Itests/fuzz -Itests/unit -o $@ $< $(OBJ_LIB) $(VENDOR) $(LDLIBS)
 
-# `printer` est joué en DEUX variantes (D20, docs/RUST-ARCHITECTURE.md) : la preuve de vie par l'ÉCHO (le défaut du C,
+# `printer` est joué en DEUX variantes (D20, docs/dev/RUST-ARCHITECTURE.md) : la preuve de vie par l'ÉCHO (le défaut du C,
 # M12W_PROBE_BY_ECHO = 1) et par la TRAME (-DM12W_PROBE_BY_ECHO=0). Le même diff_printer.c, construit deux fois : la seconde fois avec un
 # printer.o compilé AUTREMENT (printer_trame.o, qui remplace printer.o à l'édition de liens) et un autre nom de protocole. L'aide refuse
 # de répondre sous un nom qui n'est pas celui que le Rust lui demande (localiser_aide), donc l'une ne passe jamais pour l'autre.

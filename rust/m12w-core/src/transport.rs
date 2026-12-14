@@ -42,7 +42,7 @@ use m12w_sys::{O_ACCMODE, O_WRONLY, POLLERR, POLLHUP, POLLIN, POLLNVAL, POLLOUT,
 /// annonce la sortie écrivable ne bloque sur AUCUN système POSIX (le minimum est garanti), le flux d'octets est identique, et le
 /// comportement du transport (bornes, grâce d'arrêt, tuyau « plein » du faux système) se prouve UNE fois, sans dépendre de l'hôte. Le prix
 /// : plus d'appels `write` par page sous Linux (8 fois), négligeable devant l'imprimante. Décision du 11/11/2026, voir
-/// docs/RUST-ARCHITECTURE.md.
+/// docs/dev/RUST-ARCHITECTURE.md.
 pub const ECRITURE_MAX: usize = 512;
 /// Le plus long qu'un `poll` attend d'un coup (`POLL_TIMEOUT_MS` du C).
 pub const POLL_MS: u64 = 1000;
@@ -54,7 +54,7 @@ pub const GRACE_ARRET_MS: u64 = 2000;
 pub const LECTURE_RETOUR: usize = 4096;
 
 /// Rogne un délai en `i32` pour `poll`. Les durées du transport sont des `u64` jusqu'ici ; ce rognage est le seul, et un test
-/// de la configuration optimisée en épingle le résultat (voir `docs/RUST-ARCHITECTURE.md`, audit E de la mission 11).
+/// de la configuration optimisée en épingle le résultat (voir `docs/dev/RUST-ARCHITECTURE.md`, audit E de la mission 11).
 fn delai_i32(ms: u64) -> i32 {
     i32::try_from(ms).unwrap_or(i32::MAX)
 }

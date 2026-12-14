@@ -9,7 +9,7 @@ par ce qui reste à porter.
 Le filtre C de `src/` reste l'oracle jusqu'à la bascule : rien dans `src/`, `third_party/`, `tests/unit/`, `tests/e2e/` ni
 `tests/golden/` n'a été modifié pour construire ce cadre. `tests/fuzz/` n'a changé qu'une fois, par l'exception de la
 ratification D15 (le générateur de tirage de `fuzz_raster.c` déplacé dans `fuzz.h`, à comportement identique prouvé). Les
-mesures de départ (nombre de crates tierces, Rosetta, plancher par défaut de `rustc`) sont dans `docs/PREVOL-RUST.md`.
+mesures de départ (nombre de crates tierces, Rosetta, plancher par défaut de `rustc`) sont dans `docs/dev/PREVOL-RUST.md`.
 
 ## 1. Format d'un enregistrement (normatif)
 
@@ -822,7 +822,7 @@ binaire à deux tranches, signé AD HOC (`codesign -s -`, aucune identité), vé
 
 Ce que cela prouve : le code x86_64 donne les mêmes octets que le code arm64 et que les captures de HP sur les 317 cas, et il se lie à `libSystem` seulement.
 Ce que cela NE prouve PAS : un Intel réel (la tranche est jouée sous Rosetta 2, qui traduit : « testé sous Rosetta, pas sur Intel réel », R14), la signature
-Developer ID ni la notarisation (PR-C, geste de Sam), ni des durées (la traduction les change : T10 se mesure sur la tranche native).
+Developer ID ni la notarisation (PR-C, étape du mainteneur), ni des durées (la traduction les change : T10 se mesure sur la tranche native).
 
 **Les 143 tests de bout en bout, sur le C puis sur le Rust livré.** `make e2e` (le C, `M12W_BUILD=build`) puis `make e2e-rust` (le Rust release,
 `M12W_BUILD=build/rust`), chacun sous la garde `GARDE_MO_E2E` (2 048 Mo) : **143 tests, 0 échec, 0 saut** des deux côtés, et les comptes par fichier sont ceux
@@ -883,13 +883,13 @@ drapeaux de `jbig.h`), compilé pour chaque tranche (`-arch arm64`, `-arch x86_6
 est vu).
 
 **Alternative écartée : liste B (la crate `libc`).** Elle déclarerait tout, sans rien à mesurer. **Critère** : la surface
-réelle tient en six fonctions et trois structures, et `docs/PREVOL-RUST.md` a mesuré le coût de `libc` : 133 106 lignes à
+réelle tient en six fonctions et trois structures, et `docs/dev/PREVOL-RUST.md` a mesuré le coût de `libc` : 133 106 lignes à
 auditer pour en employer une poignée, et un `libiconv` de plus dans `otool -L` (le critère « libSystem seule » de R14 tombe
 dès qu'on lie `libc`). Le dépôt est destiné à être publié et audité ; six fonctions, trois structures et seize constantes relues une fois valent mieux que 133 000
 lignes que personne ne relira. Écartée aussi : la liste A (`libc` + `cc` + autres), plus lourde encore et sans objet ici.
 
 **JBIG et `build.rs`.** Aucun `build.rs` n'était nécessaire jusqu'à P3.2 : du Rust pur, aucun objet C lié à un binaire Rust. Le
-`build.rs` écrit à la main, sans `cc` (35 lignes mesurées dans `docs/PREVOL-RUST.md`), est entré avec P3.3, quand l'appel à JBIG-KIT
+`build.rs` écrit à la main, sans `cc` (35 lignes mesurées dans `docs/dev/PREVOL-RUST.md`), est entré avec P3.3, quand l'appel à JBIG-KIT
 est devenu nécessaire : voir D13.
 
 ### D6 : `cupsParseOptions` réécrit en Rust, la vraie libcups comme oracle
@@ -919,7 +919,7 @@ signé, les collections) change avec la version de CUPS du Mac : un oracle qu'on
 
 ### D7 : plancher de déploiement macOS 27.0, UNE valeur, deux tranches
 
-**Mesure de départ** (`docs/PREVOL-RUST.md` §2.6, reconfirmée ici) : sans consigne, `rustc` fabrique du Mach-O avec un `minos`
+**Mesure de départ** (`docs/dev/PREVOL-RUST.md` §2.6, reconfirmée ici) : sans consigne, `rustc` fabrique du Mach-O avec un `minos`
 de **11.0** (arm64) et **10.12** (x86_64) : un binaire qui prétend tourner sur des macOS que personne n'a jamais essayés.
 
 **Décision.** Le plancher est **macOS 27.0**, écrit **une fois**, dans `rust/.cargo/config.toml` :
@@ -944,7 +944,7 @@ Preuve : entrée retirée → `minos 11.0` (arm64) et `10.12` (x86_64), code de 
 
 **Objets C.** Depuis P3.3, `m12w-sys/build.rs` compile JBIG-KIT avec `-mmacosx-version-min=27.0` (la même valeur, LUE dans le
 `config.toml`, D13) et `xtask plancher` lit aussi le `minos` des deux objets de chaque tranche : mesuré 27.0 sur `jbig.o` et
-`jbig_ar.o`, en arm64 comme en x86_64. `docs/PREVOL-RUST.md` mesurait `27.2` (le plancher de la machine qui compile, pas une
+`jbig_ar.o`, en arm64 comme en x86_64. `docs/dev/PREVOL-RUST.md` mesurait `27.2` (le plancher de la machine qui compile, pas une
 décision) ; ce n'est plus vrai pour les objets du `build.rs`.
 
 **Rosetta.** La tranche `x86_64` se joue sous Rosetta : « testée sous Rosetta, pas sur un Intel réel ». La disposition
@@ -1100,13 +1100,13 @@ ar crs $OUT_DIR/libjbig.a $OUT_DIR/jbig.o $OUT_DIR/jbig_ar.o            (ZERO_AR
   `MACOSX_DEPLOYMENT_TARGET`, `CC` et `AR`.
 - `xtask plancher` lit le `LC_BUILD_VERSION` des DEUX objets de chaque tranche (cargo annonce le dossier de sortie du script dans son
   message JSON `build-script-executed`) et refuse tout `minos` autre que 27.0. Mesuré : `jbig.o` et `jbig_ar.o`, 27.0 en arm64 ET en
-  x86_64 ; `otool -L` d'un exécutable de test ne liste que `libSystem` sur les deux tranches. `docs/PREVOL-RUST.md` mesurait 27.2 (le
+  x86_64 ; `otool -L` d'un exécutable de test ne liste que `libSystem` sur les deux tranches. `docs/dev/PREVOL-RUST.md` mesurait 27.2 (le
   plancher par défaut de la machine) : c'est la valeur que D7 annonçait comme « pas une décision », et maintenant elle en est une.
 - `cargo tree` ne liste que nos trois paquets ; `Cargo.lock` n'a gagné que l'arête `m12w-core` -> `m12w-sys`.
 
 **Alternative écartée : la crate `cc`.** **Critère :** D5 (aucune dépendance tierce, porte sans réseau, dépôt destiné à être audité). `cc`
 ferait trois choses que ce script fait lui-même (choisir le compilateur, passer `-arch`, lancer `ar`), au prix d'un autre auteur à
-relire et de ses propres dépendances. `docs/PREVOL-RUST.md` avait mesuré le coût : 35 lignes à écrire contre une crate à auditer ;
+relire et de ses propres dépendances. `docs/dev/PREVOL-RUST.md` avait mesuré le coût : 35 lignes à écrire contre une crate à auditer ;
 avec ses gardes (tranche exigée, plancher exigé, messages d'erreur qui disent quoi faire), le script en fait 153.
 
 ### D14 : `unsafe` autorisé dans UN fichier, tout le reste refusé, et chaque bloc se justifie
@@ -1441,7 +1441,7 @@ reste un `compile_error!`, parce qu'on ne peut pas l'éprouver ici et qu'une dis
 (`nfds_t` 64 bits, `sigset_t` de 128 octets, `struct sigaction` avec `sa_restorer`, `CLOCK_MONOTONIC` 1, `EAGAIN` 11, `SA_RESTART` 0x1000_0000,
 `PIPE_BUF` 4096) ne sont pas lues dans des en-têtes de mémoire : la sonde C (`tests/diff/probe_sys.c`) les mesure avec `gcc` + glibc et
 `tests/disposition.rs` les recoupe, comme pour macOS. `tools/build-linux.sh --cibles "test-rust e2e-rust golden-rust"` rejoue le tout dans un conteneur jetable
-borné de l'Unraid (image `rust:1.99.1-slim-bookworm`, chaîne exacte de `rust-toolchain.toml` exigée, garde mémoire de D26 par `ps`/`procps`).
+borné d'un hôte Docker distant (image `rust:1.99.1-slim-bookworm`, chaîne exacte de `rust-toolchain.toml` exigée, garde mémoire de D26 par `ps`/`procps`).
 
 **La seule différence de comportement : `ECRITURE_MAX` vaut 512 partout.** Le C écrit par `PIPE_BUF` du système (512 sous macOS, 4096 sous Linux) ; sous
 Linux le Rust écrit par 512. Une écriture de 512 octets après un `poll` d'écriture qui réussit ne bloque sur aucun système POSIX (512 est le `PIPE_BUF` minimal
@@ -1472,7 +1472,7 @@ octets libres : leur objet n'est donc prouvé de bout en bout que sous macOS. Pa
 
 ### D30 : deux défauts HÉRITÉS du filtre C, trouvés à la revue terminale (11/11/2026) et corrigés dans les DEUX filtres
 
-La revue terminale (un seul appel à Codex sur le diff cumulé, relu et rejoué par moi) a trouvé deux défauts qui existaient déjà dans le C et que le Rust
+La revue terminale (une relecture externe unique sur le diff cumulé, relue et rejouée par le mainteneur) a trouvé deux défauts qui existaient déjà dans le C et que le Rust
 reproduisait à l'octet, parce que le différentiel compare le Rust au C : un défaut commun passe. Les deux sont corrigés dans le C ET dans le Rust, donc
 **ce n'est pas une différence voulue** (§5) : les deux filtres restent identiques entre eux, et différents du C d'avant.
 

@@ -1,4 +1,4 @@
-/* diff.h : le cadre commun des aides du DIFFÉRENTIEL C/Rust (docs/RUST-ARCHITECTURE.md, « Méthode du différentiel »).
+/* diff.h : le cadre commun des aides du DIFFÉRENTIEL C/Rust (docs/dev/RUST-ARCHITECTURE.md, « Méthode du différentiel »).
  *
  * Une aide est un exécutable EN MODE LOT : un seul processus joue des centaines de milliers de cas, une entrée par
  * enregistrement, une sortie par enregistrement (lancer un processus par cas coûterait des heures). Elle contient deux choses :
@@ -14,7 +14,7 @@
  *                                   Rust n'a qu'à rejouer chaque entrée et comparer à la sortie qui la suit.
  *
  * Format d'un enregistrement (identique pour l'entrée et la sortie ; le texte de référence est en tête de
- * docs/RUST-ARCHITECTURE.md) : un entier u32 petit-boutiste N, puis N octets de charge utile. Dans la charge utile : un entier
+ * docs/dev/RUST-ARCHITECTURE.md) : un entier u32 petit-boutiste N, puis N octets de charge utile. Dans la charge utile : un entier
  * est un u32 petit-boutiste ; un « champ » est un u32 de longueur suivi de ces octets. Jamais de séparateur : des octets
  * quelconques, NUL compris, passent sans ambiguïté. Un flux qui finit au milieu d'un enregistrement est une faute. */
 #ifndef M12W_DIFF_H
@@ -261,7 +261,7 @@ static inline void diff_fill(uint8_t *p, size_t n, uint64_t seed, unsigned densi
 }
 
 /* Un octet jamais nul, pour les entrées qui sont des chaînes C : un NUL dans un message ou une raison de journal n'existe pas
- * côté C (la chaîne s'arrête là), donc le générateur n'en tire pas (docs/RUST-ARCHITECTURE.md, « Différences voulues »). */
+ * côté C (la chaîne s'arrête là), donc le générateur n'en tire pas (docs/dev/RUST-ARCHITECTURE.md, « Différences voulues »). */
 static inline void diff_sans_nul(uint8_t *p, size_t n)
 {
     for (size_t i = 0; i < n; i++)

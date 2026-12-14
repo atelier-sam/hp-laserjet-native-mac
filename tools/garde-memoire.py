@@ -5,7 +5,7 @@
 
 (LIMITE_MO entier en Mo ; DELAI_S en secondes, décimal permis : un test de délai n'attend pas une seconde entière.)
 
-POURQUOI ce garde existe (docs/RUST-ARCHITECTURE.md, D26) : un test de chantier sans plafond mémoire a fait paniquer le Mac
+POURQUOI ce garde existe (docs/dev/RUST-ARCHITECTURE.md, D26) : un test de chantier sans plafond mémoire a fait paniquer le Mac
 (51 puis 84 Go résidents, 10/11/2026) et tout ce qui tournait dessus avec lui. Un plafond posé « en pensant à le poser » finit
 oublié ; il est donc dans le Makefile (`$(GARDE)`), devant chaque lancement lourd, et un test (`tests/diff/test_garde_memoire.py`)
 lit `make -n` pour que la porte rougisse si une ligne cargo/xtask n'a plus le sien.

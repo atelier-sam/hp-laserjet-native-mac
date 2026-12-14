@@ -5,7 +5,7 @@
 //! ```
 //!
 //! Rien n'est écrit sur une sortie : la page est construite ENTIÈRE dans un [`Tampon`], et c'est `emit` (P3.4) qui la livrera (émission
-//! page-atomique, `docs/RUST-ARCHITECTURE.md`). [`page_depuis_raster`] ne rend le tampon que si TOUTE la page a réussi : sur une erreur, rien ne
+//! page-atomique, `docs/dev/RUST-ARCHITECTURE.md`). [`page_depuis_raster`] ne rend le tampon que si TOUTE la page a réussi : sur une erreur, rien ne
 //! sort, ni un bitmap partiel ni une page à moitié écrite.
 //!
 //! DEUX NIVEAUX, parce que le différentiel compare l'état PARTIEL que le C laisse derrière une erreur :

@@ -7,7 +7,7 @@
 //!    de `struct jbg_enc_state`, ainsi que la valeur des constantes que `src/` emploie ; `tests/disposition.rs` COMPILE la sonde et
 //!    compare son texte à `size_of`, `align_of` et `offset_of` d'ici, sur chaque tranche (arm64, x86_64 sous Rosetta).
 //!    POURQUOI avant d'écrire la moindre liaison : une structure déclarée avec un décalage faux ne casse pas à la compilation, elle
-//!    lit ou écrit à côté (`events` pris pour `revents`). La ratification D5 (`docs/RUST-ARCHITECTURE.md`) choisit de déclarer
+//!    lit ou écrit à côté (`events` pris pour `revents`). La ratification D5 (`docs/dev/RUST-ARCHITECTURE.md`) choisit de déclarer
 //!    soi-même ces trois structures et les six fonctions que le filtre ne peut pas obtenir de la bibliothèque standard (`read`,
 //!    `write`, `poll`, `fcntl`, `sigaction`, `clock_gettime`), sans crate tierce.
 //! 2. Le codeur JBIG1 (P3.3, ratifications D12 à D14) : [`jbig::encoder`] est son interface SÛRE ; JBIG-KIT (`third_party/jbig`) est
@@ -35,7 +35,7 @@
     all(target_os = "linux", target_arch = "x86_64", target_env = "gnu")
 )))]
 compile_error!(
-    "m12w-sys ne connaît que macOS (Darwin, arm64 et x86_64) et Linux x86_64 glibc : ses constantes et ses structures sont celles de ces systèmes, recoupées par tests/diff/probe_sys.c. Un autre système demande sa propre sonde (docs/RUST-ARCHITECTURE.md)."
+    "m12w-sys ne connaît que macOS (Darwin, arm64 et x86_64) et Linux x86_64 glibc : ses constantes et ses structures sont celles de ces systèmes, recoupées par tests/diff/probe_sys.c. Un autre système demande sa propre sonde (docs/dev/RUST-ARCHITECTURE.md)."
 );
 
 pub mod jbig;

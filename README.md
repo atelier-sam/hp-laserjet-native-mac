@@ -1,58 +1,124 @@
-# pilote-hp-m12w
+# m12w-cups
 
-Filtre CUPS **natif arm64** (`rastertom12w`) pour la HP LaserJet Pro M12w en USB, pour que l'imprimante survive à la
-fin de Rosetta (macOS 28, ~sept. 2027). Le filtre d'origine de HP (`rastertozjs`, `usbink`) n'existe qu'en
-x86_64/i386 ; macOS 27 a retiré Rosetta par défaut.
+[![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
+![Platform: macOS arm64](https://img.shields.io/badge/platform-macOS%20arm64-lightgrey.svg)
 
-Ce projet remplace UNIQUEMENT le filtre `raster → ZjStream`. PDF → raster (`cgpdftoraster`) et l'envoi USB restent
-ceux d'Apple.
+**A native Apple Silicon (arm64) CUPS driver for the HP LaserJet Pro M12w over USB.**
+English | [Français](README.fr.md)
 
-## Statut
+HP's driver for this printer only ships x86_64 filters (`rastertozjs`, `usbink`), so it needs Rosetta. macOS 27 no longer
+installs Rosetta by default and macOS 28 drops it altogether, which is when the M12w stops printing on a Mac.
+`m12w-cups` replaces just that one filter (raster to ZjStream) with a native arm64 one; page rendering and USB transport stay
+Apple's.
 
-Le filtre produit le même flux que HP à l'octet (recto-verso manuel compris, sauf le nombre impair de pages, où HP plante et
-où la page blanche finale est notre choix), à une ligne près : sous cupsd, quand le backend ouvre un canal retour, il ajoute
-`@PJL ECHO <jeton>` pour s'assurer que l'imprimante répond (`docs/FORMAT-ZJS-M12W.md`). Il résiste aux entrées hostiles et
-s'installe à côté de la file HP sans la toucher (`docs/INSTALL.md`). Le filtre lit aussi le canal retour de l'imprimante et en
-fait des états CUPS (papier absent, porte ouverte, bourrage…).
+## Who this is for
 
-Ce qui est vérifié, et ce qui ne l'est pas :
+- You own an **HP LaserJet Pro M12w** (the "w" model) connected **by USB**. Wi-Fi/AirPrint use is not covered here.
+- You have a **Mac with Apple silicon** running **macOS 27 or later**. The filter is built with a macOS 27.0 deployment floor
+  and has been measured on macOS 27.2 only (Apple M4, plus a macOS 27.2 VM for the Gatekeeper tests). It is not built or tested for macOS 26 or earlier.
 
-- **Vérifié** : identité à l'octet avec le filtre HP sur le jeu d'or (309 cas) et sur des bancs différentiels ; filtre éprouvé
-  sur un vrai `cupsd`, sans imprimante (`packaging/systeme/verifier.sh`) ; un vrai document d'une page, recto simple, est sorti
-  par la file native sur une M12w réelle ; états de l'imprimante mesurés sur la machine réelle.
-- **Pas encore vérifié sur papier : le recto-verso manuel** (nombre impair de pages compris, où HP plante et où la page blanche finale
-  est un choix de ce projet, sans oracle HP). Les tests le couvrent sans imprimante ; aucune feuille réelle n'a été retournée.
-- **Pas encore essayé sur papier non plus** : la version **Rust** du filtre, que l'installeur pose par défaut (`make livre`). Le C
-  reste la référence des bancs et le repli (`install.sh --binaire build/rastertom12w`).
-- **Linux** (`tools/build-linux.sh`, Debian 12, gcc 12) : les cibles du filtre Rust (`test-rust`, `e2e-rust`, `golden-rust`) sont vertes
-  (144 tests de bout en bout, 309 cas du jeu d'or identiques). Pour le filtre C de référence, `make test` y est vert à UNE vérification près,
-  connue et non corrigée : `tests/unit/test_emit.c` ligne 1244 (`m12w_emit_channel_alive` ne lâche pas le canal retour sur un `POLLHUP`
-  seul, ce que Linux rend et pas macOS). Le corriger change aussi le filtre Rust livré : le correctif attend l'essai sur papier.
-- Pas de paquet signé ni notarisé : l'installation se fait par script (`docs/INSTALL.md`).
+## Quick start
 
-## Comment ça a été fait (interopérabilité, boîte noire)
+### 1. Download the signed installer (.pkg) from the latest Release
 
-Le flux ZjStream que produit le filtre HP a été déduit **par différences** : un même raster est présenté au filtre
-HP avec un seul champ modifié à la fois, et on lit ce qui change dans la sortie. Seule la table des codes d'état de
-l'imprimante (code PJL vers raison CUPS) a été lue par une analyse statique du binaire HP (désassemblage et lecture de ses
-tables de données, rien d'exécuté), à des fins d'interopérabilité ; aucun code de HP n'est repris ni copié, seuls des faits le
-sont. Le tramage (tuile 12×12, 3 seuils, 2 bits/pixel) et l'enveloppe sont reproduits à l'octet (`captures/`, `tests/golden/`).
-Projet indépendant, non affilié à HP. Usage éprouvé sur l'imprimante de l'auteur seulement.
+Grab the `.pkg` from **[the latest Release](https://github.com/atelier-sam/m12w-cups/releases/latest)** and open it, with the
+printer plugged in by USB. It sets up the same native queue as the source install below, next to any existing HP queue (which is
+never modified).
 
-## Dossiers
+### 2. Build from source
 
-| Dossier | Rôle |
-|---|---|
-| `docs/FORMAT-ZJS-M12W.md` | règles du flux, mesurées, avec leur preuve |
-| `captures/` | sorties du filtre HP (l'oracle), par famille d'essais |
-| `tests/golden/` | jeu d'or : raster d'entrée gelé + sortie HP attendue |
-| `tests/entrees/` | PDF/PS d'entrée des essais |
-| `tools/` | outils d'analyse et de gel (`capture-hp.sh`, `geler-golden.sh`, `zjsdump.py`…), construction et suite sous Linux (`build-linux.sh`) |
-| `data/` | tables de seuils du tramage (extraites du filtre HP vivant) |
-| `third_party/jbig/` | JBIG-KIT 2.1, un appel neutralisé (`PATCH.md`, vérifié par `make check-vendor`) |
-| `packaging/` | installation sûre (`install.sh`, `uninstall.sh`), dérivation du PPD, épreuve système (`systeme/verifier.sh`) |
-| `docs/INSTALL.md` | installer, désinstaller, vérifier, dépanner |
+Requirements, all on the Mac itself:
 
-## Licence
+- Xcode Command Line Tools (`xcode-select --install`): `make`, `cc` (which also builds the bundled JBIG-KIT), `python3`
+- [rustup](https://rustup.rs), which installs the exact Rust toolchain pinned in `rust/rust-toolchain.toml` (1.99.1). The first
+  `rustup show` needs the network once; the build itself runs `--frozen --offline` and has **no third-party crates**.
+- The printer plugged in by USB (the installer reads the device address from the system)
 
-GPL-2.0-ou-plus (`LICENSE`) : le dépôt embarque JBIG-KIT (Markus Kuhn, GPL-2.0-ou-plus).
+```sh
+git clone https://github.com/atelier-sam/m12w-cups.git && cd m12w-cups
+(cd rust && rustup show)                # one-time: installs the pinned toolchain
+make livre                              # builds build/livre/rastertom12w (arm64)
+sudo packaging/install.sh --a-blanc     # dry run: checks everything, writes nothing
+sudo packaging/install.sh               # installs the filter and creates the queue
+```
+
+Check it, then print a page (this is the only step that sends anything to the printer):
+
+```sh
+lpstat -p HP_LaserJet_Pro_M12w_natif
+lp -d HP_LaserJet_Pro_M12w_natif -o PageSize=A4 some-file.pdf
+```
+
+To update after a macOS upgrade or a new version, run `make livre && sudo packaging/install.sh` again.
+
+Building on the machine itself matters: a binary downloaded through a browser carries macOS's quarantine flag, and an
+un-notarized filter with that flag is suspended by Gatekeeper. The installer refuses such a binary (exit 78) rather than hang.
+No `cargo`? `make && sudo packaging/install.sh --binaire build/rastertom12w` installs the C reference filter instead.
+
+Full details, options and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md) (in French).
+
+## Status: what is verified, and what is not
+
+**Verified**
+
+- Byte-identical output to HP's own filter on a frozen golden set (309 cases) and on differential test benches.
+- The filter runs under a real `cupsd` with no printer attached (`packaging/systeme/verifier.sh`).
+- A real one-page, single-sided document printed through the native queue on a physical M12w (with the C filter).
+- Printer states (paper out, door open, jam, ...) read back and mapped to CUPS states, measured on the real machine.
+- It survives hostile input, and installs next to the HP queue without touching it.
+
+**Not verified yet**
+
+- **Manual duplex (two-sided) on real paper.** The tests cover it without a printer and match HP's stream, but no physical
+  sheet has been flipped. An odd page count is a case where HP's filter crashes; here a trailing blank page is our own choice,
+  with no HP reference. If you try duplex, please [open an issue](https://github.com/atelier-sam/m12w-cups/issues/new/choose) and tell us how it went.
+- **The Rust filter that the installer ships by default** has not been tried on paper yet. It is proven byte-identical to the C
+  filter, which is the reference and the fallback (see above).
+- Only one printer and one Mac have been used, the author's. Other Macs and macOS 27.x point releases are untested.
+- Linux is only used for the test suite (Debian 12): the Rust targets pass; the C suite passes except one known check in
+  `tests/unit/test_emit.c` (a `POLLHUP` case that Linux reports and macOS does not).
+
+## Uninstall
+
+```sh
+sudo /Library/Printers/pilote-hp-m12w/uninstall.sh
+```
+
+It removes the queue first, then only the files it installed, and tells you if anything else is left in the folder. It refuses
+(exit 75) while jobs are pending: let them finish or `cancel -a HP_LaserJet_Pro_M12w_natif` first. Your original HP queue is left as it was.
+
+## How it works
+
+CUPS turns a PDF into raster with Apple's `cgpdftoraster`, then hands it to a filter that produces the printer's language, ZjStream
+(JBIG-compressed pages in a small framing). `rastertom12w` is that filter, written in Rust (with the original C version kept as
+a reference), plus a PPD and an installer that creates a *new* queue beside HP's. The installer has guard rails: it never edits the
+HP queue (which it fingerprints before and after), refuses folders or queues that are not its own, and its uninstaller works
+without the repository.
+
+## Interoperability, and no affiliation with HP
+
+The ZjStream format was worked out as a black box: the same raster is fed to HP's filter with one field changed at a time, and
+the differences are read in the output. Only the table of printer status codes (PJL code to CUPS reason) was read, by static
+analysis of HP's binary (disassembly and data tables, nothing executed), for interoperability. No HP code is used or copied,
+only facts. The 12x12 dither tile, 3 thresholds and 2 bits per pixel, and the framing, are reproduced byte for byte
+(`captures/`, `tests/golden/`).
+
+This is an independent project, **not affiliated with, endorsed by, or supported by HP**. "HP" and "LaserJet" are trademarks of
+their owner. The software comes with no warranty (see the license).
+
+## Documentation
+
+All of it is currently in French.
+
+- [docs/INSTALL.md](docs/INSTALL.md): install, uninstall, verify, troubleshoot
+- [docs/FORMAT-ZJS-M12W.md](docs/FORMAT-ZJS-M12W.md): the stream format, measured, with proof
+- [docs/PPD.md](docs/PPD.md): how the PPD is derived
+- [docs/PERFORMANCE.md](docs/PERFORMANCE.md): C against Rust, timings
+- [docs/dev/](docs/dev): engineering notes (Rust architecture, Gatekeeper measurement, toolchain pre-flight)
+
+Repository map: `src/` (C reference filter), `rust/` (the shipped filter), `packaging/` (installer, PPD, system test),
+`tests/` (unit, e2e, golden, differential), `captures/` (HP's output, the oracle), `third_party/jbig/` (JBIG-KIT 2.1).
+
+## License
+
+GPL-2.0-or-later, see [LICENSE](LICENSE). The repository bundles JBIG-KIT by Markus Kuhn (GPL-2.0-or-later).

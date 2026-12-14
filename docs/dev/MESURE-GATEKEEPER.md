@@ -23,7 +23,7 @@ Ce que la condition de (b) recouvre, et ce que la mesure ne dit pas :
   extraits (mesuré, §5.3), et `install(1)`, la commande de `poser()` dans `lib-m12w.sh`, le recopie sur la copie installée (mesuré sur un fichier d'essai, §5.5).
   **Si la voie nominale de distribution est « télécharger l'archive au navigateur puis `sudo packaging/install.sh` », cette voie est
   bloquée et la conclusion devient (c) pour elle** : la mesure établit le blocage, elle ne dit pas que cette voie est la nominale.
-  C'est un cadrage de distribution à trancher par Sam, pas un contournement à coder (aucun contournement n'est tenté ici).
+  C'est un cadrage de distribution à trancher par le mainteneur, pas un contournement à coder (aucun contournement n'est tenté ici).
 - Le même blocage frappe `cupsd` si le binaire **installé** porte la quarantaine (posée à la main sur le binaire installé : cellules
   `e01`, `e02`) : le travail d'impression reste suspendu, 0 octet reçu, jusqu'à ce que le travail soit annulé (§5.2).
 - Aucune des trois signatures ne change le résultat dans cette plage : la signature ad hoc, celle du lieur et un Developer ID **non
@@ -51,7 +51,7 @@ La machine de mesure n'est **pas** un Mac neuf sorti d'usine : c'est une VM `tar
 | Point | Valeur relevée | Pourquoi ça compte |
 |---|---|---|
 | `sw_vers` | macOS 27.2, build 26B123, `VirtualMac2,1` (arm64) | Même version que l'hôte (27.2), mais machine virtuelle : AMFI, AppleSystemPolicy et `syspolicyd` tournent bien ; le comportement sur un Mac physique n'est pas mesuré. |
-| `csrutil status` | SIP **activé** | Pas d'écart : le filtre est lancé sous SIP comme chez Sam. |
+| `csrutil status` | SIP **activé** | Pas d'écart : le filtre est lancé sous SIP comme sur une machine ordinaire. |
 | `spctl --status` | **« assessments disabled » tel que livré** | **Écart majeur.** L'image arrive avec Gatekeeper désactivé. Toute la matrice a donc été jouée après `sudo spctl --global-enable` (relevé : « assessments enabled »). L'état attendu sur un Mac normal est « enabled » (non vérifié sur le Mac de Sam). |
 | `spctl --status --verbose` | « developer id disabled » **y compris après** `--global-enable` | `sudo spctl --enable --label "Developer ID"` répond « This operation is no longer supported ». Effet sur le verdict d'un binaire Developer ID : non établi (voir c09, c10r, c11, c12r). |
 | MDM | « Enrolled via DEP: No / MDM enrollment: No », aucun profil système | Pas d'écart. Un dossier `admin` existe sous `/Library/Managed Preferences` (créé au démarrage), mais `profiles list` ne liste aucun profil : pas de politique d'entreprise observée. |

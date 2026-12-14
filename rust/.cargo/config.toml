@@ -7,7 +7,7 @@ xtask = "run --quiet --package xtask --"
 [net]
 offline = true
 
-# Le plancher de déploiement (docs/RUST-ARCHITECTURE.md, ratification D7) : macOS 27.0, UNE valeur explicite pour les deux
+# Le plancher de déploiement (docs/dev/RUST-ARCHITECTURE.md, ratification D7) : macOS 27.0, UNE valeur explicite pour les deux
 # tranches (arm64 et x86_64). Sans elle, rustc choisit son propre plancher par défaut (11.0 en arm64, 10.12 en x86_64 : mesuré),
 # plus bas que celui du filtre, et un binaire annoncerait fonctionner là où personne ne l'a testé. `force = true` : une variable
 # déjà posée dans l'environnement de l'appelant ne doit PAS la remplacer en douce. `xtask plancher` lit ce que l'éditeur de

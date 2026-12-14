@@ -1,4 +1,4 @@
-//! Génération de `rust/m12w-core/src/tuiles.rs` depuis `src/halftone_tables.c` (ratification D11 de `docs/RUST-ARCHITECTURE.md`).
+//! Génération de `rust/m12w-core/src/tuiles.rs` depuis `src/halftone_tables.c` (ratification D11 de `docs/dev/RUST-ARCHITECTURE.md`).
 //!
 //! POURQUOI générer. Les deux tuiles de tramage (12 x 12 x 3 octets chacune) sont la mesure du filtre de HP : un seul seuil faux
 //! change l'octet d'une page entière, et le différentiel `tramage` ne le verrait que sur les cases que son tirage touche. Le C les
@@ -54,7 +54,7 @@ pub fn generer(t: &TuilesLues) -> Result<String, String> {
         )?;
         writeln!(
             s,
-            "//! `docs/RUST-ARCHITECTURE.md`) : changer un seuil ici, ou dans le C sans régénérer, fait rougir `make portes`."
+            "//! `docs/dev/RUST-ARCHITECTURE.md`) : changer un seuil ici, ou dans le C sans régénérer, fait rougir `make portes`."
         )?;
         writeln!(s, "//!")?;
         writeln!(

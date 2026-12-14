@@ -1,6 +1,6 @@
 """install.sh face à la quarantaine de macOS et à un binaire qui ne répond pas (mission 5, suite de la mesure T5).
 
-La mesure (docs/MESURE-GATEKEEPER.md) a établi qu'un binaire non notarisé qui porte `com.apple.quarantine` est SUSPENDU par macOS
+La mesure (docs/dev/MESURE-GATEKEEPER.md) a établi qu'un binaire non notarisé qui porte `com.apple.quarantine` est SUSPENDU par macOS
 au premier lancement, qui attend une réponse humaine : l'auto-test d'install.sh (le binaire lancé sans argument) restait figé, sans
 un mot. Ce que ce fichier verrouille :
   1. un binaire qui porte la quarantaine est REFUSÉ avant d'être lancé (code 78, message qui dit la cause et les voies légitimes),

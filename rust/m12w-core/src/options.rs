@@ -1,6 +1,6 @@
 //! La chaîne d'options de cupsd (`argv[5]`), analysée comme `cupsParseOptions` de libcups, et les trois seuls gestes que le
 //! filtre fait avec : analyser, consulter une option par son nom (`cupsGetOption`), tout libérer (`cupsFreeOptions`, ici
-//! le `Drop`). Ratification D6 de `docs/RUST-ARCHITECTURE.md` : libcups sort du filtre, la grammaire est réécrite ici.
+//! le `Drop`). Ratification D6 de `docs/dev/RUST-ARCHITECTURE.md` : libcups sort du filtre, la grammaire est réécrite ici.
 //!
 //! L'ORACLE est la VRAIE libcups du système, jouée par `tests/diff/diff_options` (jamais liée au filtre Rust) : le
 //! différentiel `cargo xtask differentiel options` compare, octet pour octet, la liste ordonnée `(nom, valeur)` et la
