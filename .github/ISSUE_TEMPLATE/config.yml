@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Question or help (Discussions)
-    url: https://github.com/atelier-sam/m12w-cups/discussions
+    url: https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/discussions
     about: How do I install it, is my model supported, how does it work? Ask here; keep Issues for bugs and reports.
   - name: Install and troubleshooting guide
-    url: https://github.com/atelier-sam/m12w-cups/blob/main/docs/INSTALL.md
+    url: https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/blob/main/docs/INSTALL.md
     about: Installing, uninstalling, checking and troubleshooting, step by step.

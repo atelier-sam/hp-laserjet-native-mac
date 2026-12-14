@@ -127,7 +127,7 @@ body:
         `packaging/diagnostic.sh --copier`
 
         With the v0.1.0 .pkg (it does not install the script):
-        `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier`
+        `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/main/packaging/diagnostic.sh) --copier`
 
         `--copier` puts the result in your clipboard: just paste it here. Read it once before sending.
 

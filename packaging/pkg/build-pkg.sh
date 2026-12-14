@@ -1,5 +1,5 @@
 #!/bin/bash
-# build-pkg.sh : builds the signed, notarized installer package build/pkg/m12w-cups-VERSION.pkg (macOS only; `make pkg VERSION=x.y.z`).
+# build-pkg.sh : builds the signed, notarized installer package build/pkg/hp-laserjet-pro-m11-m13-VERSION.pkg (macOS only; `make pkg VERSION=x.y.z`).
 #
 #   packaging/pkg/build-pkg.sh VERSION [--sans-notarisation]
 #
@@ -33,7 +33,7 @@ SIGN_INSTALLER=${M12W_SIGN_INSTALLER:-"Developer ID Installer: L'ATELIER DE SAM 
 ID=fr.ateliersam.m12w-cups
 BIN_SRC=$racine/build/livre/rastertom12w
 OUT=$racine/build/pkg
-SORTIE=$OUT/m12w-cups-$VERSION.pkg
+SORTIE=$OUT/hp-laserjet-pro-m11-m13-$VERSION.pkg
 
 [ -x "$BIN_SRC" ] || { echo "$BIN_SRC missing: run 'make livre' first" >&2; exit 66; }
 if [ "$NOTARISER" = 1 ]; then
@@ -92,5 +92,5 @@ if [ "$NOTARISER" = 1 ]; then
     spctl -a -vv -t install "$SORTIE"
 fi
 
-( cd "$OUT" && shasum -a 256 "m12w-cups-$VERSION.pkg" | tee "m12w-cups-$VERSION.pkg.sha256" )
+( cd "$OUT" && shasum -a 256 "hp-laserjet-pro-m11-m13-$VERSION.pkg" | tee "hp-laserjet-pro-m11-m13-$VERSION.pkg.sha256" )
 echo "built: $SORTIE"

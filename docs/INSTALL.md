@@ -8,6 +8,8 @@ donc revenir à elle à tout instant, et la désinstallation laisse la machine c
 
 Les scripts tournent sous `sudo`, lancés par toi : rien n'élève ses droits seul.
 
+**Noms qui ne changent pas** : le dépôt s'appelle `hp-laserjet-pro-m11-m13-mac` (anciennement `m12w-cups`), mais le dossier installé `/Library/Printers/pilote-hp-m12w/`, le filtre `rastertom12w`, les noms des PPD et des files CUPS restent ceux des v0.1.0 et v0.2.0, déjà installées chez des gens : la désinstallation et les mises à jour doivent les retrouver.
+
 ## Avant de commencer
 
 ```
@@ -73,7 +75,7 @@ périphérique : sert au vérificateur pour viser un écouteur local), `--en-att
 
 ## Le paquet .pkg (signé et notarisé)
 
-La Release GitHub porte `m12w-cups-X.Y.Z.pkg` et son SHA-256 : double-clic, mot de passe du programme d'installation, rien d'autre
+La Release GitHub porte `hp-laserjet-pro-m11-m13-X.Y.Z.pkg` et son SHA-256 : double-clic, mot de passe du programme d'installation, rien d'autre
 (ni Terminal ni outils de compilation). Le filtre est signé « Developer ID Application », le paquet « Developer ID Installer », et
 Apple l'a notarisé (le ticket est agrafé : il passe Gatekeeper hors ligne).
 
@@ -82,9 +84,10 @@ Le paquet n'a **pas de charge utile** : son dossier de scripts contient le filtr
 même PPD, même file `HP_LaserJet_Pro_M12w_natif`, mêmes garde-fous (la file HP existante n'est jamais modifiée).
 
 - **Une imprimante des six modèles est branchée en USB** : la file est créée.
-- **Aucune** (ou plusieurs) : `install.sh --sans-file` pose le filtre et le PPD, sans file. Le PPD est aussi copié dans
-  `/Library/Printers/PPDs/Contents/Resources/`, d'où macOS le propose dans Réglages > Imprimantes > Ajouter (rubrique « Utiliser » >
-  « Sélectionner un logiciel » > « HP LaserJet Pro M12w (natif arm64) »). Relancer le paquet, imprimante branchée, crée la file.
+- **Aucune** (ou plusieurs) : `install.sh --sans-file` pose le filtre et les deux PPD, sans file. Les PPD sont aussi copiés dans
+  `/Library/Printers/PPDs/Contents/Resources/`, d'où macOS les propose dans Réglages > Imprimantes > Ajouter (rubrique « Utiliser » >
+  « Sélectionner un logiciel »). La liste montre **deux entrées**, pas six : « HP LaserJet Pro M12w (natif arm64) » (M12w, M11w, M13cw) et
+  « HP LaserJet Pro M12 (natif arm64) » (M12a, M11a, M13c). Relancer le paquet, imprimante branchée, crée la file.
   `uninstall.sh` retire ce PPD, et aussi les files ajoutées ainsi (leur filtre disparaît avec lui), jamais la file HP.
 - Désinstaller : `sudo /Library/Printers/pilote-hp-m12w/uninstall.sh`, comme plus bas.
 
@@ -225,7 +228,7 @@ packaging/diagnostic.sh --capture    # garde le flux du filtre pour une mire de 
 ```
 
 Depuis la v0.2.0, le paquet `.pkg` (et `install.sh`) pose ce script : `/Library/Printers/pilote-hp-m12w/diagnostic.sh --copier`. Avec le
-`.pkg` de la v0.1.0, qui ne le pose pas, et sans clone : `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier`
+`.pkg` de la v0.1.0, qui ne le pose pas, et sans clone : `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/main/packaging/diagnostic.sh) --copier`
 (il prend alors la bibliothèque que l'installation a posée dans `/Library/Printers/pilote-hp-m12w`). La sortie est un bloc markdown
 (`<details>` et bloc de code) prêt à coller ; les formulaires de ticket le demandent.
 

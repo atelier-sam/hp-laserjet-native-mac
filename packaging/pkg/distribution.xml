@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Installer distribution for m12w-cups. build-pkg.sh substitutes @VERSION@. -->
+<!-- Installer distribution for hp-laserjet-pro-m11-m13-mac (formerly m12w-cups; the receipt id and installed paths keep the old name on purpose). build-pkg.sh substitutes @VERSION@. -->
 <installer-gui-script minSpecVersion="2">
-    <title>HP LaserJet Pro M12w / M11 / M12 / M13 driver (native arm64)</title>
+    <title>HP LaserJet Pro M11–M13 native driver for Mac</title>
     <welcome file="welcome.html" mime-type="text/html"/>
     <license file="license.txt" mime-type="text/plain"/>
     <conclusion file="conclusion.html" mime-type="text/html"/>
@@ -20,7 +20,7 @@
         </line>
     </choices-outline>
     <choice id="default"/>
-    <choice id="fr.ateliersam.m12w-cups" visible="false" title="m12w-cups">
+    <choice id="fr.ateliersam.m12w-cups" visible="false" title="HP LaserJet Pro M11–M13 native driver for Mac">
         <pkg-ref id="fr.ateliersam.m12w-cups"/>
     </choice>
     <pkg-ref id="fr.ateliersam.m12w-cups" version="@VERSION@" onConclusion="none">m12w-cups-component.pkg</pkg-ref>

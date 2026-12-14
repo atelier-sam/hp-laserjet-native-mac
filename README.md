@@ -1,14 +1,14 @@
-# m12w-cups
+# HP LaserJet Pro M11–M13 native driver for Mac
 
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
 ![Platform: macOS arm64](https://img.shields.io/badge/platform-macOS%20arm64-lightgrey.svg)
 
 **A native Apple Silicon (arm64) CUPS driver for the HP LaserJet Pro M12w (and its M11 / M12 / M13 siblings) over USB.**
-English | [Français](README.fr.md)
+English | [Français](README.fr.md) · Renamed from `m12w-cups` (old links redirect).
 
 HP's driver for this printer only ships x86_64 filters (`rastertozjs`, `usbink`), so it needs Rosetta. macOS 27 no longer
 installs Rosetta by default and macOS 28 drops it altogether, which is when the M12w stops printing on a Mac.
-`m12w-cups` replaces just that one filter (raster to ZjStream) with a native arm64 one; page rendering and USB transport stay
+This driver replaces just that one filter (raster to ZjStream) with a native arm64 one; page rendering and USB transport stay
 Apple's.
 
 ## Who this is for
@@ -31,7 +31,7 @@ Apple's.
 
 HP serves these six printers from two PPDs (`hpm11` and `hpm11w`) and the same filters. This project does the same: the five
 untested models get the same filter and a PPD derived the same way, with the model names and IEEE 1284 IDs HP lists. They have
-**not** been tried on a real printer. If you own one, [tell us how it went](https://github.com/atelier-sam/m12w-cups/issues/new?template=printer_compat.yml)
+**not** been tried on a real printer. If you own one, [tell us how it went](https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/issues/new?template=printer_compat.yml)
 (working or not): that report is what moves a model to "tested".
 
 ## Other HP LaserJet models
@@ -43,9 +43,11 @@ untested models get the same filter and a PPD derived the same way, with the mod
 
 ## Quick start
 
+**One driver for the whole family**: the installer detects which printer is plugged in and picks the right model description (there are two, one per USB id: M12w / M11w / M13cw and M12a / M11a / M13c). If none is plugged in, choose your model in System Settings › Printers & Scanners › Add › Use: System Settings does not list six models but **two entries**, "HP LaserJet Pro M12w (natif arm64)" (for the M12w, M11w and M13cw) and "HP LaserJet Pro M12 (natif arm64)" (for the M12a, M11a and M13c).
+
 ### 1. Download the signed installer (.pkg) from the latest Release
 
-Grab the `.pkg` from **[the latest Release](https://github.com/atelier-sam/m12w-cups/releases/latest)** and open it, with the
+Grab the `.pkg` from **[the latest Release](https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/releases/latest)** and open it, with the
 printer plugged in by USB. It sets up the same native queue as the source install below (for your model: `HP_LaserJet_Pro_<model>_natif`),
 next to any existing HP queue (which is never modified). It also installs the diagnostic script (see "Reporting a problem"). Signed with Developer ID and notarized by Apple, so it opens without any Gatekeeper warning. If the printer isn't
 plugged in, only the driver is installed: add the printer later in System Settings › Printers & Scanners, or run the package again.
@@ -60,7 +62,7 @@ Requirements, all on the Mac itself:
 - The printer plugged in by USB (the installer reads the device address from the system)
 
 ```sh
-git clone https://github.com/atelier-sam/m12w-cups.git && cd m12w-cups
+git clone https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac.git && cd hp-laserjet-pro-m11-m13-mac
 (cd rust && rustup show)                # one-time: installs the pinned toolchain
 make livre                              # builds build/livre/rastertom12w (arm64)
 sudo packaging/install.sh --a-blanc     # dry run: checks everything, writes nothing
@@ -96,7 +98,7 @@ Full details, options and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md) (i
 
 - **Manual duplex (two-sided) on real paper.** The tests cover it without a printer and match HP's stream, but no physical
   sheet has been flipped. An odd page count is a case where HP's filter crashes; here a trailing blank page is our own choice,
-  with no HP reference. If you try duplex, please [open an issue](https://github.com/atelier-sam/m12w-cups/issues/new/choose) and tell us how it went.
+  with no HP reference. If you try duplex, please [open an issue](https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/issues/new/choose) and tell us how it went.
 - **The Rust filter that the installer ships by default** has not been tried on paper yet. It is proven byte-identical to the C
   filter, which is the reference and the fallback (see above).
 - Only one printer and one Mac have been used, the author's. Other Macs and macOS 27.x point releases are untested.
@@ -116,10 +118,10 @@ From a clone, run `packaging/diagnostic.sh --copier`. With the v0.1.0 `.pkg`, wh
 fetches it:
 
 ```sh
-bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier
+bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/main/packaging/diagnostic.sh) --copier
 ```
 
-Then [open an issue](https://github.com/atelier-sam/m12w-cups/issues/new/choose) with the form that fits (bug report, "my printer
+Then [open an issue](https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/issues/new/choose) with the form that fits (bug report, "my printer
 model works / doesn't work", feature request) and paste the block in **Diagnostic output**. Add `--capture` to also save what the
 filter produces for a test pattern (never one of your documents), as a small file to attach.
 

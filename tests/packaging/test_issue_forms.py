@@ -151,7 +151,7 @@ class TestFormulaires(unittest.TestCase):
         for nom in ("bug_report.yml", "printer_compat.yml"):
             texte = open(os.path.join(DOSSIER, nom), encoding="utf-8").read()
             self.assertIn("packaging/diagnostic.sh --copier", texte)
-            self.assertIn("raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh", texte)
+            self.assertIn("raw.githubusercontent.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/main/packaging/diagnostic.sh", texte)
             for option in set(re.findall(r"--[a-z]+", texte)):
                 self.assertIn(option, script, "%s cite %s, que diagnostic.sh ne connaît pas" % (nom, option))
 
@@ -159,7 +159,7 @@ class TestFormulaires(unittest.TestCase):
         c = charger("config.yml")
         self.assertIs(c["blank_issues_enabled"], False)
         urls = [l["url"] for l in c["contact_links"]]
-        self.assertIn("https://github.com/atelier-sam/m12w-cups/discussions", urls)
+        self.assertIn("https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/discussions", urls)
         for l in c["contact_links"]:
             self.assertEqual(set(l), {"name", "url", "about"})
             self.assertTrue(l["url"].startswith("https://"))
@@ -168,8 +168,8 @@ class TestFormulaires(unittest.TestCase):
         for nom in ("README.md", "README.fr.md"):
             with self.subTest(readme=nom):
                 texte = open(os.path.join(RACINE, nom), encoding="utf-8").read()
-                self.assertIn("https://github.com/atelier-sam/m12w-cups/issues/new/choose", texte)
-                self.assertIn("bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier", texte)
+                self.assertIn("https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/issues/new/choose", texte)
+                self.assertIn("bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/main/packaging/diagnostic.sh) --copier", texte)
                 self.assertIn("packaging/diagnostic.sh --copier", texte)
                 self.assertIn("--capture", texte)
 
@@ -190,7 +190,7 @@ class TestLePaquetPoseLeDiagnostic(unittest.TestCase):
         self.assertRegex(lib, r'FICHIERS_POSES="[^"]*\bdiagnostic\.sh\b')
 
     def test_les_textes_donnent_le_chemin_installe_et_gardent_le_curl(self):
-        curl = "bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier"
+        curl = "bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/main/packaging/diagnostic.sh) --copier"
         for nom in ("README.md", "README.fr.md"):
             texte = open(os.path.join(RACINE, nom), encoding="utf-8").read()
             with self.subTest(fichier=nom):

@@ -1065,7 +1065,7 @@ fi
 # fermerait le bloc avant l'heure : elle devient des apostrophes.
 cloture='```'
 texte=$(printf '%s\n' "$texte" | sed "s/$cloture/'''/g")
-bloc=$(printf '<details><summary>Diagnostic output (m12w-cups)</summary>\n\n%stext\n%s\n%s\n\n</details>' "$cloture" "$texte" "$cloture")
+bloc=$(printf '<details><summary>Diagnostic output (hp-laserjet-pro-m11-m13-mac)</summary>\n\n%stext\n%s\n%s\n\n</details>' "$cloture" "$texte" "$cloture")
 printf '%s\n' "$bloc"
 statut=0
 [ "$FICHIER" = 0 ] || ecrire_le_rapport "$bloc" || statut=$?

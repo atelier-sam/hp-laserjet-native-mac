@@ -111,7 +111,7 @@ body:
 
         From a clone: `packaging/diagnostic.sh --copier`
 
-        With the v0.1.0 .pkg (it does not install the script): `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier`
+        With the v0.1.0 .pkg (it does not install the script): `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/main/packaging/diagnostic.sh) --copier`
 
         Run it with the printer plugged in and switched on, once before and once after a try if you can. If it says the IEEE 1284 ID
         needs sudo, run the same command with `sudo` in front (it stays read-only).

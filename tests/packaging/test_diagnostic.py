@@ -985,7 +985,7 @@ class TestBlocMarkdown(Monde):
         self.installe()
         sortie = self.rapport().stdout
         lignes = sortie.splitlines()
-        self.assertEqual(lignes[0], "<details><summary>Diagnostic output (m12w-cups)</summary>")
+        self.assertEqual(lignes[0], "<details><summary>Diagnostic output (hp-laserjet-pro-m11-m13-mac)</summary>")
         self.assertEqual(lignes[1], "")
         self.assertEqual(lignes[2], "```text")
         self.assertEqual(lignes[-1], "</details>")
@@ -1002,7 +1002,7 @@ class TestBlocMarkdown(Monde):
     def test_complet_avertit_avant_le_bloc(self):
         sortie = self.rapport("--complet").stdout
         self.assertTrue(sortie.startswith("ATTENTION"))
-        self.assertIn("<details><summary>Diagnostic output (m12w-cups)</summary>", sortie)
+        self.assertIn("<details><summary>Diagnostic output (hp-laserjet-pro-m11-m13-mac)</summary>", sortie)
 
 
 class TestSorties(Monde):
