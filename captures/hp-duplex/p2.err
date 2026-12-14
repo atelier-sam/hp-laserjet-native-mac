@@ -1,0 +1,89 @@
+DEBUG: Title="essai"
+DEBUG: Number of options : 2
+[initReadThread] DEVICE_URI=usb://HP/HP%20LaserJet%20Pro%20M12w?serial=0000000000000000
+DEBUG: creating read thread using cups backchannel
+DEBUG: getBoolOption(EconoMode) returns FALSE
+DEBUG: getBoolOption(StraightPath) returns FALSE
+[readThread] 0 / bytesRead=0
+[readThread] going to delay
+[ZjsMonoFormatter::getJobSaver] duplexing=33
+[ZjsMonoFormatter:getCompression] compressionType=jbig
+DEBUG: 2275 x 3300 x 2
+[ZjsMonoFormatter::startPage]
+DEBUG: ProcessMonoTwoBit(2276, 3300)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[ZjsMonoFormatter::startPage]
+[ZjsMonoFormatter::endPage] pageStart=0 pageLength=1016
+[ZjsMonoFormatter::endPage]
+DEBUG: endPage
+DEBUG: 2275 x 3300 x 2
+[ZjsMonoFormatter::startPage]
+DEBUG: ProcessMonoTwoBit(2276, 3300)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[ZjsMonoFormatter::startPage]
+[ZjsMonoFormatter::endPage] pageStart=1016 pageLength=1016
+[ZjsMonoFormatter::endPage]
+DEBUG: endPage
+[ZjsMonoFormatter::despoolDuplex] maximum pagesize is 1016 bytes
+[ZjsMonoFormatter::despoolDuplex] 1016 bytes at position 1016
+[ZjsMonoFormatter::despoolDuplex] 1016 bytes at position 0
+[ZjsMonoFormatter::endJob]
+[readThread] wake up from delay
+[readThread] 1 / bytesRead=0
+[readThread] going to delay
+[readThread] wake up from delay
+[readThread] 2 / bytesRead=0
+[readThread] going to delay
+[readThread] wake up from delay
+[readThread] 3 / bytesRead=0
+[readThread] going to delay

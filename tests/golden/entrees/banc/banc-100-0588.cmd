@@ -1,0 +1,1 @@
+banc-100-0588	EconoMode=True	1	sam	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

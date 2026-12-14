@@ -1,0 +1,8 @@
+%!PS
+<< /PageSize [595 842] >> setpagedevice
+% 17 bandes de gris 0/16 .. 16/16, puis un dégradé continu, puis du 50 % en lignes fines
+0 1 16 { /i exch def i 16 div setgray 40 700 i 30 mul sub 120 28 rectfill } for
+0 1 255 { /g exch def g 255 div setgray 200 g 2 mul 100 add 20 2 rectfill } for
+0 setgray 0.25 setlinewidth
+0 1 79 { /k exch def 400 k 3 mul 80 add moveto 150 0 rlineto stroke } for
+showpage

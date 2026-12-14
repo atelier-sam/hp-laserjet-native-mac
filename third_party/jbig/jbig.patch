@@ -1,0 +1,12 @@
+--- a/third_party/jbig/jbig.c
++++ b/third_party/jbig/jbig.c
+@@ -1462,7 +1462,8 @@
+   }
+   
+   arith_encode_flush(se);
+-  jbg_buf_remove_zeros(s->sde[stripe][layer][plane]);
++  /* PATCH pilote-hp-m12w: HP's filter KEEPS the trailing 0x00 bytes of every PSCD, the original call
++   * (jbg_buf_remove_zeros) strips them. Neutralized to reproduce HP's stream byte for byte. See PATCH.md. */
+   jbg_buf_write(MARKER_ESC, s->sde[stripe][layer][plane]);
+   jbg_buf_write((s->options & JBG_SDRST) ? MARKER_SDRST : MARKER_SDNORM,
+ 		s->sde[stripe][layer][plane]);

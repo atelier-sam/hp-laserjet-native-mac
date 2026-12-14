@@ -1,0 +1,16 @@
+# `cargo xtask <commande>` : le patron habituel des outils de dépôt, sans installer quoi que ce soit.
+[alias]
+xtask = "run --quiet --package xtask --"
+
+# Pas de réseau, jamais : il n'y a rien à télécharger (aucune dépendance), et un accès réseau à la porte serait un
+# défaut de conception. Le Makefile ajoute `--frozen --offline` en plus, pour que la ligne de commande le dise aussi.
+[net]
+offline = true
+
+# Le plancher de déploiement (docs/RUST-ARCHITECTURE.md, ratification D7) : macOS 27.0, UNE valeur explicite pour les deux
+# tranches (arm64 et x86_64). Sans elle, rustc choisit son propre plancher par défaut (11.0 en arm64, 10.12 en x86_64 : mesuré),
+# plus bas que celui du filtre, et un binaire annoncerait fonctionner là où personne ne l'a testé. `force = true` : une variable
+# déjà posée dans l'environnement de l'appelant ne doit PAS la remplacer en douce. `xtask plancher` lit ce que l'éditeur de
+# liens a réellement écrit (`LC_BUILD_VERSION`) et échoue si ce n'est pas 27.0 : la valeur ci-dessous n'est pas crue sur parole.
+[env]
+MACOSX_DEPLOYMENT_TARGET = { value = "27.0", force = true }

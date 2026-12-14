@@ -1,0 +1,6 @@
+network socket
+network ipp
+network lpd
+direct usb://Canon/MG3600%20series?serial=000000FAKE0003
+direct usb://EPSON/WF-3620%20Series?serial=000000FAKE0004
+direct usb://Brother/HL-L2350DW%20series?serial=000000FAKE0005

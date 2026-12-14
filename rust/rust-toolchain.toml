@@ -1,0 +1,10 @@
+# Chaîne épinglée à la version EXACTE (pas « stable ») : un clippy plus récent ajoute des lints et fait rougir la porte sans
+# qu'une ligne ait changé. Monter de version = un commit qui le dit, avec la porte rejouée.
+# Deux cibles : les deux tranches du binaire universel (R14). aarch64 est le Mac de développement ; x86_64 se joue sous Rosetta
+# (compilation, `otool -l`, tests de disposition), pas sur Intel réel. Les deux sont déjà installées pour cette chaîne : la porte
+# ne télécharge rien (`rustup` ne reçoit rien à faire en lançant `cargo`). Sur une machine neuve : `rustup show` les installe.
+[toolchain]
+channel = "1.99.1"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
+targets = ["aarch64-apple-darwin", "x86_64-apple-darwin"]

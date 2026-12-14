@@ -1,0 +1,16 @@
+[package]
+name = "xtask"
+version = "0.1.0"
+description = "Outillage du dépôt : génération et vérification du PPD (cargo xtask ...)."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Aucune crate tierce (A3). Une seule dépendance, la NÔTRE : `m12w-core`, pour que le différentiel `cargo xtask differentiel`
+# rejoue les VRAIES fonctions du filtre Rust (et que la règle des jetons de PPD ne soit écrite qu'à un endroit, R7).
+[dependencies]
+m12w-core = { path = "../m12w-core" }
+
+[lints]
+workspace = true

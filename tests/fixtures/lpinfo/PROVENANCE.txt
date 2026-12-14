@@ -1,0 +1,20 @@
+Sorties FIGÉES de `lpinfo -v` pour les tests de l'analyse d'URI (packaging/lib-m12w.sh, uri_usb_m12w). Lues par
+tests/packaging/test_lpinfo_uri.py et, via le faux `lpinfo` de fakecups.py (FAKECUPS_LPINFO), par les tests de l'installeur.
+
+CE QUE CES FICHIERS SONT : des sorties SYNTHÉTIQUES, écrites à la main d'après la forme d'une ligne de `lpinfo -v`
+(« classe URI », classe non traduite : direct / network / file) et d'après la forme de l'URI de la file de la M12w, mesurée en
+lecture seule sur le Mac de développement avec `lpstat -v` le 06/11/2026 :
+    usb://HP/HP%20LaserJet%20Pro%20M12w?serial=<numéro de série>
+La marque (« HP ») est RÉPÉTÉE dans le modèle : une URI construite à la main sur le modèle « usb://HP/LaserJet%20Pro%20M12w » ne
+désigne rien (revue R15).
+
+CE QU'ELLES NE SONT PAS : des captures de `lpinfo -v` réel. Cette commande lance tous les backends de CUPS, dont snmp et dnssd, qui
+sondent le réseau local (donc, peut-être, l'imprimante) : elle n'a pas été lancée pour fabriquer ces fichiers. Les numéros de
+série sont fictifs (…FAKE000n) ; aucun fichier ne contient de donnée d'une vraie machine.
+
+  avec-serie.txt       une M12w branchée, avec numéro de série, plus du bruit réseau (dnssd de la même imprimante, d'une autre)
+  sans-serie.txt       une M12w branchée dont l'URI n'a pas de ?serial=
+  deux-imprimantes.txt deux M12w branchées (deux numéros de série)
+  autre-marque.txt     des imprimantes USB d'autres marques seulement
+  autre-modele-hp.txt  des imprimantes HP qui ne sont pas la M12w (M404dn, OfficeJet 6950)
+  aucune.txt           aucune imprimante USB (réseau seulement)

@@ -1,0 +1,33 @@
+PJL  <ESC>%-12345X@PJL USTATUS JOB=ON
+PJL  @PJL USTATUS PAGE=ON
+PJL  @PJL USTATUS DEVICE=ON
+PJL  @PJL INFO STATUS
+PJL  @PJL JOB NAME=essai
+PJL  @PJL SET DENSITY = 3
+PJL  @PJL SET JAMRECOVERY = OFF
+PJL  @PJL ENTER LANGUAGE=ZJS
+CHUNK START_DOC   taille=28 items=1 rsvd=12
+  ITEM DMCOLLATE        0x0001 flag=0x0100 valeur=0 (0x0)
+CHUNK START_PAGE  taille=172 items=13 rsvd=156
+  ITEM DMPAPER          0x0003 flag=0x0100 valeur=9 (0x9)
+  ITEM DMCOPIES         0x0004 flag=0x0100 valeur=1 (0x1)
+  ITEM DMDEFAULTSOURCE  0x0005 flag=0x0100 valeur=4 (0x4)
+  ITEM DMMEDIATYPE      0x0006 flag=0x0100 valeur=1 (0x1)
+  ITEM NBIE             0x0007 flag=0x0100 valeur=1 (0x1)
+  ITEM RESOLUTION_X     0x0008 flag=0x0100 valeur=600 (0x258)
+  ITEM RESOLUTION_Y     0x0009 flag=0x0100 valeur=600 (0x258)
+  ITEM RASTER_X         0x000c flag=0x0100 valeur=9516 (0x252c)
+  ITEM RASTER_Y         0x000d flag=0x0100 valeur=6828 (0x1aac)
+  ITEM VIDEO_BPP        0x0010 flag=0x0100 valeur=2 (0x2)
+  ITEM VIDEO_X          0x0011 flag=0x0100 valeur=4758 (0x1296)
+  ITEM VIDEO_Y          0x0012 flag=0x0100 valeur=6828 (0x1aac)
+  ITEM ECONOMODE        0x0017 flag=0x0100 valeur=0 (0x0)
+CHUNK JBIG_BIH    taille=36 items=0 rsvd=0
+  BIH DL=0 D=0 P=1 XD=9600 YD=6828 L0=128 MX=0 MY=0 order=0x03 options=0x5c
+CHUNK JBIG_BID    taille=856 items=0 rsvd=0
+  BID 840 octets (non affichés)
+CHUNK END_JBIG    taille=16 items=0 rsvd=0
+CHUNK END_PAGE    taille=16 items=0 rsvd=0
+CHUNK END_DOC     taille=16 items=0 rsvd=0
+PJL  <ESC>%-12345X@PJL EOJ
+PJL  <ESC>%-12345X

@@ -1,0 +1,10 @@
+# Cas du jeu d'or où HP écrit un flux que le filtre natif REFUSE exprès (docs/FORMAT-ZJS-M12W.md §1 et §8) :
+# sortie non nulle et zéro octet. Chaque ligne : famille/cas puis la raison.
+sondes/cupsBitsPerColor=1        HP : chemin 1 bit non mesuré ; nous : gris 8 bits seulement
+sondes/cupsColorSpace=1(RGB)     HP : sortie incohérente pour un raster non gris ; nous : refus
+sondes/dim-1x1                   HP : points parasites sous 13 px de large (src/page.h) ; nous : largeur >= 13
+sondes/mode-cupsCompression=0    HP : chemin 1 bit hors PPD ; nous : cupsCompression 401 ou 1 seulement
+sondes/mode-cupsCompression=2    idem
+sondes/mode-cupsCompression=400  idem
+sondes/mode-cupsCompression=402  idem
+sondes/mode-cupsCompression=999  idem

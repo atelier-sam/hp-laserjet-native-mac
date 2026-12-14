@@ -1,0 +1,17 @@
+%!PS
+<< /PageSize [420 595] >> setpagedevice
+/W 420 def /H 595 def /m 12 def
+0 setgray
+% carrés de 24 pt dans les quatre coins de la zone imprimable (marge 12 pt du PPD)
+m m 24 24 rectfill
+W m sub 24 sub m 24 24 rectfill
+m H m sub 24 sub 24 24 rectfill
+W m sub 24 sub H m sub 24 sub 24 24 rectfill
+% cadre de 1 pt au bord de la zone imprimable, croix au centre, échelle graduée en haut
+1 setlinewidth m m W m 2 mul sub H m 2 mul sub rectstroke
+W 2 div 20 sub H 2 div moveto 40 0 rlineto stroke
+W 2 div H 2 div 20 sub moveto 0 40 rlineto stroke
+0.5 setlinewidth
+0 1 20 { /i exch def 60 i 10 mul add H m sub 40 sub moveto 0 i 5 mod 0 eq {16} {8} ifelse rlineto stroke } for
+/Helvetica findfont 10 scalefont setfont W 2 div 40 sub 40 moveto (A5 420x595 pt) show
+showpage

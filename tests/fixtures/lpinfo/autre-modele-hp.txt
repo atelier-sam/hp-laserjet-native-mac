@@ -1,0 +1,5 @@
+network socket
+network ipp
+network lpd
+direct usb://HP/HP%20LaserJet%20Pro%20M404dn?serial=000000FAKE0006
+direct usb://HP/HP%20OfficeJet%206950?serial=000000FAKE0007

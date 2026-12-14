@@ -1,0 +1,95 @@
+DEBUG: Title="essai"
+DEBUG: Number of options : 2
+[initReadThread] DEVICE_URI=usb://HP/HP%20LaserJet%20Pro%20M12w?serial=0000000000000000
+DEBUG: creating read thread using cups backchannel
+DEBUG: getBoolOption(EconoMode) returns FALSE
+DEBUG: getBoolOption(StraightPath) returns FALSE
+[ZjsMonoFormatter::getJobSaver] duplexing=0
+[ZjsMonoFormatter:getCompression] compressionType=jbig
+[readThread] 0 / bytesRead=0
+[readThread] going to delay
+DEBUG: 4758 x 6828 x 2
+[ZjsMonoFormatter::startPage]
+DEBUG: ProcessMonoTwoBit(4760, 6828)
+
+
+
+
+
+
+
+
+
+
+
+
+
+[readThread] wake up from delay
+[readThread] 1 / bytesRead=0
+[readThread] going to delay
+
+
+
+
+
+
+
+
+
+
+
+
+
+[readThread] wake up from delay
+[readThread] 2 / bytesRead=0
+[readThread] going to delay
+
+
+
+
+
+
+
+
+
+[readThread] wake up from delay
+[readThread] 3 / bytesRead=0
+[readThread] going to delay
+
+
+
+
+
+
+[readThread] wake up from delay
+[readThread] 4 / bytesRead=0
+[readThread] going to delay
+
+
+
+
+
+
+[readThread] wake up from delay
+[readThread] 5 / bytesRead=0
+[readThread] going to delay
+
+
+
+
+
+
+
+[ZjsMonoFormatter::startPage]
+[ZjsMonoFormatter::endPage]
+DEBUG: endPage
+[ZjsMonoFormatter::endJob]
+[readThread] wake up from delay
+[readThread] 6 / bytesRead=0
+[readThread] going to delay
+[readThread] wake up from delay
+[readThread] 7 / bytesRead=0
+[readThread] going to delay
+[readThread] wake up from delay
+[readThread] 8 / bytesRead=0
+[readThread] going to delay

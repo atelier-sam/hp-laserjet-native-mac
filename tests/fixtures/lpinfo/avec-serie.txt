@@ -1,0 +1,12 @@
+network socket
+network ipps
+network ipp14
+network http
+network beh
+network https
+network ipp
+network lpd
+network smb
+direct usb://HP/HP%20LaserJet%20Pro%20M12w?serial=000000000FAKE0001
+network dnssd://HP%20LaserJet%20Pro%20M12w%20%5BFAKE01%5D._pdl-datastream._tcp.local./?uuid=00000000-0000-4000-8000-000000000001
+network dnssd://EPSON%20WF-3620%20Series._ipps._tcp.local./?uuid=00000000-0000-4000-8000-000000000002

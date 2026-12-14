@@ -1,0 +1,31 @@
+[package]
+name = "m12w-sys"
+version = "0.1.0"
+description = "Frontière avec le système du filtre rastertom12w : dispositions mémoire des structures C (poll, sigaction, timespec) et liaison avec JBIG-KIT."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+# Bibliothèque standard uniquement : pas de [dependencies] (ratification D5, liste C : aucune crate tierce). `build.rs` n'a pas non plus
+# de [build-dependencies] : il lance le compilateur C de la machine à la main (ratification D13).
+#
+# CE CRATE EST LE SEUL DU DÉPÔT À AVOIR DE L'`unsafe` (ratification D12 et D14). Il ne reprend donc PAS la barre commune
+# (`[lints] workspace = true`) : cargo ne sait pas combiner `workspace = true` avec un niveau changé. Il porte sa propre table, qui est
+# celle de l'espace de travail avec DEUX différences, et rien d'autre :
+# - `unsafe_code = "deny"` au lieu de `forbid` : un seul module (la liaison avec JBIG-KIT, `src/liaison_jbig.rs`) y met `allow`,
+#   ce que `forbid` interdirait. Tout autre fichier du crate reste sous `deny` ;
+# - `undocumented_unsafe_blocks = "deny"` : chaque bloc `unsafe` porte un `// SAFETY:` qui dit pourquoi il est sain.
+# DÉRIVE : une table copiée peut s'écarter de l'originale sans que personne ne le voie. `cargo xtask verifier` (module `lints`)
+# exige que chaque lint de `[workspace.lints.clippy]` figure ici au même niveau, et que ces deux différences soient les seules.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+indexing_slicing = "deny"
+arithmetic_side_effects = "deny"
+as_conversions = "deny"
+undocumented_unsafe_blocks = "deny"

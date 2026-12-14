@@ -1,0 +1,21 @@
+[package]
+name = "rastertom12w"
+version = "0.1.0"
+description = "Le filtre CUPS rastertom12w en Rust : le binaire que cupsd lance (P3.5b). Le travail est dans m12w-core, le système dans m12w-sys ; ce crate n'ajoute que le branchement du processus (argv, environnement, signaux, code de sortie) et la garde contre les paniques (D24)."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Le binaire est `forbid(unsafe_code)` (table de lints du dépôt) : le SEUL `unsafe` du dépôt est dans `m12w-sys`, derrière une API sûre
+# (D12, D22). Deux dépendances, et ce sont nos paquets ; aucune crate tierce (A3, D5).
+[[bin]]
+name = "rastertom12w"
+path = "src/main.rs"
+
+[dependencies]
+m12w-core = { path = "../m12w-core" }
+m12w-sys = { path = "../m12w-sys" }
+
+[lints]
+workspace = true

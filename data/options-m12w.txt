@@ -1,0 +1,131 @@
+# options-m12w.txt : SOURCE UNIQUE des options de la HP LaserJet Pro M12w pour le filtre natif.
+#
+# Qui le lit :
+#   - `cargo xtask ppd` en tire le PPD commité (packaging/m12w-natif.ppd) ; `cargo xtask verifier` refait cette génération
+#     et refuse toute différence, et compare les tailles de papier à la table PAPIERS[] de src/page.c ;
+#   - le cœur Rust du filtre (m12w-core, PR-B) relira CE fichier tel quel pour ses tables (DMPAPER, mode de résolution,
+#     gabarits PJL) : c'est pourquoi le format est volontairement nu, sans crate ni syntaxe propre à l'outil.
+#
+# Format (strict ; docs/PPD.md §Fichier de données). Une ligne = un enregistrement `genre|champ|champ|...`.
+#   - lignes vides et lignes commençant par `#` ignorées ; rien d'autre n'est toléré (pas d'espace en début ou fin de ligne ou
+#     de champ, pas de tabulation, pas de retour chariot, UTF-8, fin de ligne LF) ;
+#   - séparateur `|` ; un libellé ne contient ni `|` ni `:` ni `/` ni guillemet ;
+#   - nombres : chiffres décimaux seuls, sans zéro initial ;
+#   - noms de choix et d'options : [A-Za-z0-9_.+-], 1 à 47 octets (la règle `token_ok` de src/ppdmin.c) ;
+#   - chaque libellé existe en deux langues, anglais puis français (le PPD déclare `fr`, voir docs/PPD.md) ;
+#   - tailles de papier en points (1/72 pouce). Les codes DMPAPER sont ceux de src/page.c (docs/FORMAT-ZJS-M12W.md §5) ; 0 = aucun.
+# Les libellés sont écrits pour ce dépôt. Une partie coïncide pourtant mot pour mot avec ceux de HP, des termes d'usage courant
+# (Yes/No, Oui/Non, Envelope C5, « Impression recto verso »...) : comptes dans docs/PPD.md §Comparaison, détail dans le rapport
+# de session (`cargo xtask comparer`). Ne rien y ajouter qui vienne du PPD de HP.
+
+format|1
+
+# modele|fabricant|nom du modèle|nom court|identifiant IEEE 1284
+modele|HP|HP LaserJet Pro M12w|HP LaserJet M12w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M12w
+version|1.0
+# marque|suffixe du nom (long)|suffixe du nom court. packaging/lib-m12w.sh (`est_a_nous`) reconnaît nos files au suffixe long.
+marque|(natif arm64)|(arm64)
+# Chemin d'installation par défaut du filtre : docs/PPD.md §Chemin du filtre (substitution par `sed` si --dossier diffère).
+filtre|/Library/Printers/pilote-hp-m12w/rastertom12w
+
+# marges|gauche|bas|droite|haut : zone non imprimable du moteur, en points
+marges|12|12|12|12
+# papier-perso|largeur min|largeur max|hauteur min|hauteur max (taille libre ; le max sert aussi de MaxMediaWidth/Height)
+papier-perso|216|612|360|1008
+
+# Libellés des options et des groupes : genre|nom|anglais|français
+option|PageSize|Paper size|Format du papier
+option|PageRegion|Paper size|Format du papier
+option|Duplex|2-sided printing|Impression recto verso
+option|InputSlot|Paper source|Source du papier
+option|MediaType|Paper type|Type de papier
+option|pjlDensity|Print density|Densité d'impression
+option|pjlJamRecovery|Jam recovery|Reprise après bourrage
+option|Resolutions|Resolution|Résolution
+option|EconoMode|Toner saving|Économie de toner
+groupe|Paper|Paper|Papier
+groupe|PrintOptions|Print options|Options d'impression
+groupe|PrintQuality|Print quality|Qualité d'impression
+
+# Valeur par défaut de chaque option : defaut|option|choix (PageRegion suit PageSize)
+defaut|PageSize|Letter
+defaut|Duplex|None
+defaut|InputSlot|Auto
+defaut|MediaType|Paper
+defaut|pjlDensity|3
+defaut|pjlJamRecovery|False
+defaut|Resolutions|600x400dpi
+defaut|EconoMode|False
+
+# Formats : papier|choix|anglais|français|largeur|hauteur|DMPAPER droit|DMPAPER tourné|PaperDimension|ImageableArea
+# Les noms de choix sont les noms Adobe standard (cupstestppd les exige). Largeur et hauteur : le `PageSize` ENTIER que le
+# filtre compare à PAPIERS[] (src/page.c). PaperDimension et ImageableArea : en points, tels que le PPD les écrit.
+papier|Letter|Letter (US)|Lettre (US)|612|792|1|75|612 792|12 12 600 780
+papier|Legal|Legal (US)|Légal (US)|612|1008|5|0|612 1008|12 12 600 996
+papier|A4|A4|A4|595|842|9|77|595 842|12 12 583 830
+papier|Executive|Executive|Executive|522|756|7|0|522 756|12 12 510 744
+papier|FanFoldGermanLegal|8.5 x 13 in|8,5 x 13 pouces|612|936|41|0|612 936|12 12 600 924
+papier|A5|A5|A5|420|595|11|78|420 595|12 12 408 583
+papier|A6|A6|A6|297|420|70|83|297 420|12 12 285 408
+papier|B5|B5 (JIS)|B5 (JIS)|516|729|13|80|515.9055 728.5039|12 12 503.9055 716.5039
+papier|195x270mm|16K 195 x 270 mm|16K 195 x 270 mm|553|765|0|0|552.7559 765.3543|12 12 540.7559 753.3543
+papier|184x260mm|16K 184 x 260 mm|16K 184 x 260 mm|522|737|0|0|521.5748 737.0079|12 12 509.5748 725.0079
+papier|197x273mm|16K 197 x 273 mm|16K 197 x 273 mm|558|774|0|0|558.4252 773.8583|12 12 546.4252 761.8583
+papier|Postcard|Postcard|Carte postale|284|419|43|81|284 419|12 12 272 407
+papier|DoublePostcard|Double postcard|Carte postale double|567|420|69|82|567 420|12 12 555 408
+papier|Env10|Envelope #10|Enveloppe n° 10|297|684|20|0|297 684|12 12 285 672
+papier|EnvMonarch|Envelope Monarch|Enveloppe Monarch|279|540|37|0|279 540|12 12 267 528
+papier|EnvISOB5|Envelope B5|Enveloppe B5|499|709|34|0|499 709|12 12 487 697
+papier|EnvC5|Envelope C5|Enveloppe C5|459|649|28|0|459 649|12 12 447 637
+papier|EnvDL|Envelope DL|Enveloppe DL|312|624|27|113|312 624|12 12 300 612
+
+# Recto-verso : choix|Duplex|nom|anglais|français (les trois noms sont les noms CUPS standard)
+choix|Duplex|None|Off (1-sided)|Désactivé (recto seul)
+choix|Duplex|DuplexNoTumble|Long edge (portrait)|Bord long (portrait)
+choix|Duplex|DuplexTumble|Short edge (landscape)|Bord court (paysage)
+# Pas de recto-verso sur ces supports : incompatible|option|choix|option|choix (en une ligne, listes séparées par `,`)
+incompatible|Duplex|DuplexNoTumble,DuplexTumble|MediaType|TransparencyPaper,LabelsPaper,EnvelopePaper,VellumPaper
+
+# Bac : bac|choix|anglais|français|MediaPosition (7 = source automatique, 4 = bac manuel ; src/page.c : 0 devient 7)
+bac|Auto|Automatic|Automatique|7
+bac|Manual|Manual feed|Alimentation manuelle|4
+
+# Type de support : support|choix|anglais|français|cupsMediaType (DMMEDIATYPE du flux)
+support|Paper|Plain paper|Papier ordinaire|1
+support|Light60-74g|Light paper|Papier léger|258
+support|Mid-Weight96-110g|Mid-weight paper|Papier de grammage moyen|282
+support|Heavy111-130g|Heavy paper|Papier épais|262
+support|ExtraHeavy131-175g|Extra heavy paper|Papier très épais|283
+support|TransparencyPaper|Transparency|Transparent|2
+support|LabelsPaper|Labels|Étiquettes|265
+support|LetterheadPaper|Letterhead|Papier à en-tête|513
+support|EnvelopePaper|Envelope|Enveloppe|267
+support|PreprintedPaper|Preprinted paper|Papier pré-imprimé|514
+support|PrepunchedPaper|Prepunched paper|Papier pré-perforé|515
+support|ColorPaper|Coloured paper|Papier de couleur|512
+support|BondPaper|Bond paper|Papier bond|260
+support|RecycledPaper|Recycled paper|Papier recyclé|516
+support|RoughPaper|Rough paper|Papier rugueux|263
+support|VellumPaper|Vellum|Papier vélin|273
+
+# Densité (nom de choix = valeur écrite dans le flux PJL) et reprise après bourrage
+choix|pjlDensity|1|1|1
+choix|pjlDensity|2|2|2
+choix|pjlDensity|3|3|3
+choix|pjlDensity|4|4|4
+choix|pjlDensity|5|5|5
+choix|pjlJamRecovery|True|Yes|Oui
+choix|pjlJamRecovery|False|No|Non
+# Gabarits `*cupsPJL` : pjl|option|gabarit. C'est la SEULE voie d'une option vers le flux PJL (src/ppdmin.c, src/pjl.c).
+pjl|pjlDensity|@PJL SET DENSITY = %s%n
+pjl|pjlJamRecovery|@PJL SET JAMRECOVERY = %?False:OFF;%?True:AUTO;%n
+
+# Résolution : resolution|choix|anglais|français|HWResolution x|HWResolution y|cupsCompression
+# 401 = mode « 600 » (RESOLUTION_Y 400), 1 = mode « 1200 » : les deux seules valeurs que le filtre accepte (src/page.c).
+# Le raster demandé est toujours du gris 8 bits (cupsBitsPerColor 8, cupsColorSpace 0).
+resolution|600x400dpi|Standard (600 dpi mode)|Standard (mode 600 dpi)|600|600|401
+resolution|600x600dpi|Fine (1200 dpi mode)|Fin (mode 1200 dpi)|600|600|1
+
+# Économie de toner : lue par le filtre dans les options du travail, pas dans le PPD (src/job.c) ; le PPD n'en fait que l'interrupteur
+choix|EconoMode|True|Yes|Oui
+choix|EconoMode|False|No|Non

@@ -1,0 +1,15 @@
+build/
+build-san/
+build-fuzz/
+__pycache__/
+*.pyc
+.DS_Store
+fuzz-fail-*
+rust/target/
+
+# Jamais de consignes d agent dans ce depot
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.cursor/

@@ -1,0 +1,132 @@
+{"n": 174640, "pid": 14847, "t": 0.024, "ev": "start"}
+{"line": "DEBUG: usb: LANG and APPLE_LANGUAGE environment variables missing.", "t": 0.029, "ev": "stderr"}
+{"off": 65536, "t": 0.029, "ev": "stall_start"}
+{"line": "STATE: +connecting-to-device", "t": 0.029, "ev": "stderr"}
+{"line": "DEBUG: Looking for 'HP HP LaserJet Pro M12w'", "t": 0.029, "ev": "stderr"}
+{"line": "DEBUG: Opening connection", "t": 0.035, "ev": "stderr"}
+{"line": "DEBUG2: Les permissions du r\u00e9pertoire \u00ab\u00a0/System/Library/Printers/Libraries/USBGenericPrintingClass.plugin\u00a0\u00bb sont valides (040755/uid=0/gid=0).", "t": 0.07, "ev": "stderr"}
+{"line": "DEBUG: load_classdriver(/System/Library/Printers/Libraries/USBGenericPrintingClass.plugin) (kr:0x00000000)", "t": 0.082, "ev": "stderr"}
+{"line": "STATE: -connecting-to-device", "t": 0.083, "ev": "stderr"}
+{"line": "INFO: Envoi de donn\u00e9es \u00e0 l\u2019imprimante.", "t": 0.083, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.083, "ev": "stderr"}
+{"off": 73728, "dur": 0.054, "t": 0.083, "ev": "stall_end"}
+{"n": 56, "hex": "40504a4c20494e464f205354415455530d0a434f44453d31303230390d0a444953504c41593d22220d0a4f4e4c494e453d545255450d0a0c", "t": 0.136, "ev": "back"}
+{"line": "DEBUG: Read 56 bytes of back-channel data...", "t": 0.137, "ev": "stderr"}
+{"off": 73728, "t": 0.137, "ev": "stall_start"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.18, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.18, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.181, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.181, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.181, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.181, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.181, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.181, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.193, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.198, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.198, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.198, "ev": "stderr"}
+{"off": 90112, "dur": 0.062, "t": 0.198, "ev": "stall_end"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.199, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.199, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.199, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.199, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.199, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.199, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.204, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.205, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.205, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.205, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.212, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.213, "ev": "stderr"}
+{"off": 174640, "t": 0.213, "ev": "written"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.214, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.214, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.215, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.215, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.216, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.216, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.217, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.217, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.218, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.219, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.219, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.219, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.221, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.221, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.225, "ev": "stderr"}
+{"line": "DEBUG: Read 8192 bytes of print data...", "t": 0.225, "ev": "stderr"}
+{"line": "DEBUG: Wrote 8192 bytes of print data...", "t": 0.225, "ev": "stderr"}
+{"line": "DEBUG: Read 2608 bytes of print data...", "t": 0.225, "ev": "stderr"}
+{"n": 59, "hex": "40504a4c2055535441545553204445564943450d0a434f44453d31303032330d0a444953504c41593d22220d0a4f4e4c494e453d545255450d0a0c", "t": 0.229, "ev": "back"}
+{"line": "DEBUG: Read 59 bytes of back-channel data...", "t": 0.232, "ev": "stderr"}
+{"line": "DEBUG: Wrote 2608 bytes of print data...", "t": 0.232, "ev": "stderr"}
+{"line": "DEBUG: Read 26 bytes of back-channel data...", "t": 0.239, "ev": "stderr"}
+{"n": 26, "hex": "40504a4c2055535441545553204a4f420d0a53544152540d0a0c", "t": 0.239, "ev": "back"}
+{"n": 66, "hex": "40504a4c2055535441545553204445564943450d0a434f44453d34313130320d0a444953504c41593d224e6f726d616c220d0a4f4e4c494e453d46414c53450d0a0c", "t": 0.305, "ev": "back"}
+{"line": "DEBUG: Read 66 bytes of back-channel data...", "t": 0.305, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 15.569, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 30.875, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 45.916, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 61.18, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 76.433, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 91.565, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 106.576, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 121.819, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 137.048, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 152.196, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 167.397, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 182.626, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 197.652, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 212.883, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 228.146, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 243.412, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 258.657, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 273.924, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 289.155, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 304.413, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 319.678, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 334.932, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 350.019, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 365.283, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 380.549, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 395.804, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 411.051, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 426.298, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 441.552, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 456.786, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 472.051, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 487.197, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 502.457, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 517.759, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 532.999, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 548.239, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 563.469, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 578.721, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 594.002, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 609.262, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 624.527, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 639.789, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 655.056, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 670.322, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 685.578, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 700.779, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 716.033, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 731.278, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 746.477, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 761.719, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 776.984, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 792.246, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 807.5, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 822.752, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 837.99, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 853.252, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 868.266, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 883.284, "ev": "stderr"}
+{"line": "DEBUG: Got USB transaction timeout during read", "t": 898.301, "ev": "stderr"}
+{"why": "plafond", "t": 900.328, "ev": "close_stdin"}
+{"line": "DEBUG: Sent 174640 bytes...", "t": 900.329, "ev": "stderr"}
+{"line": "STATE: +cups-waiting-for-job-completed", "t": 900.329, "ev": "stderr"}
+{"line": "DEBUG: Waiting for read thread to exit...", "t": 900.329, "ev": "stderr"}
+{"line": "DEBUG: Read thread still active, aborting the pending read...", "t": 907.333, "ev": "stderr"}
+{"line": "DEBUG: Got USB return aborted during read", "t": 907.336, "ev": "stderr"}
+{"rc": 0, "off": 174640, "job_end": false, "t": 907.646, "ev": "end"}

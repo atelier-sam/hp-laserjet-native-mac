@@ -1,0 +1,50 @@
+# Espace de travail Rust du projet. Quatre membres :
+# - `m12w-core` : le cœur du filtre en bibliothèque (PR-B ; P3.1 : erreurs, journal, options, lecteur PPD ; P3.3 : tramage,
+#   bitmap 1 bit, chunks ZjStream ; P3.5b : le transport sur le trait `Systeme` et l'hôte du filtre), SANS `unsafe` ;
+# - `m12w-sys`  : la frontière avec le système, le SEUL crate du dépôt autorisé à avoir de l'`unsafe` (ratification D12). P3.0 : la
+#   disposition mémoire des trois structures C que le filtre manipule ; P3.3 : JBIG-KIT, compilé par `build.rs` et appelé par une API
+#   SÛRE ; P3.5b : `read`, `write`, `poll`, `fcntl`, `sigaction`, `clock_gettime` (quatre fichiers de liaison, listés dans
+#   `cargo xtask verifier`), derrière le trait sûr `Systeme` (D22) ;
+# - `rastertom12w` : le binaire que cupsd lance (P3.5b) : le branchement du processus (argv, environnement, signaux, code de sortie)
+#   et la garde contre les paniques (D24), SANS `unsafe`, deux dépendances qui sont nos propres paquets ;
+# - `xtask`     : l'outillage (PPD, vérification, différentiel contre le C).
+# Le filtre C de src/ reste l'oracle d'ici la bascule ; docs/RUST-ARCHITECTURE.md dit comment on le compare.
+#
+# POURQUOI aucune dépendance : le dépôt est destiné à être publié et audité ; chaque crate tierce est une surface de
+# confiance de plus (A3). `Cargo.lock` ne liste donc que nos propres paquets, et la porte tourne sans réseau
+# (docs/RUST-ARCHITECTURE.md, ratification D5).
+[workspace]
+members = ["xtask", "m12w-core", "m12w-sys", "rastertom12w"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.99.1"
+license = "GPL-2.0-or-later"
+publish = false
+
+# Barre de durcissement commune à tous les membres (chacun la reprend par `[lints] workspace = true`).
+# - unsafe interdit : `m12w-core` et `xtask` n'en ont pas besoin. Seul `m12w-sys` en a (JBIG-KIT est du C) ; il ne reprend donc pas
+#   cette table mais la sienne (`m12w-sys/Cargo.toml`), identique SAUF `unsafe_code = "deny"` et `undocumented_unsafe_blocks`.
+#   `cargo xtask verifier` garde les deux tables synchrones et refuse un `unsafe` hors de la liaison listée ;
+# - unwrap/expect/indexation/arithmétique non vérifiée/`as` : chaque panique possible est une décision écrite
+#   (`checked_*`, `try_from`, `get`), pas un oubli. Un test peut s'en dispenser SEULEMENT en renvoyant un `Result`.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+indexing_slicing = "deny"
+arithmetic_side_effects = "deny"
+as_conversions = "deny"
+
+# Le différentiel rejoue des centaines de milliers de cas par module dans le Rust de `m12w-core` ; en `dev` non optimisé il est
+# trente fois trop lent pour tenir dans `make portes`. On optimise ces deux paquets SEULEMENT : les vérifications de débordement
+# et les assertions de débogage restent actives (`overflow-checks`, `debug-assertions` ne dépendent pas de `opt-level`), donc un
+# calcul qui déborderait paniquerait toujours au lieu d'être masqué.
+[profile.dev.package.m12w-core]
+opt-level = 3
+
+[profile.dev.package.xtask]
+opt-level = 2

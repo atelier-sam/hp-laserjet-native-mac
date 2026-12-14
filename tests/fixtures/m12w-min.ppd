@@ -1,0 +1,17 @@
+*PPD-Adobe: "4.3"
+*cupsPJL pjlDensity: "@PJL SET DENSITY = %s%n"
+*cupsPJL pjlJamRecovery: "@PJL SET JAMRECOVERY = %?False:OFF;%?True:AUTO;%n"
+*OpenUI *pjlDensity/Print Density: PickOne
+*OrderDependency: 10 AnySetup *pjlDensity
+*DefaultpjlDensity: 3
+*pjlDensity 1/1: ""
+*pjlDensity 2/2: ""
+*pjlDensity 3/3: ""
+*pjlDensity 4/4: ""
+*pjlDensity 5/5: ""
+*CloseUI: *pjlDensity
+*OpenUI *pjlJamRecovery/Jam Recovery: Boolean
+*DefaultpjlJamRecovery: False
+*pjlJamRecovery True/Yes: ""
+*pjlJamRecovery False/No: ""
+*CloseUI: *pjlJamRecovery
