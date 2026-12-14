@@ -69,7 +69,34 @@ dans les dialogues d'impression). **C'est la seule étape qui envoie une page à
 
 Options : `--file NOM`, `--dossier DIR` (sous `/Library/Printers`, nom commençant par `pilote-hp-m12w`), `--hp NOM` (la file HP
 d'origine, facultative), `--binaire CHEMIN`, `--ppd CHEMIN` (le PPD à installer, qui doit être le nôtre), `--uri URI` (impose le
-périphérique : sert au vérificateur pour viser un écouteur local), `--en-attente` (voir 3 ; s'exclut avec `--uri`).
+périphérique : sert au vérificateur pour viser un écouteur local), `--en-attente` (voir 3 ; s'exclut avec `--uri`), `--sans-file` (pose le filtre et le PPD, ne crée aucune file ; s'exclut avec `--uri` et `--en-attente` ; c'est le repli du paquet .pkg, voir plus bas).
+
+## Le paquet .pkg (signé et notarisé)
+
+La Release GitHub porte `m12w-cups-X.Y.Z.pkg` et son SHA-256 : double-clic, mot de passe du programme d'installation, rien d'autre
+(ni Terminal ni outils de compilation). Le filtre est signé « Developer ID Application », le paquet « Developer ID Installer », et
+Apple l'a notarisé (le ticket est agrafé : il passe Gatekeeper hors ligne).
+
+Le paquet n'a **pas de charge utile** : son dossier de scripts contient le filtre signé et ce `packaging/install.sh` même, que son
+`postinstall` lance en root. Il fait donc exactement ce que fait une installation depuis les sources : mêmes chemins, `root:wheel 0755`,
+même PPD, même file `HP_LaserJet_Pro_M12w_natif`, mêmes garde-fous (la file HP existante n'est jamais modifiée).
+
+- **Une M12w est branchée en USB** : la file est créée.
+- **Aucune** (ou plusieurs) : `install.sh --sans-file` pose le filtre et le PPD, sans file. Le PPD est aussi copié dans
+  `/Library/Printers/PPDs/Contents/Resources/`, d'où macOS le propose dans Réglages > Imprimantes > Ajouter (rubrique « Utiliser » >
+  « Sélectionner un logiciel » > « HP LaserJet Pro M12w (natif arm64) »). Relancer le paquet, imprimante branchée, crée la file.
+  `uninstall.sh` retire ce PPD, et aussi les files ajoutées ainsi (leur filtre disparaît avec lui), jamais la file HP.
+- Désinstaller : `sudo /Library/Printers/pilote-hp-m12w/uninstall.sh`, comme plus bas.
+
+Le `postinstall` vérifie que le filtre porte bien notre identité de développeur (équipe YU42B35YS4) avant de le lancer en root, et ne retire
+la quarantaine, le cas échéant, que des fichiers de ce paquet. Construire le paquet : `make pkg PKG_VERSION=X.Y.Z` (certificats
+Developer ID Application et Installer dans le trousseau ; clé API App Store Connect dans `ASC_KEY_PATH`, `ASC_KEY_ID`, `ASC_ISSUER_ID`),
+voir `packaging/pkg/build-pkg.sh`.
+
+**Éprouvé** : signature (`pkgutil --check-signature`), notarisation (statut Accepted), agrafe (`stapler validate`), `spctl -a -vv -t install`,
+contenu du paquet (`pkgutil --expand`), et l'enchaînement du `postinstall` contre le faux CUPS (`tests/packaging/test_postinstall_pkg.py`).
+**Non éprouvé** : une installation de bout en bout du `.pkg` par Installer.app sur un Mac neuf (en particulier que macOS ne pose pas la
+quarantaine sur les fichiers dépaquetés, ce que le `postinstall` tolère) ; ouvrir un ticket si quelque chose diffère.
 
 ## Gatekeeper et quarantaine
 
@@ -81,7 +108,7 @@ Mesuré le 08/11/2026 (`docs/dev/MESURE-GATEKEEPER.md`) : VM macOS 27 d'une imag
 - Avec `com.apple.quarantine` (archive reçue par un navigateur, AirDrop, courriel), un binaire non notarisé est **suspendu** par macOS,
   qui attend une réponse à une invite : l'auto-test d'`install.sh` restait figé. Le script lit donc l'attribut **avant** de lancer le
   binaire et **refuse** (code 78), sans rien écrire ; il ne retire jamais la quarantaine lui-même.
-- Voies : compiler soi-même, ou le paquet signé quand il sera publié. Si tu fais confiance à une archive dont tu as vérifié la provenance,
+- Voies : compiler soi-même, ou le paquet signé et notarisé de la Release (voir « Le paquet .pkg »). Si tu fais confiance à une archive dont tu as vérifié la provenance,
   `xattr -d com.apple.quarantine <binaire>` est ton geste, pas celui du script : il désactive, pour ce fichier, une protection de macOS
   contre les programmes téléchargés, et `cupsd` le lancera ensuite. La mesure ne joue pas cette commande, seulement l'absence d'attribut.
 - L'auto-test est aussi borné à 20 s : au-delà, le script arrête CE processus, n'écrit rien et sort en 69 (macOS attend peut-être une réponse).
@@ -204,7 +231,7 @@ masqué que dans sa forme `?serial=…` ; un nom d'utilisateur n'est masqué que
 | `75 des travaux attendent` | la désinstallation n'a **rien coupé** : laisser finir, ou `cancel -a HP_LaserJet_Pro_M12w_natif`, puis relancer |
 | `66 aucune imprimante M12w trouvée` | brancher l'imprimante et relancer ; sinon `--uri URI` ou `--en-attente` |
 | `64 plusieurs M12w sont branchées` | n'en laisser qu'une, ou `--uri URI` (le script ne choisit pas) |
-| `78 … quarantaine` | le binaire a été reçu par téléchargement : le compiler soi-même (`make livre`) ou attendre le paquet signé ; voir « Gatekeeper et quarantaine ». Rien n'a été lancé ni écrit |
+| `78 … quarantaine` | le binaire a été reçu par téléchargement : le compiler soi-même (`make livre`) ou prendre le paquet .pkg signé de la Release ; voir « Gatekeeper et quarantaine ». Rien n'a été lancé ni écrit |
 | `69 … n'a pas répondu` | l'auto-test a dépassé 20 s et a été arrêté : macOS attend peut-être une réponse (invite cachée derrière d'autres fenêtres), ou le binaire n'est pas celui de cette machine ; rien n'a été écrit |
 | `73 … est douteux (…)` | le dossier d'installation a un autre propriétaire, un mode ≠ 755 ou un lien : à examiner à la main, rien n'a été écrit |
 | `70 … la file HP a changé` | le script n'y écrit jamais : chercher la cause (autre processus, impression en cours) ; lire le `diff` affiché |

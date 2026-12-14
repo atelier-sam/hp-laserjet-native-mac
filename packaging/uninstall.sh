@@ -94,7 +94,17 @@ if [ "$dossier_present" = 1 ] && [ -n "$nom_marque" ] && [ "$nom_marque" != "$FI
     && file_existe "$nom_marque" && est_a_nous "$nom_marque" "$DOSSIER"; then
     echec 64 "le marqueur de $DOSSIER nomme la file « $nom_marque », qui est à nous et pointe encore sur ce filtre ; --file désigne « $FILE ». Rien n'est modifié : retirer « $nom_marque » (sans --file), ou retirer les deux à la suite."
 fi
-if [ $retire_file = 0 ] && [ $retire_dossier = 0 ]; then
+# Le PPD que `install.sh --sans-file` a posé pour Réglages > Imprimantes, et les files que l'utilisateur a ajoutées avec lui (nom choisi par
+# macOS) : sans le filtre elles ne pourraient plus rien imprimer, elles partent avec lui. Seules celles qui sont À NOUS (files_a_nous_autres).
+retire_ppd=0
+ppd_systeme_a_nous && retire_ppd=1
+autres=
+[ "$dossier_present" = 0 ] || autres=$(files_a_nous_autres "$FILE" "$DOSSIER")
+for f in $autres; do
+    attente=$(lpstat -o "$f" 2> /dev/null) || echec 70 "les travaux de « $f » sont illisibles (lpstat -o a échoué) : rien n'est coupé, rien n'est modifié"
+    [ -z "$attente" ] || echec 75 "des travaux attendent dans « $f » (file ajoutée dans Réglages > Imprimantes avec notre PPD) : RIEN n'a été coupé ni retiré. Les laisser finir, ou les annuler (cancel -a $f), puis relancer."
+done
+if [ $retire_file = 0 ] && [ $retire_dossier = 0 ] && [ $retire_ppd = 0 ] && [ -z "$autres" ]; then
     dire "rien à désinstaller : ni la file « $FILE » ni $DOSSIER."
     exit 0
 fi
@@ -117,6 +127,17 @@ dire "dossier à retirer  : $([ $retire_dossier = 1 ] && echo "$DOSSIER" || echo
 if [ $retire_file = 1 ]; then
     muter lpadmin -x "$FILE" || echec 74 "lpadmin -x a échoué"
     [ "$A_BLANC" = 1 ] || ! file_existe "$FILE" || echec 70 "la file « $FILE » existe encore après lpadmin -x"
+fi
+for f in $autres; do
+    dire "file ajoutée dans Réglages > Imprimantes avec notre PPD, retirée aussi : $f"
+    muter lpadmin -x "$f" || echec 74 "lpadmin -x $f a échoué"
+done
+if [ $retire_ppd = 1 ]; then
+    if [ "$A_BLANC" = 1 ]; then
+        dire "[à blanc] rm $PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM"
+    else
+        rm -f "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM"
+    fi
 fi
 if [ $retire_dossier = 1 ]; then
     if [ "$A_BLANC" = 1 ]; then

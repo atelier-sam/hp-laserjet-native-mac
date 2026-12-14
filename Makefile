@@ -31,7 +31,7 @@ BIN      := $(B)/rastertom12w
 UNIT     := $(wildcard tests/unit/test_*.c)
 UNIT_BIN := $(patsubst tests/unit/%.c,$(B)/%,$(UNIT))
 
-.PHONY: all livre portes portes-rust portes-rust-corps garde-temoin test e2e sanitize fuzz fuzz-smoke golden bench check-generated check-vendor clean diff-aides differentiel differentiel-bilan build-rust test-rust golden-rust triple triple-temoin triple-dossiers build-rust-x86 test-rust-x86 universel perf dossier-rust e2e-rust
+.PHONY: all livre pkg portes portes-rust portes-rust-corps garde-temoin test e2e sanitize fuzz fuzz-smoke golden bench check-generated check-vendor clean diff-aides differentiel differentiel-bilan build-rust test-rust golden-rust triple triple-temoin triple-dossiers build-rust-x86 test-rust-x86 universel perf dossier-rust e2e-rust
 .DEFAULT_GOAL := all
 
 ifneq ($(wildcard src/main.c),)
@@ -225,6 +225,16 @@ LIVRE := $(B)/livre
 livre: build-rust
 	mkdir -p $(LIVRE)
 	cp -f $(RUST_FILTRE) $(LIVRE)/rastertom12w
+
+# Le paquet .pkg signé (Developer ID Application pour le filtre, Developer ID Installer pour le paquet) et notarisé : `make pkg PKG_VERSION=0.1.0`.
+# Les identifiants de la clé API App Store Connect (ASC_KEY_PATH, ASC_KEY_ID, ASC_ISSUER_ID) viennent de l'ENVIRONNEMENT, jamais de la ligne de
+# commande. Sans eux : `make pkg PKG_VERSION=0.1.0 PKG_ARGS=--sans-notarisation` s'arrête après la signature (paquet NON distribuable).
+# Voir packaging/pkg/build-pkg.sh ; build/pkg/ est recréé à chaque fois.
+PKG_VERSION ?=
+PKG_ARGS ?=
+pkg: livre
+	@test -n "$(PKG_VERSION)" || { echo "pkg : PKG_VERSION=x.y.z manque"; exit 64; }
+	packaging/pkg/build-pkg.sh "$(PKG_VERSION)" $(PKG_ARGS)
 
 # Le TÉMOIN du garde (contrôle positif, R16) : un faux processus grossit sous le garde EXACT des cibles lourdes, plafond GARDE_MO_TEMOIN.
 # Cette cible DOIT échouer (code 97, « Error 97 ») ; tests/diff/test_garde_memoire.py l'exige. Le faux a son propre plafond dur (256 Mo).

@@ -2,7 +2,12 @@
 # install.sh : installe le filtre natif rastertom12w et crée UNE file d'impression NEUVE, à côté de celle de HP s'il y en a une.
 #
 #   sudo packaging/install.sh [--a-blanc] [--file NOM] [--dossier DIR] [--hp NOM] [--binaire CHEMIN] [--ppd CHEMIN]
-#                             [--uri URI | --en-attente]
+#                             [--uri URI | --en-attente | --sans-file]
+#
+# `--sans-file` (le paquet .pkg le joue quand aucune M12w n'est branchée) : pose le filtre, le marqueur et le PPD, mais ne crée AUCUNE file.
+# Le PPD est aussi copié dans /Library/Printers/PPDs/Contents/Resources/ : c'est là que macOS cherche les pilotes tiers, donc
+# « HP LaserJet Pro M12w (natif arm64) » est choisissable dans Réglages > Imprimantes > Ajouter, imprimante branchée, sans Terminal.
+# uninstall.sh retire ce PPD et les files ajoutées ainsi. Relancer sans `--sans-file`, imprimante branchée, crée la file.
 #
 # Ce que le script fait, et rien d'autre :
 #   1. pose build/livre/rastertom12w (le filtre Rust, `make livre` ; `--binaire build/rastertom12w` pose le filtre C de référence)
@@ -44,6 +49,7 @@ PPD_SRC=$ici/m12w-natif.ppd
 URI_IMPOSEE=
 URI_DONNEE=0
 EN_ATTENTE=0
+SANS_FILE=0
 
 usage() { sed -n '2,/^set -u/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; }
 
@@ -51,6 +57,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --a-blanc) A_BLANC=1 ;;
         --en-attente) EN_ATTENTE=1 ;;
+        --sans-file) SANS_FILE=1 ;;
         --file) [ $# -ge 2 ] || echec 64 "--file demande un nom"; FILE=$2; shift ;;
         --dossier) [ $# -ge 2 ] || echec 64 "--dossier demande un chemin"; DOSSIER=$2; shift ;;
         --hp) [ $# -ge 2 ] || echec 64 "--hp demande un nom"; HP=$2; shift ;;
@@ -69,6 +76,7 @@ valider_file "$HP"
 valider_dossier "$DOSSIER"
 [ "$URI_DONNEE" = 0 ] || valider_uri "$URI_IMPOSEE"
 [ "$URI_DONNEE" = 0 ] || [ "$EN_ATTENTE" = 0 ] || echec 64 "--uri et --en-attente s'excluent : l'une impose l'URI, l'autre dit qu'il n'y en a pas encore"
+[ "$SANS_FILE" = 0 ] || { [ "$URI_DONNEE" = 0 ] && [ "$EN_ATTENTE" = 0 ]; } || echec 64 "--sans-file ne crée aucune file : il s'exclut avec --uri et --en-attente"
 ! nom_est_hp "$FILE" || echec 64 "la file neuve ne peut pas porter le nom de la file HP (« $HP », majuscules ou non)"
 
 # ---- Contrôles préalables : rien n'est modifié tant qu'ils ne sont pas tous passés ---------------------------------------
@@ -127,6 +135,8 @@ file_existe "$HP" && hp_existe=1
 URI=
 SOURCE_URI=
 uri_attente=0
+# --sans-file : aucune file, donc aucune URI à chercher (le bloc jusqu'au `fi` qui suit valider_uri n'est pas rejoué).
+if [ "$SANS_FILE" = 0 ]; then
 if [ "$URI_DONNEE" = 1 ]; then
     URI=$URI_IMPOSEE
     SOURCE_URI="imposé par --uri"
@@ -174,6 +184,7 @@ if [ -z "$URI" ]; then
 fi
 # Une URI lue (et non imposée) qui n'a pas la forme d'une URI est un état inattendu de CUPS, pas une faute d'argument : 66.
 valider_uri "$URI" 66
+fi # SANS_FILE = 0
 
 if [ -L "$DOSSIER" ] || [ -e "$DOSSIER" ]; then
     if [ ! -L "$DOSSIER" ] && ! dossier_a_nous "$DOSSIER"; then
@@ -191,6 +202,18 @@ dossier_existait=0
 dossier_a_nous "$DOSSIER" && dossier_existait=1
 file_existait=0
 file_existe "$FILE" && file_existait=1
+ppd_systeme_existait=0
+if [ "$SANS_FILE" = 1 ]; then
+    # Le dossier des PPD de macOS n'est pas à nous : on n'y écrit que notre fichier, et jamais par un lien symbolique ni par-dessus un
+    # fichier étranger du même nom.
+    if [ -L "$PPD_SYSTEME_DIR" ]; then
+        echec 73 "$PPD_SYSTEME_DIR est un lien symbolique : rien n'est modifié, à examiner à la main"
+    fi
+    if [ -e "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM" ] || [ -L "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM" ]; then
+        ppd_systeme_a_nous || echec 73 "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM existe et n'est pas à nous (pas de « natif arm64 », ou lien symbolique) : rien n'est modifié"
+        ppd_systeme_existait=1
+    fi
+fi
 
 VERSION=$(version_de "$racine")
 version_avant=
@@ -207,16 +230,28 @@ if [ "$hp_existe" = 1 ]; then
 else
     dire "file HP            : (aucune : rien à copier ni à protéger)"
 fi
-dire "périphérique       : ${URI%%\?*}… ($SOURCE_URI)"
+if [ "$SANS_FILE" = 1 ]; then
+    dire "périphérique       : (aucun : --sans-file ne crée pas de file)"
+else
+    dire "périphérique       : ${URI%%\?*}… ($SOURCE_URI)"
+fi
 dire "dossier du filtre  : $DOSSIER$([ $dossier_existait = 1 ] && echo " (mise à jour de notre installation : ${version_avant:-version inconnue} -> $VERSION)")"
-dire "file neuve         : $FILE$([ $file_existait = 1 ] && echo ' (mise à jour de notre file)')"
+if [ "$SANS_FILE" = 1 ]; then
+    dire "file neuve         : (aucune) ; PPD pour Réglages > Imprimantes : $PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM"
+else
+    dire "file neuve         : $FILE$([ $file_existait = 1 ] && echo ' (mise à jour de notre file)')"
+fi
 dire "version            : $VERSION"
 [ "$A_BLANC" = 1 ] && dire "--a-blanc : les contrôles préalables sont passés, rien ne sera modifié."
 
 # ---- Installation : en cas d'échec, on retire ce que CE passage a créé, jamais ce qui existait --------------------------
 annuler() {
     [ "$A_BLANC" = 1 ] && return 0
-    [ "$file_existait" = 0 ] && file_existe "$FILE" && muter lpadmin -x "$FILE" > /dev/null 2>&1
+    [ "$SANS_FILE" = 1 ] || { [ "$file_existait" = 0 ] && file_existe "$FILE" && muter lpadmin -x "$FILE" > /dev/null 2>&1; }
+    if [ "$SANS_FILE" = 1 ]; then
+        [ "$ppd_systeme_existait" = 1 ] || rm -f "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM"
+        rm -f "$PPD_SYSTEME_DIR/.nouveau.$$"
+    fi
     if [ "$dossier_existait" = 0 ] && [ -d "$DOSSIER" ]; then
         for f in $FICHIERS_POSES; do rm -f "$DOSSIER/$f"; done
         rm -f "$DOSSIER/$MARQUEUR" "$DOSSIER/hp-avant.txt" "$DOSSIER"/.nouveau.*
@@ -246,14 +281,36 @@ if [ "$A_BLANC" = 0 ]; then
     if [ ! -f "$DOSSIER/hp-avant.txt" ]; then
         poser 0644 "$tmp/hp-avant.txt" "$DOSSIER/hp-avant.txt" || { annuler; echec 74 "pose de l'empreinte impossible"; }
     fi
+    if [ "$SANS_FILE" = 1 ]; then
+        # Le dossier de macOS, s'il existe, n'est PAS recréé : `install -d` en changerait le mode et le propriétaire.
+        if [ ! -d "$PPD_SYSTEME_DIR" ]; then
+            # shellcheck disable=SC2086
+            install -d $DROITS_PROPRIETAIRE -m 0755 "$PPD_SYSTEME_DIR" || { annuler; echec 74 "création de $PPD_SYSTEME_DIR impossible"; }
+        fi
+        poser 0644 "$tmp/natif.ppd" "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM" || { annuler; echec 74 "pose du PPD dans $PPD_SYSTEME_DIR impossible"; }
+    fi
 fi
 
-muter lpadmin -p "$FILE" -E -v "$URI" -P "$tmp/natif.ppd" -D "HP LaserJet Pro M12w (pilote natif arm64)" \
-    -o printer-is-shared=false || { annuler; echec 74 "lpadmin a échoué : retiré ce que ce passage avait créé"; }
+if [ "$SANS_FILE" = 0 ]; then
+    muter lpadmin -p "$FILE" -E -v "$URI" -P "$tmp/natif.ppd" -D "HP LaserJet Pro M12w (pilote natif arm64)" \
+        -o printer-is-shared=false || { annuler; echec 74 "lpadmin a échoué : retiré ce que ce passage avait créé"; }
+fi
 
 [ "$A_BLANC" = 1 ] && exit 0
 
 # ---- Contrôles après coup -------------------------------------------------------------------------------------------------
+if [ "$SANS_FILE" = 1 ]; then
+    ppd_systeme_a_nous || { annuler; echec 70 "le PPD de $PPD_SYSTEME_DIR n'est pas posé"; }
+    if [ -n "$DROITS_PROPRIETAIRE" ]; then
+        [ "$(droits_de "$DOSSIER")" = "root:wheel 755" ] || echec 70 "droits de $DOSSIER : $(droits_de "$DOSSIER") (root:wheel 755 attendu)"
+        [ "$(droits_de "$DOSSIER/rastertom12w")" = "root:wheel 755" ] || echec 70 "droits du binaire : $(droits_de "$DOSSIER/rastertom12w") (root:wheel 755 attendu)"
+        [ "$(droits_de "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM")" = "root:wheel 644" ] || echec 70 "droits du PPD : $(droits_de "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM") (root:wheel 644 attendu)"
+    fi
+    dire ""
+    dire "OK : filtre et PPD posés, aucune file créée. Réglages > Imprimantes > Ajouter, imprimante branchée, « HP LaserJet Pro M12w (natif arm64) »."
+    dire "Retrait : sudo $DOSSIER/uninstall.sh"
+    exit 0
+fi
 file_existe "$FILE" || { annuler; echec 70 "la file « $FILE » n'existe pas après lpadmin"; }
 est_a_nous "$FILE" "$DOSSIER" || echec 70 "le PPD installé de « $FILE » ne désigne pas $DOSSIER/rastertom12w"
 [ "$(uri_de "$FILE")" = "$URI" ] || echec 70 "la file « $FILE » ne vise pas le périphérique voulu (« ${URI%%\?*}… », $SOURCE_URI)"

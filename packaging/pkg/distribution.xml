@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Installer distribution for m12w-cups. build-pkg.sh substitutes @VERSION@. -->
+<installer-gui-script minSpecVersion="2">
+    <title>HP LaserJet Pro M12w driver (native arm64)</title>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <license file="license.txt" mime-type="text/plain"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <!-- One system-wide install: the filter must live in /Library/Printers, owned by root. No "install for me only", no custom location. -->
+    <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+    <options customize="never" require-scripts="false" hostArchitectures="arm64"/>
+    <!-- The filter is built with a macOS 27.0 deployment floor and an Apple silicon (arm64) target. -->
+    <volume-check>
+        <allowed-os-versions>
+            <os-version min="27.0"/>
+        </allowed-os-versions>
+    </volume-check>
+    <choices-outline>
+        <line choice="default">
+            <line choice="fr.ateliersam.m12w-cups"/>
+        </line>
+    </choices-outline>
+    <choice id="default"/>
+    <choice id="fr.ateliersam.m12w-cups" visible="false" title="m12w-cups">
+        <pkg-ref id="fr.ateliersam.m12w-cups"/>
+    </choice>
+    <pkg-ref id="fr.ateliersam.m12w-cups" version="@VERSION@" onConclusion="none">m12w-cups-component.pkg</pkg-ref>
+</installer-gui-script>

@@ -1,0 +1,68 @@
+#!/bin/bash
+# postinstall of the m12w-cups installer package. Runs as root, launched by Installer.app (or `installer -pkg`), which is the ONLY
+# place a password is asked: this script never asks for one.
+#
+# The package carries no payload on purpose. Everything it installs is laid down by packaging/install.sh, the very script a source
+# install runs (docs/INSTALL.md), shipped next to this file (build-pkg.sh stages it here), so the .pkg and `sudo packaging/install.sh`
+# cannot drift apart: same folder (/Library/Printers/pilote-hp-m12w, root:wheel 0755), same PPD, same queue name, same guards
+# (the existing HP queue is fingerprinted before and after and never modified; a queue or folder that is not ours is refused).
+#
+#   1. a USB M12w is plugged in  -> install.sh creates the queue HP_LaserJet_Pro_M12w_natif;
+#   2. none is found (or several) -> install.sh --sans-file lays down the filter and the PPD only; the user then adds the printer in
+#      System Settings > Printers & Scanners and picks "HP LaserJet Pro M12w (natif arm64)" (the conclusion screen says so). Running
+#      the package again with the printer plugged in creates the queue (install.sh is its own updater).
+#
+# Output goes to Installer's log (/var/log/install.log, tagged m12w-cups).
+set -u
+
+aqui=$(cd "$(dirname "$0")" && pwd)
+log() { printf 'm12w-cups: %s\n' "$*"; }
+# Installer gives a minimal PATH already; the system directories are only appended so that it is never empty (tests put stubs in front).
+PATH=$PATH:/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+
+# Our own install.sh refuses to run without SUDO_USER (it is meant to be launched through sudo by someone). Under Installer there is no
+# sudo: the person who is sitting at the Mac is the console user.
+SUDO_USER=$(stat -f %Su /dev/console 2> /dev/null)
+[ -n "$SUDO_USER" ] || SUDO_USER=root
+export SUDO_USER
+
+binaire=$aqui/rastertom12w
+install_sh=$aqui/packaging/install.sh
+[ -x "$binaire" ] && [ -f "$install_sh" ] || { log "package incomplete (filter or install.sh missing): nothing installed"; exit 1; }
+
+# The filter is the one we signed. Installer already checked the package signature; this guards the copy that is about to be run as root
+# against a local swap, and it is what makes the quarantine step below safe.
+if ! codesign --verify --strict "$binaire" > /dev/null 2>&1 \
+    || ! codesign -dv "$binaire" 2>&1 | grep -q '^TeamIdentifier=YU42B35YS4$'; then
+    log "the filter's signature is not our Developer ID (team YU42B35YS4): nothing installed"
+    exit 1
+fi
+
+# install.sh refuses a binary that carries com.apple.quarantine (it was meant for unsigned downloads). If Installer propagated the flag to
+# the files it unpacked, drop it from THESE files only: they belong to a package Apple notarized and the person just opened, and the
+# signature was verified above. Nothing else on the Mac is touched.
+for f in "$binaire" "$install_sh"; do
+    if xattr -p com.apple.quarantine "$f" > /dev/null 2>&1; then
+        xattr -d com.apple.quarantine "$f" 2> /dev/null
+    fi
+done
+
+if [ -f "$aqui/VERSION" ]; then log "version $(head -1 "$aqui/VERSION")"; fi
+
+/bin/bash "$install_sh" --binaire "$binaire"
+code=$?
+if [ "$code" -eq 0 ]; then
+    log "queue HP_LaserJet_Pro_M12w_natif created"
+    exit 0
+fi
+log "no queue created (install.sh exit $code): installing the filter and the PPD only"
+
+/bin/bash "$install_sh" --binaire "$binaire" --sans-file
+code=$?
+if [ "$code" -ne 0 ]; then
+    log "installation failed (install.sh --sans-file exit $code); nothing was changed on an existing HP queue"
+    exit 1
+fi
+log "filter and PPD installed; add the printer in System Settings > Printers & Scanners"
+exit 0

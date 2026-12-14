@@ -37,6 +37,12 @@ FILE_PAR_DEFAUT=HP_LaserJet_Pro_M12w_natif
 # shellcheck disable=SC2034
 DOSSIER_PAR_DEFAUT=$RACINE_IMP/pilote-hp-m12w
 A_BLANC=0
+# Où macOS cherche les PPD de pilotes tiers quand on ajoute une imprimante dans Réglages > Imprimantes. `install.sh --sans-file` y pose le PPD
+# (c'est ce qui rend « HP LaserJet Pro M12w (natif arm64) » choisissable sans file ni Terminal) ; uninstall.sh le retire s'il est à nous.
+# Dérivé de RACINE_IMP : les tests, qui déplacent RACINE_IMP, ne touchent donc jamais au vrai /Library.
+PPD_SYSTEME_DIR=${M12W_PPD_SYSTEME_DIR:-$RACINE_IMP/PPDs/Contents/Resources}
+# shellcheck disable=SC2034
+PPD_SYSTEME_NOM=HP_LaserJet_Pro_M12w_natif.ppd
 # Les fichiers que install.sh pose dans le dossier d'installation, en plus du marqueur et de hp-avant.txt. uninstall.sh les retire un à un
 # (jamais rm -rf) : une liste, un seul endroit à tenir à jour. uninstall.sh et lib-m12w.sh y sont pour que la désinstallation se passe du dépôt.
 # shellcheck disable=SC2034  # lue par install.sh et uninstall.sh
@@ -446,4 +452,27 @@ version_de() { # version_de RACINE
 # Valeur d'une clé « clé=valeur » du marqueur (première occurrence), vide si absente.
 cle_du_marqueur() { # cle_du_marqueur DOSSIER CLE
     sed -n "s/^$2=//p" "$1/$MARQUEUR" 2> /dev/null | head -1
+}
+
+# Le PPD que `install.sh --sans-file` pose pour Réglages > Imprimantes : le nôtre (marque « natif arm64 ») et pas un fichier étranger du même
+# nom. Rend 0 si le fichier existe et porte notre marque.
+ppd_systeme_a_nous() {
+    [ -f "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM" ] && [ ! -L "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM" ] && grep -Fq '(natif arm64)' "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM"
+}
+
+# Les files À NOUS (PPD « natif arm64 » visant le filtre de DOSSIER) autres que FILE : celles que l'utilisateur a ajoutées lui-même dans
+# Réglages > Imprimantes avec le PPD posé par --sans-file, sous un nom que macOS a choisi. Elles perdent leur filtre à la désinstallation :
+# uninstall.sh les retire avec la nôtre. Une file par ligne. Lit les PPD installés (PPD_DIR), jamais un message de CUPS.
+files_a_nous_autres() { # files_a_nous_autres FILE DOSSIER
+    local p nom
+    for p in "$PPD_DIR"/*.ppd; do
+        [ -e "$p" ] || continue
+        nom=${p##*/}
+        nom=${nom%.ppd}
+        [ "$nom" != "$1" ] || continue
+        nom_de_file_valide "$nom" || continue
+        nom_est_hp "$nom" && continue
+        est_a_nous "$nom" "$2" && printf '%s\n' "$nom"
+    done
+    return 0
 }
