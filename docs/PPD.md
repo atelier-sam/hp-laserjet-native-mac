@@ -1,13 +1,17 @@
-# Le PPD natif de la M12w (et des cinq modèles voisins)
+# Le PPD natif de la M12w (et des 34 autres modèles)
 
-**v0.2.2 : un PPD par modèle.** `packaging/m12w-natif.ppd`, `m11w-natif.ppd`, `m13cw-natif.ppd`, `m12a-natif.ppd`, `m11a-natif.ppd` et
-`m13c-natif.ppd`, tous générés par `cargo xtask ppd` depuis les enregistrements `famille|` et `modele|` de `data/options-m12w.txt` (un
-`modele|` par `famille|`, imposé par le lecteur ; les identifiants USB `03f0:952a` et `03f0:942a` sont partagés par trois PPD chacun).
-Chaque PPD porte le `*ModelName`, le `*NickName` (« HP LaserJet Pro M13cw (natif arm64) », sans suffixe de révision : `*FileVersion` le
-porte), le `*Product` et le `*1284DeviceID` de SON modèle, comme les PPD par modèle de HP quand ils existent. La v0.2.0 en avait deux (un par
-identifiant USB, avec trois `*Product`), ce qui ne laissait que deux entrées dans Réglages. La même commande écrit le tableau des modèles de `packaging/lib-m12w.sh` (entre `# >>> TABLEAU DES MODELES` et
-`# <<< FIN DU TABLEAU DES MODELES`) que lisent l'installeur, le désinstalleur et le diagnostic ; `cargo xtask verifier` refuse tout écart.
-Seule la M12w a été essayée sur papier. Le reste de cette page décrit le PPD de la M12w ; les cinq autres en diffèrent par ces seules lignes d'identité (`*PCFileName`, `*Product`, `*ModelName`, `*ShortNickName`, `*NickName`, `*1284DeviceID`).
+**v0.3.0 : 35 PPD, un par modèle.** Les six M11-M13 (`packaging/m12w-natif.ppd`, `m11w-natif.ppd`, `m13cw-natif.ppd`, `m12a-natif.ppd`,
+`m11a-natif.ppd`, `m13c-natif.ppd`), les douze P1100 (`p1102-natif.ppd` ... `p1109w-natif.ppd`) et les dix-sept M1130 / M1210
+(`m1132-natif.ppd` ... `m1219nfg-natif.ppd`), tous générés par `cargo xtask ppd` depuis les enregistrements `famille|` et `modele|` de
+`data/options-m12w.txt` (un `modele|` par `famille|`, imposé par le lecteur ; un identifiant USB peut être partagé par plusieurs PPD, ou
+valoir `-` quand aucune source vérifiable ne le donne). Chaque PPD porte le `*ModelName`, le `*NickName` (« HP LaserJet Pro M13cw (natif arm64) »,
+« HP LaserJet Professional P1102 (natif arm64) », « HP LaserJet Professional M1132 MFP (natif arm64) » : le nom de HP, sans suffixe de
+révision, `*FileVersion` le porte), le `*Product` et le `*1284DeviceID` de SON modèle, tels que le PPD de HP les déclare. La même commande écrit
+le tableau des modèles de `packaging/lib-m12w.sh` (entre `# >>> TABLEAU DES MODELES` et `# <<< FIN DU TABLEAU DES MODELES`) que lisent
+l'installeur, le désinstalleur et le diagnostic ; `cargo xtask verifier` refuse tout écart. Seule la M12w a été essayée sur papier. Le reste
+de cette page décrit le PPD de la M12w ; les autres en diffèrent par ces seules lignes d'identité (`*PCFileName`, `*Product`, `*ModelName`,
+`*ShortNickName`, `*NickName`, `*1284DeviceID`). Les PPD de HP des P1100 (`hp1100`, `hp1100w`) et des M1130 / M1210 (`hp1130`, `hp1210nf`) ont
+les mêmes options et les mêmes choix que celui de la M12w : ce qui change d'un modèle à l'autre est donc l'identité, jamais une option.
 
 `packaging/m12w-natif.ppd` est le PPD de la file d'impression du filtre natif. Il est **écrit pour ce dépôt** et **commité**.
 Ce n'est plus une copie retouchée du PPD de HP : `packaging/derive-ppd.py`, qui jouait ce rôle, est **retiré** (l'installeur v2

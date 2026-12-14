@@ -1,10 +1,14 @@
-# HP LaserJet Pro M11–M13 native driver for Mac
+# HP LaserJet native driver for Apple Silicon Macs
 
 [![Licence : GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
 ![Plateforme : macOS arm64](https://img.shields.io/badge/platform-macOS%20arm64-lightgrey.svg)
 
-**Un pilote CUPS natif Apple Silicon (arm64) pour la HP LaserJet Pro M12w (et ses cousines M11 / M12 / M13) en USB.**
-[English](README.md) | Français · Anciennement `m12w-cups` (les anciens liens redirigent).
+**Un pilote CUPS natif Apple Silicon (arm64) pour les HP LaserJet Pro M11 / M12 / M13, la série LaserJet Professional P1100 et les
+multifonctions M1130 / M1210 (impression seulement), en USB.**
+[English](README.md) | Français · Renommé deux fois, de `m12w-cups` puis `hp-laserjet-pro-m11-m13-mac` (les anciens liens redirigent).
+
+Trois familles pour l'instant, un seul filtre : **M11-M13** (M12w, M12a, M11w...), **P1100** (P1102, P1102w, P1104... P1109w) et
+**M1130 / M1210** (M1132, M1212nf...). Seule la M12w a été essayée sur papier ; tous les autres modèles sont *non testés, merci de nous dire*.
 
 Le pilote de HP pour cette imprimante n'a que des filtres x86_64 (`rastertozjs`, `usbink`) : il a besoin de Rosetta. macOS 27
 n'installe plus Rosetta par défaut et macOS 28 le supprime (vers septembre 2027) : c'est là que la M12w cesse d'imprimer sur
@@ -13,7 +17,7 @@ restent ceux d'Apple.
 
 ## Pour qui
 
-- Tu as une **HP LaserJet Pro M12w**, ou l'un des cinq modèles voisins listés ci-dessous (non testés), branchée **en USB**.
+- Tu as une **HP LaserJet Pro M12w**, ou l'un des autres modèles listés ci-dessous (tous non testés), branchée **en USB**.
   Le Wi-Fi et AirPrint ne sont pas traités ici.
 - Tu as un **Mac Apple Silicon** sous **macOS 27 ou plus récent**. Le filtre est compilé avec un plancher de déploiement macOS 27.0 et n'a
   été mesuré que sur macOS 27.2 (Apple M4, et une VM macOS 27.2 pour les essais Gatekeeper). Il n'est ni compilé ni testé pour macOS 26 ou avant.
@@ -22,36 +26,43 @@ restent ceux d'Apple.
 
 (Supported printers)
 
-| Modèle | ID USB | Statut |
-|---|---|---|
-| HP LaserJet Pro M12w | `03f0:952a` | **Testée** : impression recto simple vérifiée sur papier |
-| HP LaserJet Pro M12a | `03f0:942a` | Non testée, merci de nous dire (untested — please report) |
-| HP LaserJet Pro M11a | `03f0:942a` | Non testée, merci de nous dire (untested — please report) |
-| HP LaserJet Pro M13c | `03f0:942a` | Non testée, merci de nous dire (untested — please report) |
-| HP LaserJet Pro M11w | `03f0:952a` | Non testée, merci de nous dire (untested — please report) |
-| HP LaserJet Pro M13cw | `03f0:952a` | Non testée, merci de nous dire (untested — please report) |
-
-HP sert ces six imprimantes avec deux PPD (`hpm11` et `hpm11w`) et les mêmes filtres. Ce projet garde le même filtre pour les six et
-donne à chaque modèle son propre PPD (son nom, son `*Product` et son identifiant IEEE 1284, tels que HP les déclare) : chaque modèle se
-trouve par son nom. Ils n'ont **pas** été essayés sur une vraie imprimante. Si tu en as une, [dis-nous comment ça s'est passé](https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/issues/new?template=printer_compat.yml)
+35 modèles, un PPD chacun (son nom, son `*Product` et son identifiant IEEE 1284, tels que HP les déclare) : chaque modèle se trouve donc par
+son nom. Le même filtre les sert tous ; pour chaque famille, c'est à l'octet celui de HP (le même binaire pour les familles P1100 et
+M1130 / M1210 que pour la M12w ; la preuve est dans « Statut »). **Seule la M12w a été essayée sur une vraie imprimante.** Pour tous les
+autres, [dis-nous comment ça s'est passé](https://github.com/atelier-sam/hp-laserjet-native-mac/issues/new?template=printer_compat.yml)
 (que ça marche ou non) : c'est ce retour qui fait passer un modèle à « testé ».
+
+| Famille | Modèles | Statut |
+|---|---|---|
+| **M11 / M12 / M13** (USB `03f0:952a` pour les « w », `03f0:942a` pour les autres) | M12w | **Testée** : impression recto simple vérifiée sur papier |
+| | M12a, M11a, M13c, M11w, M13cw | Non testées, merci de nous dire (untested, please report) |
+| **P1100** (la P1102 est `03f0:002a`, la P1102w `03f0:102a`) | P1102, P1104, P1106, P1107, P1108, P1109 | Non testées, merci de nous dire (untested, please report) |
+| | P1102w, P1104w, P1106w, P1107w, P1108w, P1109w | Non testées, merci de nous dire (untested, please report) |
+| **Multifonctions M1130 / M1210**, impression seulement (la M1132 est `03f0:042a`, la M1212nf `03f0:052a`) | M1132, M1134, M1136, M1137, M1138, M1139 | Non testées, merci de nous dire (untested, please report) |
+| | M1212nf, M1213nf, M1214nfh, M1216nfh, M1217nfw, M1218nf, M1219nf, M1218nfs, M1218nfg, M1219nfs, M1219nfg | Non testées, merci de nous dire (untested, please report) |
+
+Quand un identifiant USB n'est pas donné, aucune source vérifiable ne le fournit ; l'installeur reconnaît alors le modèle au nom que
+porte son adresse USB. Sur les multifonctions, seule l'**impression** est prise en charge (ni numérisation, ni télécopie). Les modèles Wi-Fi
+(P1102w..., M1217nfw) ne sont servis qu'en USB ici.
 
 ## Autres modèles HP LaserJet
 
-- **Famille LaserJet Pro P1100** (P1102, P1102w...) : un autre pilote, donc un autre projet :
-  [Pawlash/p1100-macos-driver](https://github.com/Pawlash/p1100-macos-driver).
-- **Modèles qui parlent un autre langage ou chargent un firmware** (modèles XQX comme les P1005, P1006, P1505, M1120, M1212nf,
-  LaserJet 1018 et 1020...) : hors périmètre ici. Sous Linux, [foo2zjs](https://github.com/koenkooi/foo2zjs) en couvre beaucoup.
+- **Famille LaserJet Pro P1100** (P1102, P1102w...) : ce projet la couvre désormais aussi, avec le même filtre de HP. Si tu préfères un projet
+  fait pour cette famille, [Pawlash/p1100-macos-driver](https://github.com/Pawlash/p1100-macos-driver) (MIT) est une bonne alternative : il a
+  été essayé sur une P1102, une P1109 (USB) et une P1109w (Wi-Fi), ce que nous ne pouvons pas dire ici. Merci à son auteur pour ce travail
+  et pour avoir ouvert la voie à cette famille sur Apple Silicon.
+- **Modèles qui parlent un autre langage ou chargent un firmware** (modèles XQX comme les P1005, P1006, P1505, LaserJet 1018 et 1020...) :
+  hors périmètre ici. Sous Linux, [foo2zjs](https://github.com/koenkooi/foo2zjs) en couvre beaucoup.
 
 ## Démarrage rapide
 
-**Un seul pilote pour toute la famille** : l'installeur détecte l'imprimante branchée et choisit la description de CE modèle ; si aucune n'est branchée, choisis ton modèle dans Réglages Système › Imprimantes et scanners › Ajouter › Utiliser : la liste montre les six modèles, chacun sous son nom (« HP LaserJet Pro M12w (natif arm64) », « ... M11w ... », « ... M13cw ... », « ... M12a ... », « ... M11a ... », « ... M13c ... »).
+**Un seul pilote pour toutes les familles** : l'installeur détecte l'imprimante branchée et choisit la description de CE modèle ; si aucune n'est branchée, choisis ton modèle dans Réglages Système › Imprimantes et scanners › Ajouter › Utiliser › Sélectionner un logiciel : la liste montre les 35 modèles, chacun sous son nom et le suffixe « (natif arm64) » (« HP LaserJet Pro M12w (natif arm64) », « HP LaserJet Professional P1102w (natif arm64) », « HP LaserJet Professional M1132 MFP (natif arm64) »...).
 
 ### 1. Télécharger l'installeur signé (.pkg) depuis la dernière Release
 
-Prends le `.pkg` dans **[la dernière Release](https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/releases/latest)** et ouvre-le, imprimante
+Prends le `.pkg` dans **[la dernière Release](https://github.com/atelier-sam/hp-laserjet-native-mac/releases/latest)** et ouvre-le, imprimante
 branchée en USB. Il met en place la même file native que l'installation depuis les sources ci-dessous, à côté de toute file HP existante
-(qui n'est jamais modifiée ; pour ton modèle : `HP_LaserJet_Pro_<modèle>_natif`). Il pose aussi le script de diagnostic (voir
+(qui n'est jamais modifiée ; pour ton modèle : `HP_LaserJet_Pro_<modèle>_natif` pour les M11-M13, `HP_LaserJet_Professional_<modèle>_natif` pour les P1100 et M1130 / M1210, avec `_MFP` dans le nom d'un multifonction). Il pose aussi le script de diagnostic (voir
 « Signaler un problème »). Il est signé Developer ID et notarisé par Apple : il s'ouvre sans avertissement de Gatekeeper. Sans
 imprimante branchée, seul le pilote est installé : ajoute-la ensuite dans Réglages › Imprimantes et scanners, ou relance le paquet.
 
@@ -65,7 +76,7 @@ Prérequis, sur le Mac lui-même :
 - l'imprimante branchée en USB (l'installeur lit l'adresse du périphérique sur le système)
 
 ```sh
-git clone https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac.git && cd hp-laserjet-pro-m11-m13-mac
+git clone https://github.com/atelier-sam/hp-laserjet-native-mac.git && cd hp-laserjet-native-mac
 (cd rust && rustup show)                # une fois : installe la chaîne épinglée
 make livre                              # produit build/livre/rastertom12w (arm64)
 sudo packaging/install.sh --a-blanc     # à blanc : vérifie tout, n'écrit rien
@@ -91,7 +102,11 @@ Détail, options et dépannage : [docs/INSTALL.md](docs/INSTALL.md).
 
 **Vérifié**
 
-- Sortie identique à l'octet à celle du filtre de HP sur un jeu d'or gelé (309 cas) et sur des bancs différentiels (recto-verso
+- Sortie identique à l'octet à celle du filtre de HP sur un jeu d'or gelé de **375 cas** : 309 pour les M11-M13, 33 pour les P1100 et 33 pour
+  les M1130 / M1210 (un jeu complet sur le PPD sans « w », un jeu court sur le PPD avec « w » ; plus 8 refus voulus). Pour les deux familles
+  récentes, le filtre de HP a été joué sous Rosetta avec le PPD de HP de cette famille, et sa sortie gelée ; les filtres C et Rust la
+  reproduisent à l'octet. Le `rastertozjs` que fournit Apple pour les P1100 et pour les M1130 / M1210 porte le même `LC_UUID` que celui de la
+  M12w : c'est le même programme, d'où les mêmes sorties identiques. Et, pour les M11-M13, sur des bancs différentiels (recto-verso
   manuel compris, sauf le nombre impair de pages, où HP plante). Une seule ligne diffère : sous `cupsd`, quand le backend ouvre un
   canal retour, le filtre ajoute `@PJL ECHO <jeton>` pour s'assurer que l'imprimante répond (`docs/FORMAT-ZJS-M12W.md`).
 - Le filtre tourne sous un vrai `cupsd`, sans imprimante (`packaging/systeme/verifier.sh`).
@@ -103,10 +118,10 @@ Détail, options et dépannage : [docs/INSTALL.md](docs/INSTALL.md).
 
 - **Le recto-verso manuel sur papier.** Les tests le couvrent sans imprimante et collent au flux de HP, mais aucune feuille réelle n'a
   été retournée. Pour un nombre impair de pages, HP plante ; ici la page blanche finale est un choix du projet, sans oracle HP. Si tu
-  essaies le recto-verso, [ouvre un ticket](https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/issues/new/choose) et dis-nous comment ça s'est passé.
+  essaies le recto-verso, [ouvre un ticket](https://github.com/atelier-sam/hp-laserjet-native-mac/issues/new/choose) et dis-nous comment ça s'est passé.
 - **Le filtre Rust, que l'installeur pose par défaut**, n'a pas encore été essayé sur papier. Il est prouvé identique à l'octet au
   filtre C, qui reste la référence et le repli (voir plus haut).
-- Une seule imprimante et un seul Mac, ceux de l'auteur. Les autres Mac et les versions 27.x de macOS ne sont pas essayés.
+- Une seule imprimante et un seul Mac, ceux de l'auteur : une M12w. **Aucune P1100, M1130 ou M1210 n'a été essayée**, ni aucun autre modèle M11-M13 : pour ceux-là nous savons seulement que notre filtre produit ce que produit celui de HP pour la même entrée. Les autres Mac et les versions 27.x de macOS ne sont pas essayés.
 - Linux ne sert qu'à la suite de tests (Debian 12) : les cibles Rust sont vertes ; la suite C l'est à une vérification près,
   connue (`tests/unit/test_emit.c`, un cas `POLLHUP` que Linux rend et pas macOS).
 
@@ -122,10 +137,10 @@ de ta machine, et met un bloc prêt à coller dans le presse-papiers. Depuis la 
 Depuis un clone : `packaging/diagnostic.sh --copier`. Avec le `.pkg` de la v0.1.0, qui ne pose pas le script, cette ligne le télécharge :
 
 ```sh
-bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/main/packaging/diagnostic.sh) --copier
+bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-native-mac/main/packaging/diagnostic.sh) --copier
 ```
 
-Puis [ouvre un ticket](https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/issues/new/choose) avec le formulaire qui convient (bug, « mon
+Puis [ouvre un ticket](https://github.com/atelier-sam/hp-laserjet-native-mac/issues/new/choose) avec le formulaire qui convient (bug, « mon
 modèle d'imprimante marche / ne marche pas », idée) et colle le bloc dans **Diagnostic output**. Ajoute `--capture` pour garder aussi
 ce que le filtre produit pour une mire de test (jamais un de tes documents), dans un petit fichier à joindre.
 
@@ -153,6 +168,12 @@ lit ce qui change dans la sortie. Seule la table des codes d'état de l'impriman
 statique du binaire HP (désassemblage et tables de données, rien d'exécuté), à des fins d'interopérabilité. Aucun code de HP n'est
 repris ni copié, seuls des faits le sont. Le tramage (tuile 12×12, 3 seuils, 2 bits par pixel) et l'enveloppe sont reproduits à
 l'octet (`captures/`, `tests/golden/`).
+
+Ce que contient `captures/` est la *sortie* du filtre de HP sur des mires de test produites pour ce projet (quelques pages de traits, de
+dégradés et de texte dessinés par nos scripts, jamais le document de quelqu'un), gardée comme mesure pour qu'un test puisse dire « mêmes
+octets que HP ». Les fichiers de HP eux-mêmes (ses filtres, ses PPD, son paquet d'installation) ne sont **pas** dans ce dépôt et ne sont
+pas redistribués ; les captures des P1100 et M1130 / M1210 ont été faites comme celles de la M12w, depuis le paquet de pilotes de HP tel
+qu'Apple le publie.
 
 Projet indépendant, **non affilié à HP, ni approuvé ni soutenu par HP**. « HP » et « LaserJet » sont des marques de leur titulaire.
 Le logiciel est fourni sans garantie (voir la licence).

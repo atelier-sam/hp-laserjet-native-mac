@@ -6,8 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Only the HP LaserJet Pro **M12w** has been tried on paper (single-sided). The M12a, M11a, M11w, M13c and M13cw use the same
-        filter and are listed as **untested**: a report from you, working or not, is what moves a model forward. The diagnostic below gives us the USB ID and the printer's IEEE 1284
+        Only the HP LaserJet Pro **M12w** has been tried on paper (single-sided). Every other model listed (the rest of the M11-M13, the P1100
+        series and the M1130 / M1210 multifunctions, printing only) uses the same filter and is listed as **untested**: a report from you, working or not, is what moves a model forward. The diagnostic below gives us the USB ID and the printer's IEEE 1284
         identifier, so you do not have to look anything up.
   - type: dropdown
     id: model
@@ -15,11 +15,40 @@ body:
       label: Printer model
       options:
         - HP LaserJet Pro M12w (tested)
+        - HP LaserJet Pro M11w (untested)
+        - HP LaserJet Pro M13cw (untested)
         - HP LaserJet Pro M12a (untested)
         - HP LaserJet Pro M11a (untested)
-        - HP LaserJet Pro M11w (untested)
         - HP LaserJet Pro M13c (untested)
-        - HP LaserJet Pro M13cw (untested)
+        - HP LaserJet Professional P1102 (untested)
+        - HP LaserJet Professional P1104 (untested)
+        - HP LaserJet Professional P1106 (untested)
+        - HP LaserJet Professional P1107 (untested)
+        - HP LaserJet Professional P1108 (untested)
+        - HP LaserJet Professional P1109 (untested)
+        - HP LaserJet Professional P1102w (untested)
+        - HP LaserJet Professional P1104w (untested)
+        - HP LaserJet Professional P1106w (untested)
+        - HP LaserJet Professional P1107w (untested)
+        - HP LaserJet Professional P1108w (untested)
+        - HP LaserJet Professional P1109w (untested)
+        - HP LaserJet Professional M1132 MFP (untested)
+        - HP LaserJet Professional M1134 MFP (untested)
+        - HP LaserJet Professional M1136 MFP (untested)
+        - HP LaserJet Professional M1137 MFP (untested)
+        - HP LaserJet Professional M1138 MFP (untested)
+        - HP LaserJet Professional M1139 MFP (untested)
+        - HP LaserJet Professional M1212nf MFP (untested)
+        - HP LaserJet Professional M1213nf MFP (untested)
+        - HP LaserJet Professional M1214nfh MFP (untested)
+        - HP LaserJet Professional M1216nfh MFP (untested)
+        - HP LaserJet Professional M1217nfw MFP (untested)
+        - HP LaserJet Professional M1218nf MFP (untested)
+        - HP LaserJet Professional M1219nf MFP (untested)
+        - HP LaserJet Professional M1218nfs MFP (untested)
+        - HP LaserJet Professional M1218nfg MFP (untested)
+        - HP LaserJet Professional M1219nfs MFP (untested)
+        - HP LaserJet Professional M1219nfg MFP (untested)
         - Another HP model (write its exact name in the next field)
     validations:
       required: true
@@ -27,7 +56,7 @@ body:
     id: model_other
     attributes:
       label: Exact name, if it is not in the list
-      description: "As written on the printer. Leave empty for the six models above."
+      description: "As written on the printer. Leave empty for the models above."
     validations:
       required: false
   - type: input
@@ -111,7 +140,7 @@ body:
 
         From a clone: `packaging/diagnostic.sh --copier`
 
-        With the v0.1.0 .pkg (it does not install the script): `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/main/packaging/diagnostic.sh) --copier`
+        With the v0.1.0 .pkg (it does not install the script): `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-native-mac/main/packaging/diagnostic.sh) --copier`
 
         Run it with the printer plugged in and switched on, once before and once after a try if you can. If it says the IEEE 1284 ID
         needs sudo, run the same command with `sudo` in front (it stays read-only).

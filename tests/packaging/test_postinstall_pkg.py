@@ -29,7 +29,10 @@ class TestPostinstall(Fixtures, Banc):
         self.paquet = os.path.join(self.tmp, "paquet-scripts")
         os.makedirs(os.path.join(self.paquet, "packaging"))
         shutil.copy(POSTINSTALL, self.paquet)
-        for nom in ("install.sh", "uninstall.sh", "lib-m12w.sh", "diagnostic.sh", "m12w-natif.ppd", "m11w-natif.ppd", "m13cw-natif.ppd", "m12a-natif.ppd", "m11a-natif.ppd", "m13c-natif.ppd"):
+        # build-pkg.sh copie tous les PPD (un par modèle, 35 depuis la v0.3.0) par un motif : le paquet de test aussi
+        ppds = sorted(f for f in os.listdir(os.path.join(RACINE, "packaging")) if f.endswith("-natif.ppd"))
+        self.assertEqual(len(ppds), 35)
+        for nom in ("install.sh", "uninstall.sh", "lib-m12w.sh", "diagnostic.sh", *ppds):
             shutil.copy(os.path.join(RACINE, "packaging", nom), os.path.join(self.paquet, "packaging"))
         shutil.copy(self.binaire, os.path.join(self.paquet, "rastertom12w"))
         os.chmod(os.path.join(self.paquet, "rastertom12w"), 0o755)

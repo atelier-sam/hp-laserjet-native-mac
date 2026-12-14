@@ -195,6 +195,13 @@ contre le filtre HP vivant ET vérifie que la re-capture est identique à la cap
 matrice (48 cas d'options), a4-defaut (5), variantes (13), modes (4), sondes d'en-tête, banc (60 cas tirés par le banc
 différentiel, dont 10 pages de plus de 64 Kio donc à plusieurs BID), duplex (19 cas : 3 de pages distinctes + 16 tirés par le
 banc en recto-verso, de 2 à 6 pages, géométries mêlées).
+**Familles de la v0.3.0** (les mêmes cas, joués avec le PPD de HP de la famille et le `rastertozjs` du paquet « HP Printer Drivers » 5.1.1 d'Apple,
+même `LC_UUID` que celui de la M12w, lancé sous Rosetta ; l'oracle n'est pas dans le dépôt) : `p1100` (PPD `hp1100`, 25 cas), `p1100w` (PPD
+`hp1100w`, 8 cas), `m1130` (PPD `hp1130`, 25 cas) et `m1210` (PPD `hp1210nf`, 8 cas) : A4 et Letter, 600 dpi, EconoMode, densité, copies,
+recto-verso manuel sur A6 et, pour les jeux complets, les formats Legal, A5, Env10, le bac manuel, les bandes de gris (`cupsCompression` 401 et 1).
+Au total 375 cas identiques (309 + 66) et 8 refus voulus. `tools/geler-golden.sh` les produit avec `HP_ORACLE=<dossier de l'oracle>`.
+Les PPD de HP de ces familles ne diffèrent de celui de la M12w que par la casse d'un mot des `UIConstraints` : ce qui fait la différence
+d'un modèle à l'autre est l'identité du PPD (nom, `*Product`, 1284), jamais un cas du filtre.
 **Non rejouable** : `captures/hp-duplex/p1..p4s` (entrée d'origine perdue) — remplacée par la famille « duplex ».
 
 ## 10. Banc différentiel et temps

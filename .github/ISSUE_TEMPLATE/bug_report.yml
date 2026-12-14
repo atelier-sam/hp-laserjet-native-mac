@@ -40,9 +40,40 @@ body:
       label: Printer model
       options:
         - HP LaserJet Pro M12w
+        - HP LaserJet Pro M11w
+        - HP LaserJet Pro M13cw
         - HP LaserJet Pro M12a
-        - HP LaserJet Pro M11w / M11a
-        - HP LaserJet Pro M13c / M13cw
+        - HP LaserJet Pro M11a
+        - HP LaserJet Pro M13c
+        - HP LaserJet Professional P1102
+        - HP LaserJet Professional P1104
+        - HP LaserJet Professional P1106
+        - HP LaserJet Professional P1107
+        - HP LaserJet Professional P1108
+        - HP LaserJet Professional P1109
+        - HP LaserJet Professional P1102w
+        - HP LaserJet Professional P1104w
+        - HP LaserJet Professional P1106w
+        - HP LaserJet Professional P1107w
+        - HP LaserJet Professional P1108w
+        - HP LaserJet Professional P1109w
+        - HP LaserJet Professional M1132 MFP
+        - HP LaserJet Professional M1134 MFP
+        - HP LaserJet Professional M1136 MFP
+        - HP LaserJet Professional M1137 MFP
+        - HP LaserJet Professional M1138 MFP
+        - HP LaserJet Professional M1139 MFP
+        - HP LaserJet Professional M1212nf MFP
+        - HP LaserJet Professional M1213nf MFP
+        - HP LaserJet Professional M1214nfh MFP
+        - HP LaserJet Professional M1216nfh MFP
+        - HP LaserJet Professional M1217nfw MFP
+        - HP LaserJet Professional M1218nf MFP
+        - HP LaserJet Professional M1219nf MFP
+        - HP LaserJet Professional M1218nfs MFP
+        - HP LaserJet Professional M1218nfg MFP
+        - HP LaserJet Professional M1219nfs MFP
+        - HP LaserJet Professional M1219nfg MFP
         - Another HP ZjStream model (give its exact name below)
     validations:
       required: true
@@ -127,7 +158,7 @@ body:
         `packaging/diagnostic.sh --copier`
 
         With the v0.1.0 .pkg (it does not install the script):
-        `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/main/packaging/diagnostic.sh) --copier`
+        `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-native-mac/main/packaging/diagnostic.sh) --copier`
 
         `--copier` puts the result in your clipboard: just paste it here. Read it once before sending.
 

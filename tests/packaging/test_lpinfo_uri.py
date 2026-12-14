@@ -136,7 +136,7 @@ class TestCasLimites(unittest.TestCase):
             with self.subTest(uri=uri):
                 self.assertEqual(analyser("direct %s\n" % uri)[:2], (0, [uri]))
 
-    def test_les_six_modeles_sont_reconnus_et_pas_leurs_voisins(self):
+    def test_les_modeles_m11_m13_sont_reconnus_et_pas_leurs_voisins(self):
         for mdl in ("M12w", "M12a", "M11a", "M11w", "M13c", "M13cw"):
             uri = "usb://HP/HP%%20LaserJet%%20Pro%%20%s?serial=X1" % mdl
             with self.subTest(modele=mdl):
@@ -144,8 +144,20 @@ class TestCasLimites(unittest.TestCase):
         # un mot qui CONTIENT un MDL, ou un modèle de la gamme qui n'est pas dans la liste de HP, n'en est pas un
         for uri in ("usb://HP/HP%20LaserJet%20Pro%20M12wx?serial=X1", "usb://HP/HP%20LaserJet%20Pro%20xm12w?serial=X1",
                     "usb://HP/HP%20LaserJet%20Pro%20M1w?serial=X1", "usb://HP/HP%20LaserJet%20Pro%20M13?serial=X1",
-                    "usb://HP/HP%20LaserJet%20Pro%20M11?serial=X1", "usb://HP/HP%20LaserJet%20Pro%20M1132?serial=X1",
+                    "usb://HP/HP%20LaserJet%20Pro%20M11?serial=X1", "usb://HP/HP%20LaserJet%20Pro%20M1131?serial=X1",
                     "usb://HP/HP%20LaserJet%20Pro%20M13cwx?serial=X1", "usb://HP/HP%20LaserJet%20Pro%20M12ab?serial=X1"):
+            with self.subTest(uri=uri):
+                self.assertEqual(analyser("direct %s\n" % uri)[:2], (1, []))
+
+    def test_les_p1100_et_les_multifonctions_sont_reconnus_et_leurs_voisins_non(self):
+        # v0.3.0 : le nom USB de HP dit « Professional » ; un multifonction porte « MFP » après son MDL ; « P1102 » et « P1102w » sont deux modèles
+        for mdl in ("P1102", "P1102w", "P1109w", "M1132 MFP", "M1212nf MFP", "M1217nfw MFP", "M1219nfg MFP"):
+            uri = "usb://HP/HP%%20LaserJet%%20Professional%%20%s?serial=X1" % mdl.replace(" ", "%20")
+            with self.subTest(modele=mdl):
+                self.assertEqual(analyser("direct %s\n" % uri)[:2], (0, [uri]))
+        for uri in ("usb://HP/HP%20LaserJet%20Professional%20P1102wx?serial=X1", "usb://HP/HP%20LaserJet%20Professional%20P1103?serial=X1",
+                    "usb://HP/HP%20LaserJet%20Professional%20P11?serial=X1", "usb://HP/HP%20LaserJet%20Professional%20M1131%20MFP?serial=X1",
+                    "usb://HP/HP%20LaserJet%20Professional%20M1212?serial=X1", "usb://HP/HP%20LaserJet%20Professional%20M1212nfx%20MFP?serial=X1"):
             with self.subTest(uri=uri):
                 self.assertEqual(analyser("direct %s\n" % uri)[:2], (1, []))
 

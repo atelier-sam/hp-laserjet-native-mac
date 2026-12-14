@@ -8,7 +8,7 @@ donc revenir à elle à tout instant, et la désinstallation laisse la machine c
 
 Les scripts tournent sous `sudo`, lancés par toi : rien n'élève ses droits seul.
 
-**Noms qui ne changent pas** : le dépôt s'appelle `hp-laserjet-pro-m11-m13-mac` (anciennement `m12w-cups`), mais le dossier installé `/Library/Printers/pilote-hp-m12w/`, le filtre `rastertom12w`, les noms des PPD et des files CUPS restent ceux des v0.1.0 et v0.2.0, déjà installées chez des gens : la désinstallation et les mises à jour doivent les retrouver.
+**Noms qui ne changent pas** : le dépôt s'appelle `hp-laserjet-native-mac` (anciennement `hp-laserjet-pro-m11-m13-mac`, et avant `m12w-cups`), mais le dossier installé `/Library/Printers/pilote-hp-m12w/`, le filtre `rastertom12w`, les noms des PPD et des files CUPS restent ceux des v0.1.0 et v0.2.0, déjà installées chez des gens : la désinstallation et les mises à jour doivent les retrouver.
 
 ## Avant de commencer
 
@@ -75,7 +75,7 @@ périphérique : sert au vérificateur pour viser un écouteur local), `--en-att
 
 ## Le paquet .pkg (signé et notarisé)
 
-La Release GitHub porte `hp-laserjet-pro-m11-m13-X.Y.Z.pkg` et son SHA-256 : double-clic, mot de passe du programme d'installation, rien d'autre
+La Release GitHub porte `hp-laserjet-native-mac-X.Y.Z.pkg` et son SHA-256 : double-clic, mot de passe du programme d'installation, rien d'autre
 (ni Terminal ni outils de compilation). Le filtre est signé « Developer ID Application », le paquet « Developer ID Installer », et
 Apple l'a notarisé (le ticket est agrafé : il passe Gatekeeper hors ligne).
 
@@ -83,11 +83,11 @@ Le paquet n'a **pas de charge utile** : son dossier de scripts contient le filtr
 `postinstall` lance en root. Il fait donc exactement ce que fait une installation depuis les sources : mêmes chemins, `root:wheel 0755`,
 même PPD, même file `HP_LaserJet_Pro_M12w_natif`, mêmes garde-fous (la file HP existante n'est jamais modifiée).
 
-- **Une imprimante des six modèles est branchée en USB** : la file est créée.
-- **Aucune** (ou plusieurs) : `install.sh --sans-file` pose le filtre et les six PPD, sans file. Les PPD sont aussi copiés dans
+- **Une imprimante des 35 modèles est branchée en USB** : la file est créée.
+- **Aucune** (ou plusieurs) : `install.sh --sans-file` pose le filtre et les 35 PPD, sans file. Les PPD sont aussi copiés dans
   `/Library/Printers/PPDs/Contents/Resources/`, d'où macOS les propose dans Réglages > Imprimantes > Ajouter (rubrique « Utiliser » >
-  « Sélectionner un logiciel »). La liste montre **les six modèles**, chacun sous son nom : « HP LaserJet Pro M12w (natif arm64) »,
-  « … M11w … », « … M13cw … », « … M12a … », « … M11a … », « … M13c … ». Relancer le paquet, imprimante branchée, crée la file.
+  « Sélectionner un logiciel »). La liste montre **les 35 modèles**, chacun sous son nom de HP et le suffixe « (natif arm64) » : « HP LaserJet Pro M12w (natif arm64) »,
+  « HP LaserJet Professional P1102w (natif arm64) », « HP LaserJet Professional M1132 MFP (natif arm64) »… Relancer le paquet, imprimante branchée, crée la file.
   `uninstall.sh` retire ce PPD, et aussi les files ajoutées ainsi (leur filtre disparaît avec lui), jamais la file HP.
 - Désinstaller : `sudo /Library/Printers/pilote-hp-m12w/uninstall.sh`, comme plus bas.
 
@@ -205,13 +205,23 @@ cupsd arme le filtre comme le vrai (`FAKECUPS_ARME` : `DEVICE_URI`, descripteur 
 Ce que seul le vrai cupsd prouve, et que la répétition ne couvre pas : l'exécution sous le bac à sable de cupsd,
 `root:wheel`, le journal de cupsd, et que le backend `socket` relaie bien sur le descripteur 3 ce que l'imprimante renvoie.
 
-## Les autres modèles de la famille (v0.2.0, un PPD par modèle depuis la v0.2.2)
+## Les autres modèles (v0.2.0 : M11-M13 ; v0.3.0 : P1100 et M1130 / M1210 ; un PPD par modèle depuis la v0.2.2)
 
-Six modèles USB sont reconnus, dans le tableau généré de `packaging/lib-m12w.sh` (source unique : les enregistrements `famille|` et
-`modele|` de `data/options-m12w.txt`) : M12w (testée), M12a, M11a, M11w, M13c, M13cw (**non testées**, même filtre). Depuis la v0.2.2, **UN PPD
-PAR MODÈLE** (`cargo xtask ppd` en génère six, depuis la même table) : chacun porte le NickName (« HP LaserJet Pro M13cw (natif arm64) »,
-sans suffixe de révision), le `*Product` et le 1284DeviceID de son modèle, si bien que Réglages propose les six par leur nom. La v0.2.0 n'en
-avait que deux (un par identifiant USB, `03f0:952a` et `03f0:942a`), et un propriétaire de M13cw ou de M11a n'y trouvait pas son modèle.
+35 modèles sont reconnus, dans le tableau généré de `packaging/lib-m12w.sh` (source unique : les enregistrements `famille|` et
+`modele|` de `data/options-m12w.txt`) : la M12w (**testée**) ; les M12a, M11a, M11w, M13c, M13cw ; les **douze P1100** (P1102, P1104, P1106,
+P1107, P1108, P1109 et leurs versions « w ») ; les **dix-sept multifonctions M1130 / M1210** (M1132, M1134, M1136, M1137, M1138, M1139,
+M1212nf, M1213nf, M1214nfh, M1216nfh, M1217nfw, M1218nf, M1219nf, M1218nfs, M1218nfg, M1219nfs, M1219nfg), **impression seulement** : ni
+numérisation ni télécopie. Tous sont **non testés** : même filtre, et, pour les P1100 et les M1130 / M1210, le `rastertozjs` de HP est le même
+programme que celui de la M12w (même `LC_UUID`), avec des sorties identiques à l'octet sur 33 cas gelés par famille. Depuis la v0.2.2,
+**UN PPD PAR MODÈLE** (`cargo xtask ppd` en génère 35, depuis la même table) : chacun porte le NickName (« HP LaserJet Pro M13cw (natif arm64) »
+ou « HP LaserJet Professional P1102 (natif arm64) », sans suffixe de révision), le `*Product` et le 1284DeviceID de son modèle, tels que HP
+les déclare, si bien que Réglages propose chaque modèle par son nom. La v0.2.0 n'en avait que deux (un par identifiant USB, `03f0:952a` et
+`03f0:942a`), et un propriétaire de M13cw ou de M11a n'y trouvait pas son modèle. Les identifiants USB des nouveaux modèles ne sont pas tous
+établis : la colonne du tableau porte `-` quand aucune source vérifiable ne les donne (usb.ids donne `03f0:002a` pour la P1102, `03f0:102a`
+pour la P1102w, `03f0:042a` pour la M1132 et `03f0:052a` pour la M1212nf), et le modèle se reconnaît alors au nom de l'URI USB seulement.
+
+Les files des nouveaux modèles portent le nom que HP donne au modèle, les espaces remplacées par des soulignés : `HP_LaserJet_Professional_P1102_natif`,
+`HP_LaserJet_Professional_M1132_MFP_natif` (les six M11-M13 gardent `HP_LaserJet_Pro_<MDL>_natif`).
 
 **Mise à jour depuis la v0.2.0 : les noms de PPD ne changent pas, on les garde.** Les PPD de la M12w et de la M12a gardent les noms
 `HP_LaserJet_Pro_M12w_natif.ppd` et `HP_LaserJet_Pro_M12a_natif.ppd` (ceux que la v0.2.0 posait) : ils sont simplement remplacés par la
@@ -220,13 +230,14 @@ Pour une file DÉJÀ créée (en v0.2.0 elle porte le PPD « famille » de ses t
 branchée ou la file déjà là : `install.sh` reconnaît la file à nous, la garde et lui remplace son PPD par `lpadmin -P` (la file n'est ni
 supprimée ni recréée, son URI et ses réglages de file ne bougent pas), et la sortie dit « mise à jour de notre file ». Une file ajoutée par
 l'utilisateur dans Réglages avec l'ancien PPD continue de marcher telle quelle (le filtre et les options n'ont pas changé) ; elle n'a pas de
-raison d'être recréée. `uninstall.sh` retire les PPD à nous d'avant comme d'après (il cherche les six noms, à la marque « natif arm64 »).
+raison d'être recréée. `uninstall.sh` retire les PPD à nous d'avant comme d'après (il cherche les noms du tableau, à la marque « natif arm64 »).
 
-- `install.sh` cherche sur l'USB une imprimante dont le nom contient l'un des six modèles, en MOT ENTIER (le numéro de série n'est
+- `install.sh` cherche sur l'USB une imprimante dont le nom contient l'un des modèles du tableau, en MOT ENTIER (« P1102 » n'est donc jamais pris pour « P1102w ») (le numéro de série n'est
   jamais lu) ; si plusieurs modèles différents sont branchés, il refuse (code 64) et demande `--modele MDL`. Il crée la file
-  `HP_LaserJet_Pro_<MDL>_natif` avec le PPD de ce modèle, et la file HP `HP_LaserJet_Pro_<MDL>` n'est jamais modifiée.
-- `--sans-file` seul pose les six PPD ; avec `--modele MDL`, celui du modèle. `uninstall.sh` retire ceux qui sont à nous, jamais la file HP.
-- `diagnostic.sh` reconnaît les six modèles (`--modele MDL` pour en imposer un) et écrit `untested model` pour les cinq autres.
+  `HP_LaserJet_Pro_<MDL>_natif` (`HP_LaserJet_Professional_<MDL>_natif` pour les P1100 et M1130 / M1210, `_MFP` compris pour un multifonction)
+  avec le PPD de ce modèle, et la file HP de même nom sans `_natif` n'est jamais modifiée.
+- `--sans-file` seul pose les 35 PPD ; avec `--modele MDL`, celui du modèle. `uninstall.sh` retire ceux qui sont à nous, jamais la file HP.
+- `diagnostic.sh` reconnaît les 35 modèles (`--modele MDL` pour en imposer un) et écrit `untested model` pour tous sauf la M12w.
 
 ## Diagnostic à coller dans une issue
 
@@ -238,7 +249,7 @@ packaging/diagnostic.sh --capture    # garde le flux du filtre pour une mire de 
 ```
 
 Depuis la v0.2.0, le paquet `.pkg` (et `install.sh`) pose ce script : `/Library/Printers/pilote-hp-m12w/diagnostic.sh --copier`. Avec le
-`.pkg` de la v0.1.0, qui ne le pose pas, et sans clone : `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/main/packaging/diagnostic.sh) --copier`
+`.pkg` de la v0.1.0, qui ne le pose pas, et sans clone : `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-native-mac/main/packaging/diagnostic.sh) --copier`
 (il prend alors la bibliothèque que l'installation a posée dans `/Library/Printers/pilote-hp-m12w`). La sortie est un bloc markdown
 (`<details>` et bloc de code) prêt à coller ; les formulaires de ticket le demandent.
 
@@ -347,4 +358,4 @@ Les tests de l'installeur et du vérificateur (`test_install.py`, `test_verifier
 CUPS (un faux `uname` répond « Darwin » : les scripts sont faits pour macOS). Seule l'épreuve sur le vrai cupsd reste à faire
 sur le Mac. Les tests de `build-linux.sh` lui-même sont annoncés « ignorés » dans le conteneur (pas de git : c'est un outil du
 poste de développement). Le jeu d'or lit le PPD minimal du dépôt (`tests/fixtures/m12w-min.ppd`) : mêmes octets que le PPD de HP
-sur le Mac (309 identiques).
+sur le Mac (375 identiques : 309 M11-M13, 33 P1100, 33 M1130 / M1210).

@@ -784,7 +784,7 @@ class TestPresenceUsb(Monde):
         sortie = self.rapport("--modele", "m13cw").stdout
         self.assertEqual(valeur(sortie, "modèle").split(" (")[0], "M13cw")
         self.assertIn("imposé par --modele", valeur(sortie, "modèle"))
-        r = self.diagnostic("--modele", "M1132")
+        r = self.diagnostic("--modele", "M1131")
         self.assertEqual(r.returncode, 64)
         self.assertIn("modèle inconnu", r.stderr)
 
@@ -985,7 +985,7 @@ class TestBlocMarkdown(Monde):
         self.installe()
         sortie = self.rapport().stdout
         lignes = sortie.splitlines()
-        self.assertEqual(lignes[0], "<details><summary>Diagnostic output (hp-laserjet-pro-m11-m13-mac)</summary>")
+        self.assertEqual(lignes[0], "<details><summary>Diagnostic output (hp-laserjet-native-mac)</summary>")
         self.assertEqual(lignes[1], "")
         self.assertEqual(lignes[2], "```text")
         self.assertEqual(lignes[-1], "</details>")
@@ -1002,7 +1002,7 @@ class TestBlocMarkdown(Monde):
     def test_complet_avertit_avant_le_bloc(self):
         sortie = self.rapport("--complet").stdout
         self.assertTrue(sortie.startswith("ATTENTION"))
-        self.assertIn("<details><summary>Diagnostic output (hp-laserjet-pro-m11-m13-mac)</summary>", sortie)
+        self.assertIn("<details><summary>Diagnostic output (hp-laserjet-native-mac)</summary>", sortie)
 
 
 class TestSorties(Monde):

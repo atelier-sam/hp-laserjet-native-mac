@@ -32,20 +32,28 @@ def charger(nom):
 
 
 FORMULAIRES_AVEC_DIAGNOSTIC = ("bug_report.yml", "printer_compat.yml")
-SIX_MODELES = ("M12w", "M12a", "M11a", "M11w", "M13c", "M13cw")
+from test_modeles import MODELES  # noqa: E402  (les 35 modèles, écrits à la main)
 
 
 @unittest.skipIf(yaml is None, "SAUT : PyYAML absent (python3-yaml) : les formulaires de ticket ne sont PAS vérifiés")
 class TestFormulaires(unittest.TestCase):
-    def test_le_formulaire_de_compatibilite_liste_les_six_modeles(self):
+    def test_le_formulaire_de_compatibilite_liste_les_35_modeles(self):
         menu = charger("printer_compat.yml")
         options = [o for e in menu["body"] if e.get("id") == "model" for o in e["attributes"]["options"]]
-        for mdl in SIX_MODELES:
-            self.assertEqual(sum(1 for o in options if o.split()[3:4] == [mdl]), 1, mdl)
+        for mdl, (_, _, nom, _, etat, _) in MODELES.items():
+            correspondantes = [o for o in options if o == "%s (%s)" % (nom, etat)]
+            self.assertEqual(len(correspondantes), 1, mdl)
+        # l'option « autre modèle » reste, et rien d'autre que les 35 modèles et elle
+        self.assertEqual(len(options), len(MODELES) + 1)
         self.assertIn("(tested)", [o for o in options if "M12w" in o][0])
-        for o in options:
-            if any(m in o.split() for m in SIX_MODELES[1:]):
-                self.assertIn("(untested)", o)
+        self.assertEqual(sum(1 for o in options if o.endswith("(tested)")), 1)
+
+    def test_le_formulaire_de_bug_liste_les_35_modeles(self):
+        menu = charger("bug_report.yml")
+        options = [o for e in menu["body"] if e.get("id") == "model" for o in e["attributes"]["options"]]
+        for mdl, (_, _, nom, _, _, _) in MODELES.items():
+            self.assertEqual(options.count(nom), 1, mdl)
+        self.assertEqual(len(options), len(MODELES) + 1)
 
     def test_le_gabarit_markdown_a_disparu(self):
         self.assertFalse(os.path.exists(os.path.join(DOSSIER, "bug_report.md")), "un .md à côté des formulaires les concurrence")
@@ -151,7 +159,7 @@ class TestFormulaires(unittest.TestCase):
         for nom in ("bug_report.yml", "printer_compat.yml"):
             texte = open(os.path.join(DOSSIER, nom), encoding="utf-8").read()
             self.assertIn("packaging/diagnostic.sh --copier", texte)
-            self.assertIn("raw.githubusercontent.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/main/packaging/diagnostic.sh", texte)
+            self.assertIn("raw.githubusercontent.com/atelier-sam/hp-laserjet-native-mac/main/packaging/diagnostic.sh", texte)
             for option in set(re.findall(r"--[a-z]+", texte)):
                 self.assertIn(option, script, "%s cite %s, que diagnostic.sh ne connaît pas" % (nom, option))
 
@@ -159,7 +167,7 @@ class TestFormulaires(unittest.TestCase):
         c = charger("config.yml")
         self.assertIs(c["blank_issues_enabled"], False)
         urls = [l["url"] for l in c["contact_links"]]
-        self.assertIn("https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/discussions", urls)
+        self.assertIn("https://github.com/atelier-sam/hp-laserjet-native-mac/discussions", urls)
         for l in c["contact_links"]:
             self.assertEqual(set(l), {"name", "url", "about"})
             self.assertTrue(l["url"].startswith("https://"))
@@ -168,8 +176,8 @@ class TestFormulaires(unittest.TestCase):
         for nom in ("README.md", "README.fr.md"):
             with self.subTest(readme=nom):
                 texte = open(os.path.join(RACINE, nom), encoding="utf-8").read()
-                self.assertIn("https://github.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/issues/new/choose", texte)
-                self.assertIn("bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/main/packaging/diagnostic.sh) --copier", texte)
+                self.assertIn("https://github.com/atelier-sam/hp-laserjet-native-mac/issues/new/choose", texte)
+                self.assertIn("bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-native-mac/main/packaging/diagnostic.sh) --copier", texte)
                 self.assertIn("packaging/diagnostic.sh --copier", texte)
                 self.assertIn("--capture", texte)
 
@@ -190,7 +198,7 @@ class TestLePaquetPoseLeDiagnostic(unittest.TestCase):
         self.assertRegex(lib, r'FICHIERS_POSES="[^"]*\bdiagnostic\.sh\b')
 
     def test_les_textes_donnent_le_chemin_installe_et_gardent_le_curl(self):
-        curl = "bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-pro-m11-m13-mac/main/packaging/diagnostic.sh) --copier"
+        curl = "bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/hp-laserjet-native-mac/main/packaging/diagnostic.sh) --copier"
         for nom in ("README.md", "README.fr.md"):
             texte = open(os.path.join(RACINE, nom), encoding="utf-8").read()
             with self.subTest(fichier=nom):
