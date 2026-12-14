@@ -31,8 +31,22 @@ def charger(nom):
         return yaml.safe_load(fh)
 
 
+FORMULAIRES_AVEC_DIAGNOSTIC = ("bug_report.yml", "printer_compat.yml")
+SIX_MODELES = ("M12w", "M12a", "M11a", "M11w", "M13c", "M13cw")
+
+
 @unittest.skipIf(yaml is None, "SAUT : PyYAML absent (python3-yaml) : les formulaires de ticket ne sont PAS vérifiés")
 class TestFormulaires(unittest.TestCase):
+    def test_le_formulaire_de_compatibilite_liste_les_six_modeles(self):
+        menu = charger("printer_compat.yml")
+        options = [o for e in menu["body"] if e.get("id") == "model" for o in e["attributes"]["options"]]
+        for mdl in SIX_MODELES:
+            self.assertEqual(sum(1 for o in options if o.split()[3:4] == [mdl]), 1, mdl)
+        self.assertIn("(tested)", [o for o in options if "M12w" in o][0])
+        for o in options:
+            if any(m in o.split() for m in SIX_MODELES[1:]):
+                self.assertIn("(untested)", o)
+
     def test_le_gabarit_markdown_a_disparu(self):
         self.assertFalse(os.path.exists(os.path.join(DOSSIER, "bug_report.md")), "un .md à côté des formulaires les concurrence")
 
@@ -160,14 +174,33 @@ class TestFormulaires(unittest.TestCase):
                 self.assertIn("--capture", texte)
 
 
-class TestLePaquetNePoseQuePrevu(unittest.TestCase):
-    """Les README donnent un chemin de clone ET une ligne `curl` parce que le .pkg ne pose PAS diagnostic.sh. Si un jour il le pose, ces
-    textes sont à revoir : ce test casse alors, exprès."""
+CHEMIN_INSTALLE = "/Library/Printers/pilote-hp-m12w/diagnostic.sh"
 
-    def test_le_paquet_ne_pose_pas_diagnostic_sh(self):
+
+class TestLePaquetPoseLeDiagnostic(unittest.TestCase):
+    """Depuis la v0.2.0, le .pkg pose diagnostic.sh dans /Library/Printers/pilote-hp-m12w/. Les README et les formulaires donnent ce
+    chemin installé, un chemin de clone ET la ligne `curl` (pour la v0.1.0, qui ne le pose pas). Si le paquet cessait de le poser, ces
+    textes seraient faux : ce test casse alors, exprès."""
+
+    def test_le_paquet_pose_diagnostic_sh(self):
         for nom in ("install.sh", os.path.join("pkg", "build-pkg.sh")):
             texte = open(os.path.join(RACINE, "packaging", nom), encoding="utf-8").read()
-            self.assertNotIn("diagnostic.sh", texte, "%s pose diagnostic.sh : mettre à jour les README (chemin installé) et ce test" % nom)
+            self.assertIn("diagnostic.sh", texte, "%s ne pose plus diagnostic.sh : mettre à jour les README, les formulaires et ce test" % nom)
+        lib = open(os.path.join(RACINE, "packaging", "lib-m12w.sh"), encoding="utf-8").read()
+        self.assertRegex(lib, r'FICHIERS_POSES="[^"]*\bdiagnostic\.sh\b')
+
+    def test_les_textes_donnent_le_chemin_installe_et_gardent_le_curl(self):
+        curl = "bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier"
+        for nom in ("README.md", "README.fr.md"):
+            texte = open(os.path.join(RACINE, nom), encoding="utf-8").read()
+            with self.subTest(fichier=nom):
+                self.assertIn(CHEMIN_INSTALLE + " --copier", texte)
+                self.assertIn(curl, texte, "la commande curl reste, pour les utilisateurs de la v0.1.0")
+        for nom in FORMULAIRES_AVEC_DIAGNOSTIC:
+            texte = open(os.path.join(DOSSIER, nom), encoding="utf-8").read()
+            with self.subTest(fichier=nom):
+                self.assertIn(CHEMIN_INSTALLE + " --copier", texte)
+                self.assertIn(curl, texte)
 
 
 if __name__ == "__main__":

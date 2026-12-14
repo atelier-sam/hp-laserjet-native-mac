@@ -1,4 +1,11 @@
-# Le PPD natif de la M12w
+# Le PPD natif de la M12w (et des cinq modèles voisins)
+
+**v0.2.0 : deux PPD, comme HP.** `packaging/m12w-natif.ppd` (famille « w » : M12w, M11w, M13cw ; `*ModelName` « HP LaserJet Pro M12w ») et
+`packaging/m12a-natif.ppd` (famille « a » : M12a, M11a, M13c ; « HP LaserJet Pro M12 »), tous deux générés par `cargo xtask ppd` depuis
+les enregistrements `famille|` et `modele|` de `data/options-m12w.txt`. Chaque PPD porte les trois `*Product` et les trois `*1284DeviceID`
+de HP pour sa famille. La même commande écrit le tableau des modèles de `packaging/lib-m12w.sh` (entre `# >>> TABLEAU DES MODELES` et
+`# <<< FIN DU TABLEAU DES MODELES`) que lisent l'installeur, le désinstalleur et le diagnostic ; `cargo xtask verifier` refuse tout écart.
+Seule la M12w a été essayée sur papier. Le reste de cette page décrit le PPD de la M12w ; l'autre en diffère par ces seules lignes.
 
 `packaging/m12w-natif.ppd` est le PPD de la file d'impression du filtre natif. Il est **écrit pour ce dépôt** et **commité**.
 Ce n'est plus une copie retouchée du PPD de HP : `packaging/derive-ppd.py`, qui jouait ce rôle, est **retiré** (l'installeur v2
@@ -82,7 +89,7 @@ question existe encore), **remplacé** (par un contrôle d'un autre outil) ou **
 | `*cupsModelNumber` | ni le filtre ni l'installeur ne le lisent |
 | `*APPrinterIconPath`, `*APPrinterUtilityPath` | pointent vers l'utilitaire et l'icône de HP, que la file native n'installe pas |
 | `*Font`, `*TTRasterizer` | le filtre reçoit un raster, jamais du PostScript ; `cupstestppd` est conforme sans |
-| `*Product`/`*1284DeviceID` des M11w et M13cw | la file est celle de la M12w |
+| `*Product`/`*1284DeviceID` des M11w et M13cw | (avant la v0.2.0) la file était celle de la M12w ; depuis la v0.2.0 ils sont repris de HP |
 | traductions dans 13 langues | voir §Langues |
 | six noms de formats | voir §Noms de formats |
 

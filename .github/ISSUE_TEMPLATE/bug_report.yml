@@ -120,10 +120,13 @@ body:
         Paste the output of the diagnostic script here (it is already a ready-to-paste block). It is read-only, prints nothing,
         and masks your serial number, user name and machine name.
 
+        With the .pkg (v0.2.0 and later), in Terminal:
+        `/Library/Printers/pilote-hp-m12w/diagnostic.sh --copier`
+
         From a clone of the repository (or the sources):
         `packaging/diagnostic.sh --copier`
 
-        With the .pkg (nothing to clone), in Terminal:
+        With the v0.1.0 .pkg (it does not install the script):
         `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier`
 
         `--copier` puts the result in your clipboard: just paste it here. Read it once before sending.

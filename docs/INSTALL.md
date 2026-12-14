@@ -81,7 +81,7 @@ Le paquet n'a **pas de charge utile** : son dossier de scripts contient le filtr
 `postinstall` lance en root. Il fait donc exactement ce que fait une installation depuis les sources : mêmes chemins, `root:wheel 0755`,
 même PPD, même file `HP_LaserJet_Pro_M12w_natif`, mêmes garde-fous (la file HP existante n'est jamais modifiée).
 
-- **Une M12w est branchée en USB** : la file est créée.
+- **Une imprimante des six modèles est branchée en USB** : la file est créée.
 - **Aucune** (ou plusieurs) : `install.sh --sans-file` pose le filtre et le PPD, sans file. Le PPD est aussi copié dans
   `/Library/Printers/PPDs/Contents/Resources/`, d'où macOS le propose dans Réglages > Imprimantes > Ajouter (rubrique « Utiliser » >
   « Sélectionner un logiciel » > « HP LaserJet Pro M12w (natif arm64) »). Relancer le paquet, imprimante branchée, crée la file.
@@ -202,6 +202,19 @@ cupsd arme le filtre comme le vrai (`FAKECUPS_ARME` : `DEVICE_URI`, descripteur 
 Ce que seul le vrai cupsd prouve, et que la répétition ne couvre pas : l'exécution sous le bac à sable de cupsd,
 `root:wheel`, le journal de cupsd, et que le backend `socket` relaie bien sur le descripteur 3 ce que l'imprimante renvoie.
 
+## Les autres modèles de la famille (v0.2.0)
+
+Six modèles USB sont reconnus, dans le tableau généré de `packaging/lib-m12w.sh` (source unique : les enregistrements `famille|` et
+`modele|` de `data/options-m12w.txt`) : M12w (testée), M12a, M11a, M11w, M13c, M13cw (**non testées**, même filtre). Deux PPD, comme
+chez HP : `HP_LaserJet_Pro_M12w_natif.ppd` (famille « w », USB `03f0:952a`) et `HP_LaserJet_Pro_M12a_natif.ppd` (famille « a »,
+`03f0:942a`).
+
+- `install.sh` cherche sur l'USB une imprimante dont le nom contient l'un des six modèles, en MOT ENTIER (le numéro de série n'est
+  jamais lu) ; si plusieurs modèles différents sont branchés, il refuse (code 64) et demande `--modele MDL`. Il crée la file
+  `HP_LaserJet_Pro_<MDL>_natif` avec le PPD de la famille du modèle, et la file HP `HP_LaserJet_Pro_<MDL>` n'est jamais modifiée.
+- `--sans-file` seul pose les deux PPD ; avec `--modele MDL`, celui de la famille. `uninstall.sh` retire les deux, jamais la file HP.
+- `diagnostic.sh` reconnaît les six modèles (`--modele MDL` pour en imposer un) et écrit `untested model` pour les cinq autres.
+
 ## Diagnostic à coller dans une issue
 
 ```
@@ -211,7 +224,8 @@ packaging/diagnostic.sh --fichier    # écrit aussi le bloc dans ~/m12w-diagnost
 packaging/diagnostic.sh --capture    # garde le flux du filtre pour une mire de test, dans ~/m12w-capture-<date>-<pid>.zjs.gz
 ```
 
-Le paquet `.pkg` ne pose pas ce script : sans clone, `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier`
+Depuis la v0.2.0, le paquet `.pkg` (et `install.sh`) pose ce script : `/Library/Printers/pilote-hp-m12w/diagnostic.sh --copier`. Avec le
+`.pkg` de la v0.1.0, qui ne le pose pas, et sans clone : `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier`
 (il prend alors la bibliothèque que l'installation a posée dans `/Library/Printers/pilote-hp-m12w`). La sortie est un bloc markdown
 (`<details>` et bloc de code) prêt à coller ; les formulaires de ticket le demandent.
 

@@ -6,16 +6,30 @@ body:
   - type: markdown
     attributes:
       value: |
-        Only the HP LaserJet Pro **M12w** has been tried on paper. The other ZjStream models are listed as **untested**: a report from
-        you, working or not, is what moves a model forward. The diagnostic below gives us the USB ID and the printer's IEEE 1284
+        Only the HP LaserJet Pro **M12w** has been tried on paper (single-sided). The M12a, M11a, M11w, M13c and M13cw use the same
+        filter and are listed as **untested**: a report from you, working or not, is what moves a model forward. The diagnostic below gives us the USB ID and the printer's IEEE 1284
         identifier, so you do not have to look anything up.
-  - type: input
+  - type: dropdown
     id: model
     attributes:
-      label: Exact printer model
-      description: "As written on the printer, e.g. `HP LaserJet Pro M12a`."
+      label: Printer model
+      options:
+        - HP LaserJet Pro M12w (tested)
+        - HP LaserJet Pro M12a (untested)
+        - HP LaserJet Pro M11a (untested)
+        - HP LaserJet Pro M11w (untested)
+        - HP LaserJet Pro M13c (untested)
+        - HP LaserJet Pro M13cw (untested)
+        - Another HP model (write its exact name in the next field)
     validations:
       required: true
+  - type: input
+    id: model_other
+    attributes:
+      label: Exact name, if it is not in the list
+      description: "As written on the printer. Leave empty for the six models above."
+    validations:
+      required: false
   - type: input
     id: usb_id
     attributes:
@@ -93,9 +107,11 @@ body:
       description: |
         Paste the output of the diagnostic script (read-only, prints nothing, hides your serial number, user name and machine name).
 
+        With the .pkg (v0.2.0 and later): `/Library/Printers/pilote-hp-m12w/diagnostic.sh --copier`
+
         From a clone: `packaging/diagnostic.sh --copier`
 
-        With the .pkg: `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier`
+        With the v0.1.0 .pkg (it does not install the script): `bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier`
 
         Run it with the printer plugged in and switched on, once before and once after a try if you can. If it says the IEEE 1284 ID
         needs sudo, run the same command with `sudo` in front (it stays read-only).

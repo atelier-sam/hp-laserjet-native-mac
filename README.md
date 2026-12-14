@@ -3,7 +3,7 @@
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
 ![Platform: macOS arm64](https://img.shields.io/badge/platform-macOS%20arm64-lightgrey.svg)
 
-**A native Apple Silicon (arm64) CUPS driver for the HP LaserJet Pro M12w over USB.**
+**A native Apple Silicon (arm64) CUPS driver for the HP LaserJet Pro M12w (and its M11 / M12 / M13 siblings) over USB.**
 English | [Français](README.fr.md)
 
 HP's driver for this printer only ships x86_64 filters (`rastertozjs`, `usbink`), so it needs Rosetta. macOS 27 no longer
@@ -13,17 +13,41 @@ Apple's.
 
 ## Who this is for
 
-- You own an **HP LaserJet Pro M12w** (the "w" model) connected **by USB**. Wi-Fi/AirPrint use is not covered here.
+- You own an **HP LaserJet Pro M12w**, or one of the five sibling models listed below (untested), connected **by USB**.
+  Wi-Fi/AirPrint use is not covered here.
 - You have a **Mac with Apple silicon** running **macOS 27 or later**. The filter is built with a macOS 27.0 deployment floor
   and has been measured on macOS 27.2 only (Apple M4, plus a macOS 27.2 VM for the Gatekeeper tests). It is not built or tested for macOS 26 or earlier.
+
+## Supported printers
+
+| Model | USB ID | Status |
+|---|---|---|
+| HP LaserJet Pro M12w | `03f0:952a` | **Tested**: single-sided printing verified on paper |
+| HP LaserJet Pro M12a | `03f0:942a` | Untested, please report |
+| HP LaserJet Pro M11a | `03f0:942a` | Untested, please report |
+| HP LaserJet Pro M13c | `03f0:942a` | Untested, please report |
+| HP LaserJet Pro M11w | `03f0:952a` | Untested, please report |
+| HP LaserJet Pro M13cw | `03f0:952a` | Untested, please report |
+
+HP serves these six printers from two PPDs (`hpm11` and `hpm11w`) and the same filters. This project does the same: the five
+untested models get the same filter and a PPD derived the same way, with the model names and IEEE 1284 IDs HP lists. They have
+**not** been tried on a real printer. If you own one, [tell us how it went](https://github.com/atelier-sam/m12w-cups/issues/new?template=printer_compat.yml)
+(working or not): that report is what moves a model to "tested".
+
+## Other HP LaserJet models
+
+- **LaserJet Pro P1100 family** (P1102, P1102w...): a different driver, so a different project:
+  [Pawlash/p1100-macos-driver](https://github.com/Pawlash/p1100-macos-driver).
+- **Models that use a different language or load firmware** (XQX models such as the P1005, P1006, P1505, the M1120, M1212nf,
+  LaserJet 1018 and 1020...) are out of scope here. On Linux, [foo2zjs](https://github.com/koenkooi/foo2zjs) covers many of them.
 
 ## Quick start
 
 ### 1. Download the signed installer (.pkg) from the latest Release
 
 Grab the `.pkg` from **[the latest Release](https://github.com/atelier-sam/m12w-cups/releases/latest)** and open it, with the
-printer plugged in by USB. It sets up the same native queue as the source install below, next to any existing HP queue (which is
-never modified). Signed with Developer ID and notarized by Apple, so it opens without any Gatekeeper warning. If the printer isn't
+printer plugged in by USB. It sets up the same native queue as the source install below (for your model: `HP_LaserJet_Pro_<model>_natif`),
+next to any existing HP queue (which is never modified). It also installs the diagnostic script (see "Reporting a problem"). Signed with Developer ID and notarized by Apple, so it opens without any Gatekeeper warning. If the printer isn't
 plugged in, only the driver is installed: add the printer later in System Settings › Printers & Scanners, or run the package again.
 
 ### 2. Build from source
@@ -82,8 +106,14 @@ Full details, options and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md) (i
 ## Reporting a problem
 
 Run the diagnostic first: it is read-only, prints nothing on your printer, hides your serial number, user name and machine name,
-and puts a ready-to-paste block in your clipboard. The `.pkg` does not install the script, so this one-liner fetches it (or run
-`packaging/diagnostic.sh --copier` from a clone):
+and puts a ready-to-paste block in your clipboard. Since v0.2.0 the `.pkg` installs it:
+
+```sh
+/Library/Printers/pilote-hp-m12w/diagnostic.sh --copier
+```
+
+From a clone, run `packaging/diagnostic.sh --copier`. With the v0.1.0 `.pkg`, which does not install the script, this one-liner
+fetches it:
 
 ```sh
 bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier
@@ -100,7 +130,7 @@ sudo /Library/Printers/pilote-hp-m12w/uninstall.sh
 ```
 
 It removes the queue first, then only the files it installed, and tells you if anything else is left in the folder. It refuses
-(exit 75) while jobs are pending: let them finish or `cancel -a HP_LaserJet_Pro_M12w_natif` first. Your original HP queue is left as it was.
+(exit 75) while jobs are pending: let them finish or `cancel -a HP_LaserJet_Pro_<model>_natif` first. Your original HP queue is left as it was.
 
 ## How it works
 

@@ -3,7 +3,7 @@
 [![Licence : GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
 ![Plateforme : macOS arm64](https://img.shields.io/badge/platform-macOS%20arm64-lightgrey.svg)
 
-**Un pilote CUPS natif Apple Silicon (arm64) pour la HP LaserJet Pro M12w en USB.**
+**Un pilote CUPS natif Apple Silicon (arm64) pour la HP LaserJet Pro M12w (et ses cousines M11 / M12 / M13) en USB.**
 [English](README.md) | Français
 
 Le pilote de HP pour cette imprimante n'a que des filtres x86_64 (`rastertozjs`, `usbink`) : il a besoin de Rosetta. macOS 27
@@ -13,9 +13,35 @@ restent ceux d'Apple.
 
 ## Pour qui
 
-- Tu as une **HP LaserJet Pro M12w** (le modèle « w ») branchée **en USB**. Le Wi-Fi et AirPrint ne sont pas traités ici.
+- Tu as une **HP LaserJet Pro M12w**, ou l'un des cinq modèles voisins listés ci-dessous (non testés), branchée **en USB**.
+  Le Wi-Fi et AirPrint ne sont pas traités ici.
 - Tu as un **Mac Apple Silicon** sous **macOS 27 ou plus récent**. Le filtre est compilé avec un plancher de déploiement macOS 27.0 et n'a
   été mesuré que sur macOS 27.2 (Apple M4, et une VM macOS 27.2 pour les essais Gatekeeper). Il n'est ni compilé ni testé pour macOS 26 ou avant.
+
+## Imprimantes prises en charge
+
+(Supported printers)
+
+| Modèle | ID USB | Statut |
+|---|---|---|
+| HP LaserJet Pro M12w | `03f0:952a` | **Testée** : impression recto simple vérifiée sur papier |
+| HP LaserJet Pro M12a | `03f0:942a` | Non testée, merci de nous dire (untested — please report) |
+| HP LaserJet Pro M11a | `03f0:942a` | Non testée, merci de nous dire (untested — please report) |
+| HP LaserJet Pro M13c | `03f0:942a` | Non testée, merci de nous dire (untested — please report) |
+| HP LaserJet Pro M11w | `03f0:952a` | Non testée, merci de nous dire (untested — please report) |
+| HP LaserJet Pro M13cw | `03f0:952a` | Non testée, merci de nous dire (untested — please report) |
+
+HP sert ces six imprimantes avec deux PPD (`hpm11` et `hpm11w`) et les mêmes filtres. Ce projet fait pareil : les cinq modèles non
+testés reçoivent le même filtre et un PPD dérivé de la même façon, avec les noms de modèle et les identifiants IEEE 1284 que HP
+déclare. Ils n'ont **pas** été essayés sur une vraie imprimante. Si tu en as une, [dis-nous comment ça s'est passé](https://github.com/atelier-sam/m12w-cups/issues/new?template=printer_compat.yml)
+(que ça marche ou non) : c'est ce retour qui fait passer un modèle à « testé ».
+
+## Autres modèles HP LaserJet
+
+- **Famille LaserJet Pro P1100** (P1102, P1102w...) : un autre pilote, donc un autre projet :
+  [Pawlash/p1100-macos-driver](https://github.com/Pawlash/p1100-macos-driver).
+- **Modèles qui parlent un autre langage ou chargent un firmware** (modèles XQX comme les P1005, P1006, P1505, M1120, M1212nf,
+  LaserJet 1018 et 1020...) : hors périmètre ici. Sous Linux, [foo2zjs](https://github.com/koenkooi/foo2zjs) en couvre beaucoup.
 
 ## Démarrage rapide
 
@@ -23,7 +49,8 @@ restent ceux d'Apple.
 
 Prends le `.pkg` dans **[la dernière Release](https://github.com/atelier-sam/m12w-cups/releases/latest)** et ouvre-le, imprimante
 branchée en USB. Il met en place la même file native que l'installation depuis les sources ci-dessous, à côté de toute file HP existante
-(qui n'est jamais modifiée). Il est signé Developer ID et notarisé par Apple : il s'ouvre sans avertissement de Gatekeeper. Sans
+(qui n'est jamais modifiée ; pour ton modèle : `HP_LaserJet_Pro_<modèle>_natif`). Il pose aussi le script de diagnostic (voir
+« Signaler un problème »). Il est signé Developer ID et notarisé par Apple : il s'ouvre sans avertissement de Gatekeeper. Sans
 imprimante branchée, seul le pilote est installé : ajoute-la ensuite dans Réglages › Imprimantes et scanners, ou relance le paquet.
 
 ### 2. Compiler depuis les sources
@@ -84,8 +111,13 @@ Détail, options et dépannage : [docs/INSTALL.md](docs/INSTALL.md).
 ## Signaler un problème
 
 Lance d'abord le diagnostic : il est en lecture seule, n'imprime rien, masque ton numéro de série, ton nom d'utilisateur et le nom
-de ta machine, et met un bloc prêt à coller dans le presse-papiers. Le `.pkg` ne pose pas le script, donc cette ligne le télécharge
-(ou lance `packaging/diagnostic.sh --copier` depuis un clone) :
+de ta machine, et met un bloc prêt à coller dans le presse-papiers. Depuis la v0.2.0, le `.pkg` le pose :
+
+```sh
+/Library/Printers/pilote-hp-m12w/diagnostic.sh --copier
+```
+
+Depuis un clone : `packaging/diagnostic.sh --copier`. Avec le `.pkg` de la v0.1.0, qui ne pose pas le script, cette ligne le télécharge :
 
 ```sh
 bash <(curl -fsSL https://raw.githubusercontent.com/atelier-sam/m12w-cups/main/packaging/diagnostic.sh) --copier
@@ -102,7 +134,7 @@ sudo /Library/Printers/pilote-hp-m12w/uninstall.sh
 ```
 
 Retire la file d'abord, puis seulement les fichiers qu'il a posés, et dit s'il reste autre chose dans le dossier. Il refuse (code 75)
-tant que des travaux attendent : les laisser finir, ou `cancel -a HP_LaserJet_Pro_M12w_natif` d'abord. La file HP d'origine reste comme elle était.
+tant que des travaux attendent : les laisser finir, ou `cancel -a HP_LaserJet_Pro_<modèle>_natif` d'abord. La file HP d'origine reste comme elle était.
 
 ## Comment ça marche
 
