@@ -2,7 +2,7 @@
 # diagnostic.sh : ce que CETTE machine dit de l'installation du filtre natif, sous forme de texte à coller dans une issue.
 #
 #   packaging/diagnostic.sh [--copier] [--fichier [CHEMIN]] [--capture [DOSSIER]] [--complet]
-#                           [--file NOM] [--dossier DIR] [--hp NOM] [--journal CHEMIN]
+#                           [--modele MDL] [--file NOM] [--dossier DIR] [--hp NOM] [--journal CHEMIN]
 #
 # Sans option, il n'écrit RIEN et ne fait que lire. La sortie est un bloc markdown (<details> + bloc de code) prêt à coller dans le
 # champ « Diagnostic output » d'un ticket GitHub. Les trois options d'écriture sont explicites et n'agissent que sur demande :
@@ -26,6 +26,10 @@
 # `system_profiler`, filtré sur HP, et identifiant IEEE 1284 MFG/MDL/CMD par `lpinfo -l -v`, qui demande parfois sudo : il le dit) ;
 # l'état du dernier travail terminé (`lpstat -W completed -l`, sans nom de document ni de propriétaire) ; les dernières lignes du
 # journal CUPS qui concernent notre filtre (quand il est lisible sans sudo ; sinon il dit comment l'obtenir).
+#
+# MODÈLES : M12w (la seule éprouvée sur papier), M11w, M13cw, M12a, M11a, M13c (« untested model » : le même filtre, jamais essayé sur
+# ces imprimantes, ce qu'un rapport doit permettre de dire). Le modèle est LU : `--modele MDL`, sinon l'imprimante vue sur l'USB (ioreg),
+# sinon la seule file de nom par défaut qui existe, sinon la M12w (et le rapport le dit). Les noms de file par défaut en dérivent.
 #
 # MASQUE PAR DÉFAUT (revue R12) : les gens collent cette sortie dans une issue publique. Sont remplacés dans TOUT le rapport :
 #   - le numéro de série de l'imprimante (le paramètre ?serial= de l'adresse de la file, le numéro lu sur l'USB, SN:/SERN: de
@@ -66,6 +70,9 @@ fi
 
 HP=$HP_PAR_DEFAUT
 FILE=$FILE_PAR_DEFAUT
+HP_DONNE=0
+FILE_DONNE=0
+MODELE=
 DOSSIER=$DOSSIER_PAR_DEFAUT
 MASQUE=1
 JOURNAL_CUPS=/var/log/cups/error_log
@@ -92,9 +99,10 @@ while [ $# -gt 0 ]; do
         # Argument facultatif : le mot suivant n'est pris que s'il ne ressemble pas à une option.
         --fichier) FICHIER=1; case "${2:-}" in '' | -*) ;; *) FICHIER_CHEMIN=$2; shift ;; esac ;;
         --capture) CAPTURE=1; case "${2:-}" in '' | -*) ;; *) CAPTURE_DOSSIER=$2; shift ;; esac ;;
-        --file) [ $# -ge 2 ] || echec 64 "--file demande un nom"; FILE=$2; shift ;;
+        --modele) [ $# -ge 2 ] && [ -n "$2" ] || echec 64 "--modele demande un modèle (M12w, M12a, M11a, M11w, M13c, M13cw)"; MODELE=$2; shift ;;
+        --file) [ $# -ge 2 ] || echec 64 "--file demande un nom"; FILE=$2; FILE_DONNE=1; shift ;;
         --dossier) [ $# -ge 2 ] || echec 64 "--dossier demande un chemin"; DOSSIER=$2; shift ;;
-        --hp) [ $# -ge 2 ] || echec 64 "--hp demande un nom"; HP=$2; shift ;;
+        --hp) [ $# -ge 2 ] || echec 64 "--hp demande un nom"; HP=$2; HP_DONNE=1; shift ;;
         --journal) [ $# -ge 2 ] || echec 64 "--journal demande un chemin"; JOURNAL_CUPS=$2; shift ;;
         -h | --help) usage; exit 0 ;;
         *) usage >&2; echec 64 "argument inconnu : $1" ;;
@@ -132,20 +140,26 @@ serie_de_uri() { # serie_de_uri URI
     printf '%s' "$1" | sed -n 's/.*[?&]serial=\([^&]*\).*/\1/p' | head -1
 }
 
-# Les M12w que le système voit sur l'USB : une ligne « M12w:numéro de série » par imprimante (numéro vide si elle n'en annonce pas : la
-# ligne existe quand même, c'est ce qui distingue « sans numéro » de « absente »). Code 0 = ioreg a répondu (zéro ligne = aucune M12w
-# branchée), 1 = ioreg absent ou en échec. Un périphérique est une M12w si son fabricant est HP
-# (idVendor 1008 = 0x03F0) et que son nom de produit contient M12w ; la forme du registre (`+-o nom@id <class IOUSBHostDevice…>`, puis
-# `"USB Product Name" = "…"`) a été mesurée le 06/11 sur ce Mac : M12w branchée, 1 imprimante vue, numéro de série identique à celui de
-# l'adresse des deux files. Une M12w SANS numéro de série (ou sous un autre nom de produit) n'a pas été vue : cas couvert par les tests
-# sur un registre simulé seulement.
-usb_m12w() {
+# Les imprimantes de la famille (les six modèles du tableau de lib-m12w.sh) que le système voit sur l'USB : une ligne « MDL:numéro de
+# série » par imprimante (numéro vide si elle n'en annonce pas : la ligne existe quand même, c'est ce qui distingue « sans numéro » de
+# « absente »). Code 0 = ioreg a répondu (zéro ligne = aucune imprimante branchée), 1 = ioreg absent ou en échec. Un périphérique en est
+# une si son fabricant est HP (idVendor 1008 = 0x03F0) et qu'un MOT de son nom de produit est un des six MDL (« M12w », pas « xm12w »).
+# La forme du registre (`+-o nom@id <class IOUSBHostDevice…>`, puis `"USB Product Name" = "…"`) a été mesurée le 06/11 sur ce Mac : M12w
+# branchée, 1 imprimante vue, numéro de série identique à celui de l'adresse des deux files. Une M12w SANS numéro de série (ou sous un
+# autre nom de produit), et les cinq autres modèles, n'ont pas été vus : cas couverts par les tests sur un registre simulé seulement.
+usb_modeles() {
     local sortie
     dispo ioreg || return 1
     sortie=$(ioreg -p IOUSB -l -w0 2> /dev/null) || return 1
-    printf '%s\n' "$sortie" | LC_ALL=C awk '
-        function vider() {
-            if (actif && vendeur == 1008 && tolower(produit) ~ /m12w/) print "M12w:" serie
+    printf '%s\n' "$sortie" | LC_ALL=C awk -v liste="$(mdls_connus | tr '\n' ' ')" '
+        BEGIN { n = split(liste, mdl, " ") }
+        function modele(p,   mots, m, k, i) {
+            m = split(tolower(p), mots, /[^a-z0-9]+/)
+            for (k = 1; k <= m; k++) for (i = 1; i <= n; i++) if (mots[k] == tolower(mdl[i])) return mdl[i]
+            return ""
+        }
+        function vider(   q) {
+            if (actif && vendeur == 1008) { q = modele(produit); if (q != "") print q ":" serie }
             actif = 0; vendeur = ""; produit = ""; serie = ""
         }
         /\+-o / {
@@ -162,8 +176,9 @@ usb_m12w() {
     '
 }
 
-# Les seuls numéros de série de usb_m12w, un par ligne (les imprimantes sans numéro n'en donnent aucun).
-series_usb() { usb_m12w | sed -n 's/^M12w://p'; }
+# Les seuls numéros de série de usb_modeles (copie prise une fois pour toutes : USB_MODELES), un par ligne (les imprimantes sans numéro
+# n'en donnent aucun).
+series_usb() { printf '%s\n' "${USB_MODELES:-}" | sed -n 's/^[^:]*://p' | grep -v '^$'; return 0; }
 
 # Les numéros de série que system_profiler (7e champ de usb_hp_profiler) et lpinfo (?serial= de l'URI, SN:/SERN: de l'identifiant IEEE 1284)
 # ont rapportés, un par ligne : ils ne servent qu'à ALIMENTER LE MASQUE. Lus dans les copies prises une fois pour toutes (SP_DONNEES,
@@ -305,7 +320,7 @@ numeros_de_travaux() { # numeros_de_travaux FILE
 journal_du_filtre() { # journal_du_filtre [compter] : sans argument les lignes gardées, avec « compter » le NOMBRE de lignes retirées
     local motifs n f titres='title|job-name|document-name|argv\['
     [ -r "$JOURNAL_CUPS" ] && [ -f "$JOURNAL_CUPS" ] || return 1
-    motifs='rastertom12w|m12w|M12w'
+    motifs="rastertom12w|$(mdls_connus | tr '\n' '|' | sed 's/|$//')|$(mdls_connus | tr '\n' '|' | sed 's/|$//' | tr '[:upper:]' '[:lower:]')"
     for f in "$FILE" "$HP"; do
         file_existe "$f" || continue
         for n in $(numeros_de_travaux "$f"); do motifs="$motifs|\\[Job $n\\]"; done
@@ -578,6 +593,15 @@ rapport() {
         ligne "paquet .pkg" "aucun reçu (installation depuis les sources, ou pas encore faite)"
     fi
 
+    printf '\n-- modèle --\n'
+    ligne "modèle" "$MDL (${SOURCE_MDL})"
+    if [ "$(modele_champ "$MDL" 7)" = tested ]; then
+        ligne "état du modèle" "testé (recto simple vérifié sur papier)"
+    else
+        ligne "état du modèle" "untested model : le filtre est le même que celui de la M12w, mais personne ne l'a encore essayé sur une $MDL ; ton rapport (même « ça marche ») nous aide"
+    fi
+    ligne "PPD attendu" "$(ppd_systeme_de "$MDL") (USB $(modele_champ "$MDL" 4))"
+
     printf '\n-- installation --\n'
     bin=$DOSSIER/rastertom12w
     if [ -L "$DOSSIER" ]; then
@@ -673,19 +697,20 @@ rapport() {
     file_existe "$HP" && urihp=$(option_de "$HP" device-uri)
     serie_file=$(serie_de_uri "$urifile")
     serie_hp=$(serie_de_uri "$urihp")
-    usb=$(usb_m12w)
-    rc_usb=$?
+    usb=$USB_MODELES
+    rc_usb=$USB_RC
     if [ "$rc_usb" -ne 0 ]; then
-        ligne "M12w branchée (ioreg)" "indéterminé (ioreg absent ou en échec)"
+        ligne "imprimante branchée (ioreg)" "indéterminé (ioreg absent ou en échec)"
     else
         nb_usb=0
-        [ -z "$usb" ] || nb_usb=$(printf '%s\n' "$usb" | grep -c '^M12w:')
+        [ -z "$usb" ] || nb_usb=$(printf '%s\n' "$usb" | grep -c .)
         if [ "$nb_usb" -eq 0 ]; then
-            ligne "M12w branchée (ioreg)" "non (aucune vue sur l'USB)"
+            ligne "imprimante branchée (ioreg)" "non (aucune des six vue sur l'USB : M12w, M12a, M11a, M11w, M13c, M13cw)"
         else
-            ligne "M12w branchée (ioreg)" "oui ($nb_usb)"
+            ligne "imprimante branchée (ioreg)" "oui ($nb_usb)"
             while IFS= read -r s_usb; do
-                s_usb=${s_usb#M12w:}
+                ligne "  modèle vu sur l'USB" "${s_usb%%:*}"
+                s_usb=${s_usb#*:}
                 ligne "  numéro de série USB" "${s_usb:-aucun annoncé}"
                 if [ -z "$urifile" ] && [ -z "$urihp" ]; then
                     comparaison="rien à comparer (ni file neuve ni file HP)"
@@ -897,7 +922,7 @@ capturer_le_filtre() { # capturer_le_filtre DOSSIER_DE_SORTIE
         CAP_ETAT="refusée : $bin porte la quarantaine de macOS (com.apple.quarantine = $q) ; il serait suspendu au lancement (docs/INSTALL.md, « Gatekeeper et quarantaine »). Rien n'a été lancé."
         return 0
     fi
-    for c in "$PPD_DIR/$FILE.ppd" "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM" "${racine:+$racine/packaging/m12w-natif.ppd}"; do
+    for c in "$PPD_DIR/$FILE.ppd" "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM" "${racine:+$racine/packaging/$(ppd_depot_de "$MDL")}"; do
         if [ -n "$c" ] && [ -r "$c" ]; then ppd=$c; break; fi
     done
     if [ -z "$ppd" ]; then
@@ -988,6 +1013,44 @@ SP_DONNEES=$(usb_hp_profiler)
 SP_RC=$?
 LP_DONNEES=$(lpinfo_hp)
 LP_RC=$?
+USB_MODELES=$(usb_modeles)
+USB_RC=$?
+
+# Le modèle : lu, jamais deviné en silence (le rapport dit d'où il vient).
+MDL=
+SOURCE_MDL=
+if [ -n "$MODELE" ]; then
+    MDL=$(modele_champ "$MODELE" 1) || echec 64 "--modele $MODELE : modèle inconnu (connus : $(mdls_connus | tr '\n' ' '))"
+    SOURCE_MDL="imposé par --modele"
+else
+    vus=$(printf '%s\n' "$USB_MODELES" | sed 's/:.*//' | grep -v '^$' | sort -u)
+    if [ -n "$vus" ] && [ "$(printf '%s\n' "$vus" | grep -c .)" -eq 1 ]; then
+        MDL=$vus
+        SOURCE_MDL="vu sur l'USB (ioreg)"
+    elif [ -n "$vus" ]; then
+        MDL=$MODELE_PAR_DEFAUT
+        SOURCE_MDL="plusieurs modèles vus sur l'USB ($(printf '%s' "$vus" | tr '\n' ' ')) : $MODELE_PAR_DEFAUT par défaut, --modele MDL pour choisir"
+    else
+        trouves=
+        nb=0
+        # Avec --file ou --hp, les noms par défaut ne disent rien : on ne cherche pas de file.
+        if [ "$HP_DONNE" = 0 ] && [ "$FILE_DONNE" = 0 ]; then
+            for m in $(mdls_connus); do
+                if file_existe "$(hp_defaut_de "$m")" || file_existe "$(file_defaut_de "$m")"; then trouves=$m; nb=$((nb + 1)); fi
+            done
+        fi
+        if [ "$nb" -eq 1 ]; then
+            MDL=$trouves
+            SOURCE_MDL="la file « $(hp_defaut_de "$trouves") » ou « $(file_defaut_de "$trouves") » existe (aucune imprimante vue sur l'USB)"
+        else
+            MDL=$MODELE_PAR_DEFAUT
+            SOURCE_MDL="aucune imprimante vue sur l'USB, aucune file reconnue : $MODELE_PAR_DEFAUT par défaut (--modele MDL pour un autre)"
+        fi
+    fi
+fi
+[ "$HP_DONNE" = 1 ] || HP=$(hp_defaut_de "$MDL")
+[ "$FILE_DONNE" = 1 ] || FILE=$(file_defaut_de "$MDL")
+PPD_SYSTEME_NOM=$(ppd_systeme_de "$MDL")
 
 if [ "$CAPTURE" = 1 ]; then capturer_le_filtre "${CAPTURE_DOSSIER:-${HOME:-.}}"; fi
 

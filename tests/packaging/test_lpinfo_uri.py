@@ -1,4 +1,4 @@
-"""Analyse de `lpinfo -v` (packaging/lib-m12w.sh : uri_usb_m12w, serie_abregee) sur des sorties FIGÉES (tests/fixtures/lpinfo/).
+"""Analyse de `lpinfo -v` (packaging/lib-m12w.sh : uri_usb_modeles, serie_abregee) sur des sorties FIGÉES (tests/fixtures/lpinfo/).
 
 Pourquoi des sorties figées et une analyse de texte : l'URI de la file doit être LUE dans ce que CUPS annonce, jamais construite
 (revue R15). La forme réelle répète la marque dans le modèle, `usb://HP/HP%20LaserJet%20Pro%20M12w?serial=…` ; la forme qu'on
@@ -34,6 +34,13 @@ ATTENDUS = {
     "autre-marque.txt": (1, []),
     "autre-modele-hp.txt": (1, []),
     "aucune.txt": (1, []),
+    # les cinq modèles « untested » : même forme d'URI, le nom du modèle en plus
+    "m12a.txt": (0, ["usb://HP/HP%20LaserJet%20Pro%20M12a?serial=000000000FAKE0011"]),
+    "m11a.txt": (0, ["usb://HP/HP%20LaserJet%20Pro%20M11a?serial=000000000FAKE0012"]),
+    "m11w.txt": (0, ["usb://HP/HP%20LaserJet%20Pro%20M11w?serial=000000000FAKE0013"]),
+    "m13c.txt": (0, ["usb://HP/HP%20LaserJet%20Pro%20M13c?serial=000000000FAKE0014"]),
+    "m13cw.txt": (0, ["usb://HP/HP%20LaserJet%20Pro%20M13cw?serial=000000000FAKE0015"]),
+    "m12a-et-m12w.txt": (2, [URI_1, "usb://HP/HP%20LaserJet%20Pro%20M12a?serial=000000000FAKE0011"]),
 }
 
 
@@ -43,9 +50,9 @@ def lire(nom):
 
 
 def analyser(texte):
-    """(code, lignes de la sortie standard) de uri_usb_m12w alimentée par `texte`, dans un bash qui a chargé la bibliothèque."""
+    """(code, lignes de la sortie standard) de uri_usb_modeles alimentée par `texte`, dans un bash qui a chargé la bibliothèque."""
     env = dict(os.environ, M12W_TEST_SANS_ROOT="1")
-    r = subprocess.run(["/bin/bash", "-c", '. "$1"; uri_usb_m12w', "bash", LIB], input=texte, capture_output=True, text=True,
+    r = subprocess.run(["/bin/bash", "-c", '. "$1"; uri_usb_modeles', "bash", LIB], input=texte, capture_output=True, text=True,
                        env=env, timeout=30)
     return r.returncode, r.stdout.splitlines(), r.stderr
 
@@ -87,7 +94,7 @@ class TestSortiesFigees(unittest.TestCase):
                     self.assertIn(" " + uri + "\n", sortie, "l'URI rendue doit figurer, telle quelle, dans la sortie de lpinfo")
                     self.assertNotEqual(uri, URI_CONSTRUITE_A_LA_MAIN)
                     # la marque est RÉPÉTÉE dans le modèle : c'est la forme que le plan v1 avait manquée
-                    self.assertTrue(uri.startswith("usb://HP/HP%20LaserJet%20Pro%20M12w"), uri)
+                    self.assertTrue(uri.startswith("usb://HP/HP%20LaserJet%20Pro%20M1"), uri)
         for nom in ATTENDUS:
             with self.subTest(fixture=nom):
                 self.assertNotIn(URI_CONSTRUITE_A_LA_MAIN, lire(nom), "la forme construite ne doit figurer dans aucune fixture")
@@ -129,12 +136,23 @@ class TestCasLimites(unittest.TestCase):
             with self.subTest(uri=uri):
                 self.assertEqual(analyser("direct %s\n" % uri)[:2], (0, [uri]))
 
-    def test_modeles_voisins_ne_sont_pas_la_m12w(self):
-        for uri in ("usb://HP/HP%20LaserJet%20Pro%20M12a?serial=X1", "usb://HP/HP%20LaserJet%20Pro%20M12wx?serial=X1",
-                    "usb://HP/HP%20LaserJet%20Pro%20xm12w?serial=X1", "usb://HP/HP%20LaserJet%20Pro%20M1w?serial=X1",
-                    "usb://HP/HP%20LaserJet%20Pro%20M11w?serial=X1", "usb://HP/HP%20LaserJet%20Pro%20M13cw?serial=X1"):
+    def test_les_six_modeles_sont_reconnus_et_pas_leurs_voisins(self):
+        for mdl in ("M12w", "M12a", "M11a", "M11w", "M13c", "M13cw"):
+            uri = "usb://HP/HP%%20LaserJet%%20Pro%%20%s?serial=X1" % mdl
+            with self.subTest(modele=mdl):
+                self.assertEqual(analyser("direct %s\n" % uri)[:2], (0, [uri]))
+        # un mot qui CONTIENT un MDL, ou un modèle de la gamme qui n'est pas dans la liste de HP, n'en est pas un
+        for uri in ("usb://HP/HP%20LaserJet%20Pro%20M12wx?serial=X1", "usb://HP/HP%20LaserJet%20Pro%20xm12w?serial=X1",
+                    "usb://HP/HP%20LaserJet%20Pro%20M1w?serial=X1", "usb://HP/HP%20LaserJet%20Pro%20M13?serial=X1",
+                    "usb://HP/HP%20LaserJet%20Pro%20M11?serial=X1", "usb://HP/HP%20LaserJet%20Pro%20M1132?serial=X1",
+                    "usb://HP/HP%20LaserJet%20Pro%20M13cwx?serial=X1", "usb://HP/HP%20LaserJet%20Pro%20M12ab?serial=X1"):
             with self.subTest(uri=uri):
                 self.assertEqual(analyser("direct %s\n" % uri)[:2], (1, []))
+
+    def test_le_numero_de_serie_n_est_jamais_lu_comme_un_modele(self):
+        # un autre modèle HP dont le numéro de série s'écrirait « M12w » ne doit pas être pris pour une M12w
+        uri = "usb://HP/HP%20LaserJet%20Pro%20M404dn?serial=M12w"
+        self.assertEqual(analyser("direct %s\n" % uri)[:2], (1, []))
 
     def test_seule_la_classe_direct_compte(self):
         # La même URI annoncée par une autre classe, ou un autre schéma sous « direct », n'est pas une imprimante USB branchée

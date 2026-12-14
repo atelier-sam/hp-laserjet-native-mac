@@ -1,4 +1,4 @@
-Sorties FIGÉES de `lpinfo -v` pour les tests de l'analyse d'URI (packaging/lib-m12w.sh, uri_usb_m12w). Lues par
+Sorties FIGÉES de `lpinfo -v` pour les tests de l'analyse d'URI (packaging/lib-m12w.sh, uri_usb_modeles). Lues par
 tests/packaging/test_lpinfo_uri.py et, via le faux `lpinfo` de fakecups.py (FAKECUPS_LPINFO), par les tests de l'installeur.
 
 CE QUE CES FICHIERS SONT : des sorties SYNTHÉTIQUES, écrites à la main d'après la forme d'une ligne de `lpinfo -v`
@@ -18,3 +18,10 @@ série sont fictifs (…FAKE000n) ; aucun fichier ne contient de donnée d'une v
   autre-marque.txt     des imprimantes USB d'autres marques seulement
   autre-modele-hp.txt  des imprimantes HP qui ne sont pas la M12w (M404dn, OfficeJet 6950)
   aucune.txt           aucune imprimante USB (réseau seulement)
+
+Depuis la v0.2.0 (cinq modèles « untested » : M12a, M11a, M11w, M13c, M13cw) :
+  m12a.txt m11a.txt m11w.txt m13c.txt m13cw.txt   une seule imprimante de ce modèle, même forme d'URI que la M12w avec le nom du modèle
+  m12a-et-m12w.txt                                deux modèles différents branchés : le script ne choisit pas (code 2)
+Ces cinq URI sont SYNTHÉTIQUES, construites par analogie avec celle de la M12w : aucune de ces imprimantes n'a été vue sur un Mac. Le
+nom de modèle que CUPS annoncera pour elles est celui de leur PPD chez HP (hpm11.ppd, hpm11w.ppd) ; c'est une hypothèse à confirmer par
+le premier retour d'utilisateur.

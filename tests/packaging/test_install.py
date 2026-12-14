@@ -33,8 +33,9 @@ FILE = "HP_LaserJet_Pro_M12w_natif"
 COMMANDES_QUI_MODIFIENT = ("lpadmin", "cancel", "cupsenable", "cupsdisable", "cupsaccept", "cupsreject", "lp")
 URI_HP = "usb://HP/HP%20LaserJet%20Pro%20M12w?serial=SERIE123"
 # Ce que le dossier d'installation contient après install.sh. MIGRÉ au commit « uninstall.sh copié » : il ne contenait que le marqueur,
-# l'empreinte de la file HP et le binaire ; il porte maintenant aussi uninstall.sh et lib-m12w.sh (la désinstallation sans le dépôt).
-CONTENU_DOSSIER = [".pilote-hp-m12w", "hp-avant.txt", "lib-m12w.sh", "rastertom12w", "uninstall.sh"]
+# l'empreinte de la file HP et le binaire ; il porte maintenant aussi uninstall.sh et lib-m12w.sh (la désinstallation sans le dépôt), et depuis la
+# v0.2.0 diagnostic.sh (le paquet .pkg le pose : le diagnostic se lance sans clone).
+CONTENU_DOSSIER = [".pilote-hp-m12w", "diagnostic.sh", "hp-avant.txt", "lib-m12w.sh", "rastertom12w", "uninstall.sh"]
 
 # Le bloc des bacs tel que le PPD de HP le livre. (Il servait à derive-ppd.py, retiré : l'installeur ne lit plus le PPD de HP. La
 # constante reste, c'est le PPD de la file HP du faux CUPS, que test_verifier.py importe aussi.)

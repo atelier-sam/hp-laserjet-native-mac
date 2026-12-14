@@ -76,7 +76,7 @@ class Fixtures:
         racine = os.path.join(self.tmp, "arbre")
         paquet = os.path.join(racine, "packaging")
         os.makedirs(paquet)
-        for nom in ("install.sh", "uninstall.sh", "lib-m12w.sh", "m12w-natif.ppd"):
+        for nom in ("install.sh", "uninstall.sh", "lib-m12w.sh", "diagnostic.sh", "m12w-natif.ppd", "m12a-natif.ppd"):
             shutil.copy(os.path.join(RACINE, "packaging", nom), paquet)
         if version is not None:
             ecrire(os.path.join(racine, "VERSION"), version)

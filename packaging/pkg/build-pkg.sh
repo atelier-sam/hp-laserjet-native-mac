@@ -54,11 +54,12 @@ cp "$BIN_SRC" "$OUT/scripts/rastertom12w"
 codesign --force --options runtime --timestamp --identifier "$ID.rastertom12w" --sign "$SIGN_APP" "$OUT/scripts/rastertom12w"
 codesign --verify --strict "$OUT/scripts/rastertom12w"
 
-# 2. The scripts folder: postinstall + the filter + install.sh and what it needs (same layout as the repo: it reads $ici/../VERSION).
+# 2. The scripts folder: postinstall + the filter + install.sh and what it needs (same layout as the repo: it reads $ici/../VERSION): the
+# library, uninstall.sh, diagnostic.sh (install.sh lays it down in /Library/Printers/pilote-hp-m12w/) and one PPD per USB id (w and a families).
 cp "$ici/scripts/postinstall" "$OUT/scripts/postinstall"
-for f in install.sh uninstall.sh lib-m12w.sh m12w-natif.ppd; do cp "$racine/packaging/$f" "$OUT/scripts/packaging/$f"; done
+for f in install.sh uninstall.sh lib-m12w.sh diagnostic.sh m12w-natif.ppd m12a-natif.ppd; do cp "$racine/packaging/$f" "$OUT/scripts/packaging/$f"; done
 printf '%s\n' "$VERSION" > "$OUT/scripts/VERSION"
-chmod 0755 "$OUT/scripts/postinstall" "$OUT/scripts/rastertom12w" "$OUT/scripts/packaging/install.sh" "$OUT/scripts/packaging/uninstall.sh"
+chmod 0755 "$OUT/scripts/postinstall" "$OUT/scripts/rastertom12w" "$OUT/scripts/packaging/install.sh" "$OUT/scripts/packaging/uninstall.sh" "$OUT/scripts/packaging/diagnostic.sh"
 # No extended attributes (com.apple.provenance, quarantine…) in the scripts folder: they would travel as `._*` AppleDouble files.
 xattr -cr "$OUT/scripts" 2> /dev/null || true
 

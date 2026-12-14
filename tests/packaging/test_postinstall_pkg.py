@@ -29,7 +29,7 @@ class TestPostinstall(Fixtures, Banc):
         self.paquet = os.path.join(self.tmp, "paquet-scripts")
         os.makedirs(os.path.join(self.paquet, "packaging"))
         shutil.copy(POSTINSTALL, self.paquet)
-        for nom in ("install.sh", "uninstall.sh", "lib-m12w.sh", "m12w-natif.ppd"):
+        for nom in ("install.sh", "uninstall.sh", "lib-m12w.sh", "diagnostic.sh", "m12w-natif.ppd", "m12a-natif.ppd"):
             shutil.copy(os.path.join(RACINE, "packaging", nom), os.path.join(self.paquet, "packaging"))
         shutil.copy(self.binaire, os.path.join(self.paquet, "rastertom12w"))
         os.chmod(os.path.join(self.paquet, "rastertom12w"), 0o755)

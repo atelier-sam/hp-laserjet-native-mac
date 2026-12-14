@@ -719,7 +719,7 @@ class TestPresenceUsb(Monde):
 
     def test_meme_numero_que_les_files(self):
         sortie = self.rapport("--complet").stdout
-        self.assertEqual(valeur(sortie, "M12w branchée (ioreg)"), "oui (1)")
+        self.assertEqual(valeur(sortie, "imprimante branchée (ioreg)"), "oui (1)")
         self.assertEqual(self.comparaison(sortie), ["la file neuve vise CETTE imprimante ; la file HP vise CETTE imprimante"])
 
     def test_autre_numero(self):
@@ -732,35 +732,73 @@ class TestPresenceUsb(Monde):
     def test_aucune_m12w_et_les_leurres_ne_comptent_pas(self):
         self.usb(registre())
         sortie = self.rapport("--complet").stdout
-        self.assertTrue(valeur(sortie, "M12w branchée (ioreg)").startswith("non"))
+        self.assertTrue(valeur(sortie, "imprimante branchée (ioreg)").startswith("non"))
         for leurre in (SERIE_LEURRE_HP, SERIE_LEURRE_AUTRE_MARQUE, "HUB0000AAAA"):
             self.assertNotIn(leurre, sortie, "un périphérique qui n'est pas la M12w de HP est compté")
 
     def test_deux_m12w(self):
         self.usb(registre(m12w(SERIE_USB), m12w(SERIE_AUTRE)))
         sortie = self.rapport("--complet").stdout
-        self.assertEqual(valeur(sortie, "M12w branchée (ioreg)"), "oui (2)")
+        self.assertEqual(valeur(sortie, "imprimante branchée (ioreg)"), "oui (2)")
         self.assertEqual(len(self.comparaison(sortie)), 2)
 
     def test_m12w_sans_numero_de_serie_n_est_pas_une_absence(self):
         self.usb(registre(m12w(None)))
         sortie = self.rapport("--complet").stdout
-        self.assertEqual(valeur(sortie, "M12w branchée (ioreg)"), "oui (1)")
+        self.assertEqual(valeur(sortie, "imprimante branchée (ioreg)"), "oui (1)")
         self.assertEqual(valeur(sortie, "numéro de série USB"), "aucun annoncé")
         self.assertEqual(self.comparaison(sortie), ["non comparable (l'imprimante n'annonce pas de numéro de série)"])
 
     def test_ioreg_en_echec(self):
         self.usb(None)
         sortie = self.rapport().stdout
-        self.assertEqual(valeur(sortie, "M12w branchée (ioreg)"), "indéterminé (ioreg absent ou en échec)")
+        self.assertEqual(valeur(sortie, "imprimante branchée (ioreg)"), "indéterminé (ioreg absent ou en échec)")
+
+    def test_un_autre_modele_de_la_famille_est_vu_et_dit_untested(self):
+        for mdl, famille in (("M12a", "a"), ("M11a", "a"), ("M13c", "a"), ("M11w", "w"), ("M13cw", "w")):
+            with self.subTest(modele=mdl):
+                self.usb(registre(periph("HP LaserJet Pro " + mdl, "IOUSBHostDevice", "HP", "HP LaserJet Pro " + mdl, 1008, "AUTRE" + mdl)))
+                sortie = self.rapport("--complet").stdout
+                self.assertEqual(valeur(sortie, "imprimante branchée (ioreg)"), "oui (1)")
+                self.assertEqual(valeur(sortie, "modèle vu sur l'USB"), mdl)
+                self.assertEqual(valeur(sortie, "modèle").split(" (")[0], mdl)
+                self.assertIn("untested model", valeur(sortie, "état du modèle"))
+                self.assertEqual(valeur(sortie, "PPD attendu").split(" (")[0], "HP_LaserJet_Pro_M12%s_natif.ppd" % famille)
+                # les noms de file dérivent du modèle : celles de la M12w (installées par ce monde) ne sont plus celles qu'on cherche
+                self.assertEqual(valeur(sortie, "file neuve HP_LaserJet_Pro_%s_natif" % mdl), "absente")
+                self.assertEqual(valeur(sortie, "file HP HP_LaserJet_Pro_%s" % mdl), "absente")
+
+    def test_la_m12w_est_dite_testee_et_pas_untested(self):
+        sortie = self.rapport("--complet").stdout
+        self.assertEqual(valeur(sortie, "modèle").split(" (")[0], "M12w")
+        self.assertNotIn("untested", valeur(sortie, "état du modèle"))
+        self.assertIn("vérifié sur papier", valeur(sortie, "état du modèle"))
+
+    def test_deux_modeles_differents_le_rapport_ne_choisit_pas_et_le_dit(self):
+        self.usb(registre(m12w(SERIE_USB), periph("HP LaserJet Pro M12a", "IOUSBHostDevice", "HP", "HP LaserJet Pro M12a", 1008, "A12")))
+        sortie = self.rapport("--complet").stdout
+        self.assertEqual(valeur(sortie, "imprimante branchée (ioreg)"), "oui (2)")
+        self.assertIn("plusieurs modèles vus", valeur(sortie, "modèle"))
+
+    def test_modele_impose_et_modele_inconnu(self):
+        sortie = self.rapport("--modele", "m13cw").stdout
+        self.assertEqual(valeur(sortie, "modèle").split(" (")[0], "M13cw")
+        self.assertIn("imposé par --modele", valeur(sortie, "modèle"))
+        r = self.diagnostic("--modele", "M1132")
+        self.assertEqual(r.returncode, 64)
+        self.assertIn("modèle inconnu", r.stderr)
+
+    def test_un_mot_qui_contient_un_mdl_n_est_pas_un_modele(self):
+        self.usb(registre(periph("HP LaserJet Pro M12wx", "IOUSBHostDevice", "HP", "HP LaserJet Pro M12wx", 1008, "X1")))
+        self.assertTrue(valeur(self.rapport("--complet").stdout, "imprimante branchée (ioreg)").startswith("non"))
 
     def test_peripherique_sur_une_ligne_de_classe_inconnue_est_ignore(self):
         # Un nœud qui n'est pas un IOUSBHostDevice (une interface, par exemple) porte parfois les mêmes propriétés : il ne compte pas.
         texte = registre().replace("IOUSBHostDevice", "IOUSBHostInterface") + m12w(SERIE_USB).replace("IOUSBHostDevice", "IOUSBHostInterface") + "\n"
-        self.assertEqual(valeur(self.rapport("--complet").stdout, "M12w branchée (ioreg)"), "oui (1)",
+        self.assertEqual(valeur(self.rapport("--complet").stdout, "imprimante branchée (ioreg)"), "oui (1)",
                          "contrôle positif : le registre d'origine donne une M12w")
         self.usb(texte)
-        self.assertTrue(valeur(self.rapport("--complet").stdout, "M12w branchée (ioreg)").startswith("non"))
+        self.assertTrue(valeur(self.rapport("--complet").stdout, "imprimante branchée (ioreg)").startswith("non"))
 
 
 # ============================================================================================================================

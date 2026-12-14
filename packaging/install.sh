@@ -1,29 +1,37 @@
 #!/bin/bash
 # install.sh : installe le filtre natif rastertom12w et crée UNE file d'impression NEUVE, à côté de celle de HP s'il y en a une.
 #
-#   sudo packaging/install.sh [--a-blanc] [--file NOM] [--dossier DIR] [--hp NOM] [--binaire CHEMIN] [--ppd CHEMIN]
+#   sudo packaging/install.sh [--a-blanc] [--modele MDL] [--file NOM] [--dossier DIR] [--hp NOM] [--binaire CHEMIN] [--ppd CHEMIN]
 #                             [--uri URI | --en-attente | --sans-file]
 #
-# `--sans-file` (le paquet .pkg le joue quand aucune M12w n'est branchée) : pose le filtre, le marqueur et le PPD, mais ne crée AUCUNE file.
-# Le PPD est aussi copié dans /Library/Printers/PPDs/Contents/Resources/ : c'est là que macOS cherche les pilotes tiers, donc
-# « HP LaserJet Pro M12w (natif arm64) » est choisissable dans Réglages > Imprimantes > Ajouter, imprimante branchée, sans Terminal.
-# uninstall.sh retire ce PPD et les files ajoutées ainsi. Relancer sans `--sans-file`, imprimante branchée, crée la file.
+# Les modèles servis (le filtre est le même ; seul le PPD change, un par identifiant USB, comme HP) : M12w, M11w, M13cw (PPD
+# m12w-natif.ppd, USB 03f0:952a) et M12a, M11a, M13c (m12a-natif.ppd, 03f0:942a). Seule la M12w a été imprimée sur papier. Le modèle (MDL)
+# est LU, jamais deviné, dans cet ordre : `--modele MDL` ; l'URI imposée ; la file HP ; l'imprimante branchée en USB (`lpinfo -v`) ; l'une
+# de nos files déjà là ; sinon la M12w. Les noms de files en dérivent (HP_LaserJet_Pro_<MDL>_natif, file HP HP_LaserJet_Pro_<MDL>) sauf
+# `--file` / `--hp`.
+#
+# `--sans-file` (le paquet .pkg le joue quand aucune imprimante n'est branchée) : pose le filtre, le marqueur et les PPD, mais ne crée AUCUNE
+# file. Sans `--modele` (ni `--ppd`), les PPD des DEUX familles sont posés ; avec, seulement celui du modèle. Ils sont copiés dans
+# /Library/Printers/PPDs/Contents/Resources/ : c'est là que macOS cherche les pilotes tiers, donc « HP LaserJet Pro M12w (natif arm64) » (ou
+# « … M12 … » pour M12a, M11a, M13c) est choisissable dans Réglages > Imprimantes > Ajouter, imprimante branchée, sans Terminal.
+# uninstall.sh retire ces PPD et les files ajoutées ainsi. Relancer sans `--sans-file`, imprimante branchée, crée la file.
 #
 # Ce que le script fait, et rien d'autre :
 #   1. pose build/livre/rastertom12w (le filtre Rust, `make livre` ; `--binaire build/rastertom12w` pose le filtre C de référence)
 #      dans /Library/Printers/pilote-hp-m12w/ (root:wheel 0755, dossier idem : cupsd refuse sinon
-#      un filtre « insecure », et /usr/libexec/cups/filter est sous SIP), et y copie uninstall.sh et lib-m12w.sh : la
-#      désinstallation se passe du dépôt (sudo /Library/Printers/pilote-hp-m12w/uninstall.sh) ;
-#   2. installe le PPD DU DÉPÔT (packaging/m12w-natif.ppd, `--ppd` pour un autre) : seul le chemin du filtre y est remplacé,
-#      par `sed`, quand --dossier diffère du dossier par défaut (docs/PPD.md). Ni le PPD ni le pilote de HP ne sont lus ni
+#      un filtre « insecure », et /usr/libexec/cups/filter est sous SIP), et y copie uninstall.sh, lib-m12w.sh et diagnostic.sh : la
+#      désinstallation et le diagnostic se passent du dépôt (sudo /Library/Printers/pilote-hp-m12w/uninstall.sh ;
+#      /Library/Printers/pilote-hp-m12w/diagnostic.sh, en lecture seule) ;
+#   2. installe le PPD DU DÉPÔT du modèle (packaging/m12w-natif.ppd ou m12a-natif.ppd, `--ppd` pour un autre) : seul le chemin du filtre y
+#      est remplacé, par `sed`, quand --dossier diffère du dossier par défaut (docs/PPD.md). Ni le PPD ni le pilote de HP ne sont lus ni
 #      nécessaires, et aucun python3 ;
-#   3. crée la file HP_LaserJet_Pro_M12w_natif. Son URI est LUE, jamais construite, dans cet ordre :
+#   3. crée la file HP_LaserJet_Pro_<MDL>_natif. Son URI est LUE, jamais construite, dans cet ordre :
 #        --uri URI                           l'URI imposée (le vérificateur vise ainsi un écouteur local) ;
 #        la file HP, si elle existe          le même périphérique qu'elle ;
-#        `lpinfo --include-schemes usb -v`   la M12w branchée en USB (une seule : s'il y en a plusieurs, le script refuse) ;
+#        `lpinfo --include-schemes usb -v`   l'imprimante de ce modèle branchée en USB (une seule : s'il y en a plusieurs, le script refuse) ;
 #        notre file, si elle existe déjà     son URI est gardée.
 #      Sans rien de tout cela (imprimante débranchée, pas de file HP), le script REFUSE (code 66) : --en-attente crée la file sur
-#      l'URI d'attente de lib-m12w.sh (usb://HP/HP%20LaserJet%20Pro%20M12w, sans numéro de série) ; relancer le script
+#      l'URI d'attente du modèle (usb://HP/HP%20LaserJet%20Pro%20M12w, sans numéro de série) ; relancer le script
 #      imprimante branchée remplace cette URI par la vraie.
 # Avant tout, le binaire est contrôlé SANS être lancé : s'il porte la quarantaine de macOS (reçu par téléchargement), le script REFUSE
 # (code 78) et n'écrit rien, car macOS suspendrait son lancement en attendant une réponse humaine. Il ne retire jamais la quarantaine
@@ -41,11 +49,15 @@ racine=$(cd "$ici/.." && pwd)
 # shellcheck source=packaging/lib-m12w.sh
 . "$ici/lib-m12w.sh" || { echo "ERREUR: bibliothèque $ici/lib-m12w.sh illisible : rien n'est modifié" >&2; exit 70; }
 
-HP=$HP_PAR_DEFAUT
-FILE=$FILE_PAR_DEFAUT
+HP=
+FILE=
+HP_DONNE=0
+FILE_DONNE=0
 DOSSIER=$DOSSIER_PAR_DEFAUT
 BIN=$racine/build/livre/rastertom12w
-PPD_SRC=$ici/m12w-natif.ppd
+PPD_SRC=
+PPD_DONNE=0
+MODELE=
 URI_IMPOSEE=
 URI_DONNEE=0
 EN_ATTENTE=0
@@ -58,11 +70,12 @@ while [ $# -gt 0 ]; do
         --a-blanc) A_BLANC=1 ;;
         --en-attente) EN_ATTENTE=1 ;;
         --sans-file) SANS_FILE=1 ;;
-        --file) [ $# -ge 2 ] || echec 64 "--file demande un nom"; FILE=$2; shift ;;
+        --modele) [ $# -ge 2 ] && [ -n "$2" ] || echec 64 "--modele demande un modèle (M12w, M12a, M11a, M11w, M13c, M13cw)"; MODELE=$2; shift ;;
+        --file) [ $# -ge 2 ] || echec 64 "--file demande un nom"; FILE=$2; FILE_DONNE=1; shift ;;
         --dossier) [ $# -ge 2 ] || echec 64 "--dossier demande un chemin"; DOSSIER=$2; shift ;;
-        --hp) [ $# -ge 2 ] || echec 64 "--hp demande un nom"; HP=$2; shift ;;
+        --hp) [ $# -ge 2 ] || echec 64 "--hp demande un nom"; HP=$2; HP_DONNE=1; shift ;;
         --binaire) [ $# -ge 2 ] || echec 64 "--binaire demande un chemin"; BIN=$2; shift ;;
-        --ppd) [ $# -ge 2 ] || echec 64 "--ppd demande un chemin"; PPD_SRC=$2; shift ;;
+        --ppd) [ $# -ge 2 ] || echec 64 "--ppd demande un chemin"; PPD_SRC=$2; PPD_DONNE=1; shift ;;
         --uri) [ $# -ge 2 ] || echec 64 "--uri demande une URI"; URI_IMPOSEE=$2; URI_DONNEE=1; shift ;;
         -h | --help) usage; exit 0 ;;
         *) usage >&2; echec 64 "argument inconnu : $1" ;;
@@ -71,6 +84,109 @@ while [ $# -gt 0 ]; do
 done
 
 exiger_root
+# Les noms donnés à la main se contrôlent AVANT de servir à interroger CUPS (un nom qui commence par « - » serait pris pour une option).
+[ "$HP_DONNE" = 0 ] || valider_file "$HP"
+[ "$FILE_DONNE" = 0 ] || valider_file "$FILE"
+
+# ---- Quel modèle ? --------------------------------------------------------------------------------------------------------
+# Le MDL (M12w, M12a, M11a, M11w, M13c, M13cw) choisit le PPD et les noms par défaut des files (HP_LaserJet_Pro_<MDL>[_natif]). Il est LU,
+# jamais deviné, dans cet ordre : --modele ; l'URI imposée par --uri ; la file HP (celle de --hp, ou la seule file HP aux noms par défaut) ;
+# l'imprimante branchée en USB (lpinfo -v) ; l'une de NOS files déjà là ; sinon la M12w, comme la v0.1.0. `--sans-file` sans --modele ne
+# lit rien : il pose les PPD des deux familles. La sonde USB n'est lancée qu'une fois, et seulement quand elle sert.
+DECOUVERTE_FAITE=0
+TROUVEES=
+CODE_USB=1
+decouvrir_usb() {
+    [ "$DECOUVERTE_FAITE" = 0 ] || return 0
+    # --include-schemes usb : ne sonder que l'USB (sans lui, lpinfo -v interroge aussi le réseau, snmp et dnssd, et traîne).
+    decouverte=$(lpinfo --include-schemes usb -v 2> /dev/null)
+    code_lpinfo=$?
+    [ "$code_lpinfo" -eq 0 ] || echec 70 "lpinfo -v a échoué (code $code_lpinfo ; cupsd arrêté ?) : l'imprimante ne peut pas être cherchée. --uri URI impose le périphérique, --modele MDL le modèle."
+    TROUVEES=$(printf '%s\n' "$decouverte" | uri_usb_modeles)
+    CODE_USB=$?
+    DECOUVERTE_FAITE=1
+}
+
+MDL=
+SOURCE_MDL=
+if [ -n "$MODELE" ]; then
+    MDL=$(modele_champ "$MODELE" 1) || echec 64 "--modele $MODELE : modèle inconnu (connus : $(mdls_connus | tr '\n' ' '))"
+    SOURCE_MDL="imposé par --modele"
+elif [ "$URI_DONNEE" = 1 ]; then
+    # L'URI imposée dit le modèle si elle le porte ; sinon (un écouteur local du vérificateur, par exemple) c'est le modèle par défaut :
+    # imposer l'URI dispense de chercher l'imprimante.
+    if MDL=$(mdl_de_uri "$URI_IMPOSEE"); then
+        SOURCE_MDL="lu dans l'URI imposée"
+    else
+        MDL=$MODELE_PAR_DEFAUT
+        SOURCE_MDL="aucun indice dans l'URI imposée : la $MODELE_PAR_DEFAUT par défaut (--modele MDL pour un autre)"
+    fi
+elif [ "$SANS_FILE" = 1 ]; then
+    MDL=$MODELE_PAR_DEFAUT
+    SOURCE_MDL="aucun (--sans-file pose les PPD des deux familles)"
+else
+    MDL=
+    if [ "$HP_DONNE" = 1 ] && file_existe "$HP"; then
+        MDL=$(mdl_de_uri "$(uri_de "$HP")") && SOURCE_MDL="lu dans l'URI de la file HP « $HP »"
+    elif [ "$HP_DONNE" = 0 ]; then
+        existantes=
+        nb_hp=0
+        for m in $(mdls_connus); do
+            if file_existe "$(hp_defaut_de "$m")"; then existantes=$m; nb_hp=$((nb_hp + 1)); fi
+        done
+        if [ "$nb_hp" -eq 1 ]; then MDL=$existantes; SOURCE_MDL="la file HP « $(hp_defaut_de "$existantes") »"; fi
+    fi
+    if [ -z "$MDL" ]; then
+        decouvrir_usb
+        case $CODE_USB in
+            0) MDL=$(mdl_de_uri "$TROUVEES") && SOURCE_MDL="l'imprimante branchée en USB (lpinfo -v)" ;;
+            2)
+                liste=
+                modeles_vus=
+                while IFS= read -r u; do
+                    liste="$liste ${u%%\?*}…($(serie_abregee "$u"))"
+                    m=$(mdl_de_uri "$u")
+                    case " $modeles_vus " in *" $m "*) ;; *) modeles_vus="$modeles_vus $m" ;; esac
+                done << FIN
+$TROUVEES
+FIN
+                # un seul modèle vu en plusieurs exemplaires : « plusieurs M12w » ; sinon, des modèles différents.
+                quoi="plusieurs imprimantes de la famille"
+                [ "$(printf '%s\n' $modeles_vus | wc -l | tr -d ' ')" -ne 1 ] || quoi="plusieurs ${modeles_vus# }"
+                echec 64 "$quoi sont branchées en USB :$liste. Le script ne choisit pas à la place de l'utilisateur : n'en laisser qu'une, ou --modele MDL, ou --uri URI."
+                ;;
+        esac
+    fi
+    if [ -z "$MDL" ]; then
+        existantes=
+        nb_nos=0
+        for m in $(mdls_connus); do
+            if file_existe "$(file_defaut_de "$m")"; then existantes=$m; nb_nos=$((nb_nos + 1)); fi
+        done
+        if [ "$nb_nos" -eq 1 ]; then MDL=$existantes; SOURCE_MDL="notre file « $(file_defaut_de "$existantes") » déjà là"; fi
+    fi
+    if [ -z "$MDL" ]; then
+        MDL=$MODELE_PAR_DEFAUT
+        SOURCE_MDL="aucun indice : la $MODELE_PAR_DEFAUT par défaut (--modele MDL pour un autre)"
+    fi
+fi
+[ -n "$MDL" ] || MDL=$MODELE_PAR_DEFAUT
+[ -n "$SOURCE_MDL" ] || SOURCE_MDL="aucun indice : la $MODELE_PAR_DEFAUT par défaut"
+[ "$HP_DONNE" = 1 ] || HP=$(hp_defaut_de "$MDL")
+[ "$FILE_DONNE" = 1 ] || FILE=$(file_defaut_de "$MDL")
+PPD_SYSTEME_NOM=$(ppd_systeme_de "$MDL") || echec 70 "le tableau des modèles de lib-m12w.sh n'a pas de PPD de Réglages pour $MDL"
+[ "$PPD_DONNE" = 1 ] || PPD_SRC=$ici/$(ppd_depot_de "$MDL")
+# Les PPD que --sans-file pose dans Réglages > Imprimantes : ceux des deux familles quand rien ne choisit un modèle, celui du modèle sinon.
+# Une ligne `source|nom dans Réglages` par PPD.
+if [ "$SANS_FILE" = 1 ] && [ -z "$MODELE" ] && [ "$PPD_DONNE" = 0 ]; then
+    LISTE_PPD=
+    for noms in $(printf '%s\n' "$M12W_MODELES" | cut -d'|' -f5,6 | sort -u); do
+        src=${noms%%|*}
+        LISTE_PPD="$LISTE_PPD$ici/${src##*/}|${noms##*|}"$'\n'
+    done
+else
+    LISTE_PPD="$PPD_SRC|$PPD_SYSTEME_NOM"$'\n'
+fi
 valider_file "$FILE"
 valider_file "$HP"
 valider_dossier "$DOSSIER"
@@ -119,13 +235,21 @@ if [ "$code" -ne 1 ] || ! printf '%s' "$sortie" | grep -q 'usage:'; then
 fi
 
 # Ce qu'on copie dans le dossier d'installation pour pouvoir se désinstaller sans le dépôt
-for f in uninstall.sh lib-m12w.sh; do
+for f in uninstall.sh lib-m12w.sh diagnostic.sh; do
     [ -r "$ici/$f" ] || echec 66 "$ici/$f introuvable : install.sh se lance depuis un dossier packaging/ complet"
 done
 
-# Le PPD du dépôt, avec le chemin du filtre de CE dossier. Un PPD qui n'est pas le nôtre (celui de HP, par exemple) est refusé ici.
-ppd_pour_dossier "$PPD_SRC" "$DOSSIER" "$tmp/natif.ppd" || echec 66 "PPD refusé (voir ci-dessus) : rien n'est modifié"
-chmod 0644 "$tmp/natif.ppd"
+# Les PPD du dépôt (un pour la file ; un par famille avec --sans-file), avec le chemin du filtre de CE dossier. Un PPD qui n'est pas le
+# nôtre (celui de HP, par exemple) est refusé ici. $tmp/ppd-N.ppd est le Nᵉ de LISTE_PPD.
+nb_ppd=0
+while IFS='|' read -r src nom; do
+    [ -n "$src" ] || continue
+    nb_ppd=$((nb_ppd + 1))
+    ppd_pour_dossier "$src" "$DOSSIER" "$tmp/ppd-$nb_ppd.ppd" < /dev/null || echec 66 "PPD refusé (voir ci-dessus) : rien n'est modifié"
+    chmod 0644 "$tmp/ppd-$nb_ppd.ppd"
+done << FIN
+$LISTE_PPD
+FIN
 
 # La file HP est FACULTATIVE : sur un Mac sans pilote HP, il n'y a rien à copier ni à protéger.
 hp_existe=0
@@ -150,24 +274,19 @@ if [ -z "$URI" ] && [ "$hp_existe" = 1 ]; then
     fi
 fi
 if [ -z "$URI" ]; then
-    # --include-schemes usb : ne sonder que l'USB (sans lui, lpinfo -v interroge aussi le réseau, snmp et dnssd, et traîne).
-    decouverte=$(lpinfo --include-schemes usb -v 2> /dev/null)
-    code_lpinfo=$?
-    [ "$code_lpinfo" -eq 0 ] || echec 70 "lpinfo -v a échoué (code $code_lpinfo ; cupsd arrêté ?) : l'imprimante ne peut pas être cherchée. --uri URI impose le périphérique."
-    trouvees=$(printf '%s\n' "$decouverte" | uri_usb_m12w)
-    case $? in
-        0)
-            URI=$trouvees
-            SOURCE_URI="la M12w branchée en USB (lpinfo -v)"
-            ;;
-        2)
-            liste=
-            while IFS= read -r u; do liste="$liste ${u%%\?*}…($(serie_abregee "$u"))"; done << FIN
+    decouvrir_usb
+    trouvees=$(printf '%s\n' "$TROUVEES" | uris_du_modele "$MDL")
+    nb_usb=$(printf '%s' "$trouvees" | grep -c .)
+    if [ "$nb_usb" -eq 1 ]; then
+        URI=$trouvees
+        SOURCE_URI="la $MDL branchée en USB (lpinfo -v)"
+    elif [ "$nb_usb" -gt 1 ]; then
+        liste=
+        while IFS= read -r u; do liste="$liste ${u%%\?*}…($(serie_abregee "$u"))"; done << FIN
 $trouvees
 FIN
-            echec 64 "plusieurs M12w sont branchées en USB :$liste. Le script ne choisit pas à la place de l'utilisateur : n'en laisser qu'une, ou --uri URI."
-            ;;
-    esac
+        echec 64 "plusieurs $MDL sont branchées en USB :$liste. Le script ne choisit pas à la place de l'utilisateur : n'en laisser qu'une, ou --uri URI."
+    fi
 fi
 if [ -z "$URI" ] && file_existe "$FILE"; then
     URI=$(uri_de "$FILE")
@@ -175,11 +294,11 @@ if [ -z "$URI" ] && file_existe "$FILE"; then
 fi
 if [ -z "$URI" ]; then
     if [ "$EN_ATTENTE" = 1 ]; then
-        URI=$URI_EN_ATTENTE
+        URI=$(uri_en_attente "$MDL")
         uri_attente=1
-        SOURCE_URI="d'attente (--en-attente) : aucune M12w n'est branchée et aucune file ne la désigne"
+        SOURCE_URI="d'attente (--en-attente) : aucune $MDL n'est branchée et aucune file ne la désigne"
     else
-        echec 66 "aucune imprimante M12w trouvée : pas d'URI imposée, pas de file HP, rien en USB (lpinfo -v), pas de file à nous. Brancher l'imprimante et relancer, ou --uri URI, ou --en-attente (crée la file sur l'URI d'attente, à compléter par une relance imprimante branchée)."
+        echec 66 "aucune imprimante $MDL trouvée : pas d'URI imposée, pas de file HP, rien en USB (lpinfo -v), pas de file à nous. Brancher l'imprimante et relancer, ou --uri URI, ou --en-attente (crée la file sur l'URI d'attente, à compléter par une relance imprimante branchée ; --modele MDL pour un autre modèle que la $MDL)."
     fi
 fi
 # Une URI lue (et non imposée) qui n'a pas la forme d'une URI est un état inattendu de CUPS, pas une faute d'argument : 66.
@@ -202,17 +321,22 @@ dossier_existait=0
 dossier_a_nous "$DOSSIER" && dossier_existait=1
 file_existait=0
 file_existe "$FILE" && file_existait=1
-ppd_systeme_existait=0
+PPD_EXISTAIT=
 if [ "$SANS_FILE" = 1 ]; then
-    # Le dossier des PPD de macOS n'est pas à nous : on n'y écrit que notre fichier, et jamais par un lien symbolique ni par-dessus un
+    # Le dossier des PPD de macOS n'est pas à nous : on n'y écrit que nos fichiers, et jamais par un lien symbolique ni par-dessus un
     # fichier étranger du même nom.
     if [ -L "$PPD_SYSTEME_DIR" ]; then
         echec 73 "$PPD_SYSTEME_DIR est un lien symbolique : rien n'est modifié, à examiner à la main"
     fi
-    if [ -e "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM" ] || [ -L "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM" ]; then
-        ppd_systeme_a_nous || echec 73 "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM existe et n'est pas à nous (pas de « natif arm64 », ou lien symbolique) : rien n'est modifié"
-        ppd_systeme_existait=1
-    fi
+    while IFS='|' read -r src nom; do
+        [ -n "$nom" ] || continue
+        if [ -e "$PPD_SYSTEME_DIR/$nom" ] || [ -L "$PPD_SYSTEME_DIR/$nom" ]; then
+            ppd_systeme_a_nous "$nom" || echec 73 "$PPD_SYSTEME_DIR/$nom existe et n'est pas à nous (pas de « natif arm64 », ou lien symbolique) : rien n'est modifié"
+            PPD_EXISTAIT="$PPD_EXISTAIT$nom"$'\n'
+        fi
+    done << FIN
+$LISTE_PPD
+FIN
 fi
 
 VERSION=$(version_de "$racine")
@@ -237,11 +361,12 @@ else
 fi
 dire "dossier du filtre  : $DOSSIER$([ $dossier_existait = 1 ] && echo " (mise à jour de notre installation : ${version_avant:-version inconnue} -> $VERSION)")"
 if [ "$SANS_FILE" = 1 ]; then
-    dire "file neuve         : (aucune) ; PPD pour Réglages > Imprimantes : $PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM"
+    dire "file neuve         : (aucune) ; PPD pour Réglages > Imprimantes : $(printf '%s' "$LISTE_PPD" | cut -d'|' -f2 | sed "s|^|$PPD_SYSTEME_DIR/|" | tr '\n' ' ')"
 else
     dire "file neuve         : $FILE$([ $file_existait = 1 ] && echo ' (mise à jour de notre file)')"
 fi
 dire "version            : $VERSION"
+dire "modèle             : $MDL ($SOURCE_MDL)"
 [ "$A_BLANC" = 1 ] && dire "--a-blanc : les contrôles préalables sont passés, rien ne sera modifié."
 
 # ---- Installation : en cas d'échec, on retire ce que CE passage a créé, jamais ce qui existait --------------------------
@@ -249,7 +374,12 @@ annuler() {
     [ "$A_BLANC" = 1 ] && return 0
     [ "$SANS_FILE" = 1 ] || { [ "$file_existait" = 0 ] && file_existe "$FILE" && muter lpadmin -x "$FILE" > /dev/null 2>&1; }
     if [ "$SANS_FILE" = 1 ]; then
-        [ "$ppd_systeme_existait" = 1 ] || rm -f "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM"
+        while IFS='|' read -r src nom; do
+            [ -n "$nom" ] || continue
+            case "$PPD_EXISTAIT" in *"$nom"$'\n'*) ;; *) rm -f "$PPD_SYSTEME_DIR/$nom" ;; esac
+        done << FIN
+$LISTE_PPD
+FIN
         rm -f "$PPD_SYSTEME_DIR/.nouveau.$$"
     fi
     if [ "$dossier_existait" = 0 ] && [ -d "$DOSSIER" ]; then
@@ -268,6 +398,8 @@ if [ "$A_BLANC" = 0 ]; then
     # La bibliothèque avant le script qui la charge : à aucun instant un uninstall.sh posé ne cherche une bibliothèque absente.
     poser 0644 "$ici/lib-m12w.sh" "$DOSSIER/lib-m12w.sh" || { annuler; echec 74 "pose de lib-m12w.sh impossible"; }
     poser 0755 "$ici/uninstall.sh" "$DOSSIER/uninstall.sh" || { annuler; echec 74 "pose de uninstall.sh impossible"; }
+    # Le diagnostic, en lecture seule : posé pour se lancer sans clone ni réseau (sudo n'est pas nécessaire pour l'exécuter).
+    poser 0755 "$ici/diagnostic.sh" "$DOSSIER/diagnostic.sh" || { annuler; echec 74 "pose de diagnostic.sh impossible"; }
     {
         printf 'pilote-hp-m12w\n'
         printf 'format=2\nversion=%s\n' "$VERSION"
@@ -287,12 +419,19 @@ if [ "$A_BLANC" = 0 ]; then
             # shellcheck disable=SC2086
             install -d $DROITS_PROPRIETAIRE -m 0755 "$PPD_SYSTEME_DIR" || { annuler; echec 74 "création de $PPD_SYSTEME_DIR impossible"; }
         fi
-        poser 0644 "$tmp/natif.ppd" "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM" || { annuler; echec 74 "pose du PPD dans $PPD_SYSTEME_DIR impossible"; }
+        i=0
+        while IFS='|' read -r src nom; do
+            [ -n "$nom" ] || continue
+            i=$((i + 1))
+            poser 0644 "$tmp/ppd-$i.ppd" "$PPD_SYSTEME_DIR/$nom" < /dev/null || { annuler; echec 74 "pose du PPD $nom dans $PPD_SYSTEME_DIR impossible"; }
+        done << FIN
+$LISTE_PPD
+FIN
     fi
 fi
 
 if [ "$SANS_FILE" = 0 ]; then
-    muter lpadmin -p "$FILE" -E -v "$URI" -P "$tmp/natif.ppd" -D "HP LaserJet Pro M12w (pilote natif arm64)" \
+    muter lpadmin -p "$FILE" -E -v "$URI" -P "$tmp/ppd-1.ppd" -D "HP LaserJet Pro $MDL (pilote natif arm64)" \
         -o printer-is-shared=false || { annuler; echec 74 "lpadmin a échoué : retiré ce que ce passage avait créé"; }
 fi
 
@@ -300,14 +439,23 @@ fi
 
 # ---- Contrôles après coup -------------------------------------------------------------------------------------------------
 if [ "$SANS_FILE" = 1 ]; then
-    ppd_systeme_a_nous || { annuler; echec 70 "le PPD de $PPD_SYSTEME_DIR n'est pas posé"; }
+    while IFS='|' read -r src nom; do
+        [ -n "$nom" ] || continue
+        ppd_systeme_a_nous "$nom" || { annuler; echec 70 "le PPD $nom de $PPD_SYSTEME_DIR n'est pas posé"; }
+        if [ -n "$DROITS_PROPRIETAIRE" ]; then
+            [ "$(droits_de "$PPD_SYSTEME_DIR/$nom")" = "root:wheel 644" ] || echec 70 "droits du PPD $nom : $(droits_de "$PPD_SYSTEME_DIR/$nom") (root:wheel 644 attendu)"
+        fi
+    done << FIN
+$LISTE_PPD
+FIN
     if [ -n "$DROITS_PROPRIETAIRE" ]; then
         [ "$(droits_de "$DOSSIER")" = "root:wheel 755" ] || echec 70 "droits de $DOSSIER : $(droits_de "$DOSSIER") (root:wheel 755 attendu)"
         [ "$(droits_de "$DOSSIER/rastertom12w")" = "root:wheel 755" ] || echec 70 "droits du binaire : $(droits_de "$DOSSIER/rastertom12w") (root:wheel 755 attendu)"
-        [ "$(droits_de "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM")" = "root:wheel 644" ] || echec 70 "droits du PPD : $(droits_de "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM") (root:wheel 644 attendu)"
+        [ "$(droits_de "$DOSSIER/diagnostic.sh")" = "root:wheel 755" ] || echec 70 "droits du diagnostic : $(droits_de "$DOSSIER/diagnostic.sh") (root:wheel 755 attendu)"
     fi
     dire ""
-    dire "OK : filtre et PPD posés, aucune file créée. Réglages > Imprimantes > Ajouter, imprimante branchée, « HP LaserJet Pro M12w (natif arm64) »."
+    dire "OK : filtre et PPD posés, aucune file créée. Réglages > Imprimantes > Ajouter, imprimante branchée : « HP LaserJet Pro M12w (natif arm64) » (M12w, M11w, M13cw) ou « HP LaserJet Pro M12 (natif arm64) » (M12a, M11a, M13c)."
+    dire "Diagnostic (lecture seule) : $DOSSIER/diagnostic.sh"
     dire "Retrait : sudo $DOSSIER/uninstall.sh"
     exit 0
 fi

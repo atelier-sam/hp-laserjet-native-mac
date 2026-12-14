@@ -1,0 +1,4 @@
+network socket
+network ipp
+network lpd
+direct usb://HP/HP%20LaserJet%20Pro%20M11w?serial=000000000FAKE0013

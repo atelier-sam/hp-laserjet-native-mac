@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Installer distribution for m12w-cups. build-pkg.sh substitutes @VERSION@. -->
 <installer-gui-script minSpecVersion="2">
-    <title>HP LaserJet Pro M12w driver (native arm64)</title>
+    <title>HP LaserJet Pro M12w / M11 / M12 / M13 driver (native arm64)</title>
     <welcome file="welcome.html" mime-type="text/html"/>
     <license file="license.txt" mime-type="text/plain"/>
     <conclusion file="conclusion.html" mime-type="text/html"/>

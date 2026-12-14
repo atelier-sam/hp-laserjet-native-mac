@@ -7,10 +7,12 @@
 # cannot drift apart: same folder (/Library/Printers/pilote-hp-m12w, root:wheel 0755), same PPD, same queue name, same guards
 # (the existing HP queue is fingerprinted before and after and never modified; a queue or folder that is not ours is refused).
 #
-#   1. a USB M12w is plugged in  -> install.sh creates the queue HP_LaserJet_Pro_M12w_natif;
-#   2. none is found (or several) -> install.sh --sans-file lays down the filter and the PPD only; the user then adds the printer in
-#      System Settings > Printers & Scanners and picks "HP LaserJet Pro M12w (natif arm64)" (the conclusion screen says so). Running
-#      the package again with the printer plugged in creates the queue (install.sh is its own updater).
+#   1. a USB printer of the family (M12w, M12a, M11a, M11w, M13c, M13cw) is plugged in -> install.sh creates the queue
+#      HP_LaserJet_Pro_<model>_natif;
+#   2. none is found (or several) -> install.sh --sans-file lays down the filter and the two PPDs (one per USB id) only; the user then
+#      adds the printer in System Settings > Printers & Scanners and picks "HP LaserJet Pro M12w (natif arm64)" or "... M12 (natif arm64)"
+#      (the conclusion screen says so). Running the package again with the printer plugged in creates the queue (install.sh is its own
+#      updater).
 #
 # Output goes to Installer's log (/var/log/install.log, tagged m12w-cups).
 set -u
@@ -53,7 +55,10 @@ if [ -f "$aqui/VERSION" ]; then log "version $(head -1 "$aqui/VERSION")"; fi
 /bin/bash "$install_sh" --binaire "$binaire"
 code=$?
 if [ "$code" -eq 0 ]; then
-    log "queue HP_LaserJet_Pro_M12w_natif created"
+    # The queue name depends on the model install.sh found: read it from the marker it just wrote (file=NAME).
+    marqueur=${M12W_RACINE_IMPRESSION:-/Library/Printers}/pilote-hp-m12w/.pilote-hp-m12w
+    nom_file=$(sed -n 's/^file=//p' "$marqueur" 2> /dev/null | head -1)
+    log "queue ${nom_file:-HP_LaserJet_Pro_M12w_natif} created"
     exit 0
 fi
 log "no queue created (install.sh exit $code): installing the filter and the PPD only"

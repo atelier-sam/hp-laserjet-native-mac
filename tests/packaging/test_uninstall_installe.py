@@ -236,7 +236,7 @@ class TestCopieDansLeDossier(Fixtures, Banc):
         os.makedirs(reel, mode=0o755)
         os.chmod(reel, 0o755)
         # le dossier réel imite une installation (marqueur de la file par défaut + des fichiers que `rm` aurait emportés)
-        for nom in ("rastertom12w", "uninstall.sh", "lib-m12w.sh", "hp-avant.txt"):
+        for nom in ("rastertom12w", "uninstall.sh", "lib-m12w.sh", "diagnostic.sh", "hp-avant.txt"):
             ecrire(os.path.join(reel, nom), "à garder\n")
         ecrire(os.path.join(reel, ".pilote-hp-m12w"), "pilote-hp-m12w\nfile=%s\nhp=%s\n" % (FILE, HP))
         os.symlink(reel, self.dossier)

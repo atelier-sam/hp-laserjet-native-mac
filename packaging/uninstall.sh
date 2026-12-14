@@ -94,10 +94,12 @@ if [ "$dossier_present" = 1 ] && [ -n "$nom_marque" ] && [ "$nom_marque" != "$FI
     && file_existe "$nom_marque" && est_a_nous "$nom_marque" "$DOSSIER"; then
     echec 64 "le marqueur de $DOSSIER nomme la file « $nom_marque », qui est à nous et pointe encore sur ce filtre ; --file désigne « $FILE ». Rien n'est modifié : retirer « $nom_marque » (sans --file), ou retirer les deux à la suite."
 fi
-# Le PPD que `install.sh --sans-file` a posé pour Réglages > Imprimantes, et les files que l'utilisateur a ajoutées avec lui (nom choisi par
+# Les PPD que `install.sh --sans-file` a posés pour Réglages > Imprimantes, et les files que l'utilisateur a ajoutées avec lui (nom choisi par
 # macOS) : sans le filtre elles ne pourraient plus rien imprimer, elles partent avec lui. Seules celles qui sont À NOUS (files_a_nous_autres).
+# Les PPD de Réglages sont ceux des deux familles (M12w/M11w/M13cw et M12a/M11a/M13c) : tous ceux qui sont à nous partent.
+ppds_a_retirer=$(ppds_systeme_a_nous)
 retire_ppd=0
-ppd_systeme_a_nous && retire_ppd=1
+[ -z "$ppds_a_retirer" ] || retire_ppd=1
 autres=
 [ "$dossier_present" = 0 ] || autres=$(files_a_nous_autres "$FILE" "$DOSSIER")
 for f in $autres; do
@@ -133,11 +135,13 @@ for f in $autres; do
     muter lpadmin -x "$f" || echec 74 "lpadmin -x $f a échoué"
 done
 if [ $retire_ppd = 1 ]; then
-    if [ "$A_BLANC" = 1 ]; then
-        dire "[à blanc] rm $PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM"
-    else
-        rm -f "$PPD_SYSTEME_DIR/$PPD_SYSTEME_NOM"
-    fi
+    for n in $ppds_a_retirer; do
+        if [ "$A_BLANC" = 1 ]; then
+            dire "[à blanc] rm $PPD_SYSTEME_DIR/$n"
+        else
+            rm -f "$PPD_SYSTEME_DIR/$n"
+        fi
+    done
 fi
 if [ $retire_dossier = 1 ]; then
     if [ "$A_BLANC" = 1 ]; then
