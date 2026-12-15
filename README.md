@@ -2,6 +2,7 @@
 
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
 ![Platform: macOS arm64](https://img.shields.io/badge/platform-macOS%20arm64-lightgrey.svg)
+[![Donate with GitHub Sponsors](https://img.shields.io/badge/donate-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/atelier-sam)
 
 **A native Apple Silicon (arm64) CUPS driver for the HP LaserJet Pro M11 / M12 / M13, the LaserJet Professional P1100 series
 and the M1130 / M1210 multifunctions (printing only), over USB.**
@@ -184,6 +185,11 @@ All of it is currently in French.
 
 Repository map: `src/` (C reference filter), `rust/` (the shipped filter), `packaging/` (installer, PPD, system test),
 `tests/` (unit, e2e, golden, differential), `captures/` (HP's output, the oracle), `third_party/jbig/` (JBIG-KIT 2.1).
+
+## Support the project
+
+This driver is free. If it kept your printer in use, you can [make a donation](https://github.com/sponsors/atelier-sam), one-time or monthly, for any amount (a GitHub account is needed).
+A donation does not buy support or extra features.
 
 ## License
 

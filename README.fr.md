@@ -2,6 +2,7 @@
 
 [![Licence : GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
 ![Plateforme : macOS arm64](https://img.shields.io/badge/platform-macOS%20arm64-lightgrey.svg)
+[![Faire un don avec GitHub Sponsors](https://img.shields.io/badge/faire%20un%20don-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/atelier-sam)
 
 **Un pilote CUPS natif Apple Silicon (arm64) pour les HP LaserJet Pro M11 / M12 / M13, la série LaserJet Professional P1100 et les
 multifonctions M1130 / M1210 (impression seulement), en USB.**
@@ -188,6 +189,11 @@ Le logiciel est fourni sans garantie (voir la licence).
 
 Plan du dépôt : `src/` (filtre C de référence), `rust/` (le filtre livré), `packaging/` (installeur, PPD, épreuve système),
 `tests/` (unitaires, e2e, jeu d'or, différentiel), `captures/` (sorties de HP, l'oracle), `third_party/jbig/` (JBIG-KIT 2.1).
+
+## Soutenir le projet
+
+Ce pilote est gratuit. S'il a évité à votre imprimante de partir à la benne, vous pouvez [faire un don](https://github.com/sponsors/atelier-sam), ponctuel ou mensuel, du montant de votre choix (un compte GitHub est nécessaire).
+Un don ne donne droit ni à une assistance ni à des fonctions en plus.
 
 ## Licence
 
