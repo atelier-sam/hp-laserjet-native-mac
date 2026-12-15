@@ -130,6 +130,46 @@ fn ecart_ppd(fichier: &str, attendu: &[u8], trouve: &[u8]) -> Option<String> {
     ecart_regeneration(fichier, "cargo xtask ppd", attendu, trouve)
 }
 
+/// Plus long `*ShortNickName` que `cupstestppd` accepte (en octets, `strlen`) : au-delà il répond « ShortNickName erroné » et
+/// rend le code 4. Le PPD de chaque modèle l'écrit `<nom court> (arm64)` ; la v0.3.0 en a livré sept à 32 sans que personne
+/// ne rejoue ce contrôle, d'où cette règle (v0.3.1).
+const SHORT_NICK_MAX: usize = 31;
+
+/// Les `*ShortNickName` d'un texte de PPD qui dépassent [`SHORT_NICK_MAX`] : `(valeur, longueur)`.
+fn short_nicks_trop_longs(ppd: &str) -> Vec<(String, usize)> {
+    ppd.lines()
+        .filter_map(|l| l.strip_prefix("*ShortNickName: \""))
+        .filter_map(|l| l.strip_suffix('"'))
+        .filter(|v| v.len() > SHORT_NICK_MAX)
+        .map(|v| (v.to_owned(), v.len()))
+        .collect()
+}
+
+/// Aucun `*ShortNickName` de plus de 31 caractères, ni dans les PPD régénérés (la cause : un nom court des données trop long),
+/// ni dans ceux du dépôt (une retouche à la main). Règle de `cupstestppd`, vérifiée ici parce que ce contrôle ne tourne pas dans
+/// les portes.
+fn controler_noms_courts(attendus: &[(String, String)], trouves: &[&[u8]]) -> Vec<String> {
+    let mut constats = Vec::new();
+    for (fichier, attendu) in attendus {
+        for (valeur, n) in short_nicks_trop_longs(attendu) {
+            constats.push(format!(
+                "{fichier} : ShortNickName « {valeur} » fait {n} caractères, plus que les {SHORT_NICK_MAX} de cupstestppd ; \
+                 raccourcir le nom court de ce modèle dans {FICHIER_DONNEES}"
+            ));
+        }
+    }
+    for ((fichier, _), trouve) in attendus.iter().zip(trouves.iter()) {
+        if let Ok(texte) = std::str::from_utf8(trouve) {
+            for (valeur, n) in short_nicks_trop_longs(texte) {
+                constats.push(format!(
+                    "{fichier} du dépôt : ShortNickName « {valeur} » fait {n} caractères, plus que les {SHORT_NICK_MAX} de cupstestppd"
+                ));
+            }
+        }
+    }
+    constats
+}
+
 /// Le tableau des modèles de `lib-m12w.sh` contre sa régénération depuis les données.
 fn controler_tableau_des_modeles(d: &Donnees, lib_sh: &str) -> Vec<String> {
     let attendu = match modeles::bloc_shell(d).and_then(|b| modeles::remplacer_bloc(lib_sh, &b)) {
@@ -675,6 +715,7 @@ pub fn controler_textes(s: &Sources<'_>) -> Vec<String> {
             constats.push(e);
         }
     }
+    constats.extend(controler_noms_courts(&attendus, &s.ppds));
     constats.extend(controler_tableau_des_modeles(&d, s.lib_sh));
     constats.extend(controler_papiers(&d, s.page_c));
     constats.extend(controler_erreurs(s.errors_h));
@@ -1416,6 +1457,56 @@ mod tests {
                 .iter()
                 .any(|c| c.contains("packaging/lib-m12w.sh")
                     && c.contains("diverge de la régénération")),
+            "{constats:?}"
+        );
+    }
+
+    #[test]
+    fn un_short_nick_name_est_refuse_a_32_caracteres_et_accepte_a_31() {
+        // 31 octets : la limite de cupstestppd, acceptée.
+        let a_31 = format!("*ShortNickName: \"{}\"\n", "a".repeat(31));
+        assert!(short_nicks_trop_longs(&a_31).is_empty());
+        // 32 octets : « ShortNickName erroné », refusé.
+        let a_32 = format!("*ShortNickName: \"{}\"\n", "a".repeat(32));
+        assert_eq!(
+            short_nicks_trop_longs(&a_32),
+            vec![("a".repeat(32), 32usize)]
+        );
+    }
+
+    #[test]
+    fn un_nom_court_des_donnees_qui_fait_32_caracteres_avec_le_suffixe_est_refuse() {
+        // Le cas réel de la v0.3.0 : « HP LaserJet M1214nfh MFP (arm64) » = 32.
+        let donnees = DONNEES.replace(
+            "|HP LaserJet M1214nfh|m1214nfh.ppd|",
+            "|HP LaserJet M1214nfh MFP|m1214nfh.ppd|",
+        );
+        assert_ne!(donnees, DONNEES);
+        let constats = controler_textes(&avec(&donnees, PPD, PAGE_C));
+        assert!(
+            constats.iter().any(|c| c.contains("m1214nfh")
+                && c.contains("ShortNickName")
+                && c.contains("32 caractères")),
+            "{constats:?}"
+        );
+    }
+
+    #[test]
+    fn un_short_nick_name_retouche_a_la_main_a_32_dans_un_ppd_du_depot_est_refuse() {
+        let long = String::from_utf8_lossy(PPD).replace("M12w (arm64)", "M12w abcdefg (arm64)");
+        assert_ne!(long.as_bytes(), PPD);
+        let constats = controler_textes(&avec(DONNEES, long.as_bytes(), PAGE_C));
+        assert!(
+            constats.iter().any(|c| c.contains("du dépôt")
+                && c.contains("ShortNickName")
+                && c.contains("32 caractères")),
+            "{constats:?}"
+        );
+        // À 31 (« M12w abcdef (arm64) ») la règle se tait : il ne reste que l'écart de régénération.
+        let limite = String::from_utf8_lossy(PPD).replace("M12w (arm64)", "M12w abcdef (arm64)");
+        let constats = controler_textes(&avec(DONNEES, limite.as_bytes(), PAGE_C));
+        assert!(
+            !constats.iter().any(|c| c.contains("cupstestppd")),
             "{constats:?}"
         );
     }

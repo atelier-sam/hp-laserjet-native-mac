@@ -541,10 +541,19 @@ mod tests {
             "M1216nfh", "M1217nfw", "M1218nf", "M1219nf", "M1218nfs", "M1218nfg", "M1219nfs",
             "M1219nfg",
         ] {
+            // Sept noms courts sans « MFP » : avec lui, « (arm64) » les portait à 32 caractères, au-delà des 31 de cupstestppd.
+            let sans_mfp = [
+                "M1214nfh", "M1216nfh", "M1217nfw", "M1218nfs", "M1218nfg", "M1219nfs", "M1219nfg",
+            ]
+            .contains(&mdl);
             attendus.push((
                 mdl.to_ascii_lowercase(),
                 format!("HP LaserJet Professional {mdl} MFP"),
-                format!("HP LaserJet {mdl} MFP"),
+                if sans_mfp {
+                    format!("HP LaserJet {mdl}")
+                } else {
+                    format!("HP LaserJet {mdl} MFP")
+                },
                 format!("{}.ppd", mdl.to_ascii_lowercase()),
             ));
         }
@@ -561,6 +570,8 @@ mod tests {
                 ppd.contains(&format!("*ShortNickName: \"{court} (arm64)\"\n")),
                 "{cle}"
             );
+            // cupstestppd refuse un ShortNickName de plus de 31 caractères (v0.3.0 : sept PPD à 32).
+            assert!(court.len() + " (arm64)".len() <= 31, "{cle} : {court}");
             assert!(
                 ppd.contains(&format!(
                     "*1284DeviceID: \"MANUFACTURER:Hewlett-Packard;MODEL:{nom}\"\n"

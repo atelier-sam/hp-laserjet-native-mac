@@ -57,15 +57,15 @@ famille|m1138|HP|HP LaserJet Professional M1138 MFP|HP LaserJet M1138 MFP|m1138.
 famille|m1139|HP|HP LaserJet Professional M1139 MFP|HP LaserJet M1139 MFP|m1139.ppd|-|packaging/m1139-natif.ppd|HP_LaserJet_Professional_M1139_MFP_natif.ppd
 famille|m1212nf|HP|HP LaserJet Professional M1212nf MFP|HP LaserJet M1212nf MFP|m1212nf.ppd|03f0:052a|packaging/m1212nf-natif.ppd|HP_LaserJet_Professional_M1212nf_MFP_natif.ppd
 famille|m1213nf|HP|HP LaserJet Professional M1213nf MFP|HP LaserJet M1213nf MFP|m1213nf.ppd|-|packaging/m1213nf-natif.ppd|HP_LaserJet_Professional_M1213nf_MFP_natif.ppd
-famille|m1214nfh|HP|HP LaserJet Professional M1214nfh MFP|HP LaserJet M1214nfh MFP|m1214nfh.ppd|-|packaging/m1214nfh-natif.ppd|HP_LaserJet_Professional_M1214nfh_MFP_natif.ppd
-famille|m1216nfh|HP|HP LaserJet Professional M1216nfh MFP|HP LaserJet M1216nfh MFP|m1216nfh.ppd|-|packaging/m1216nfh-natif.ppd|HP_LaserJet_Professional_M1216nfh_MFP_natif.ppd
-famille|m1217nfw|HP|HP LaserJet Professional M1217nfw MFP|HP LaserJet M1217nfw MFP|m1217nfw.ppd|-|packaging/m1217nfw-natif.ppd|HP_LaserJet_Professional_M1217nfw_MFP_natif.ppd
+famille|m1214nfh|HP|HP LaserJet Professional M1214nfh MFP|HP LaserJet M1214nfh|m1214nfh.ppd|-|packaging/m1214nfh-natif.ppd|HP_LaserJet_Professional_M1214nfh_MFP_natif.ppd
+famille|m1216nfh|HP|HP LaserJet Professional M1216nfh MFP|HP LaserJet M1216nfh|m1216nfh.ppd|-|packaging/m1216nfh-natif.ppd|HP_LaserJet_Professional_M1216nfh_MFP_natif.ppd
+famille|m1217nfw|HP|HP LaserJet Professional M1217nfw MFP|HP LaserJet M1217nfw|m1217nfw.ppd|-|packaging/m1217nfw-natif.ppd|HP_LaserJet_Professional_M1217nfw_MFP_natif.ppd
 famille|m1218nf|HP|HP LaserJet Professional M1218nf MFP|HP LaserJet M1218nf MFP|m1218nf.ppd|-|packaging/m1218nf-natif.ppd|HP_LaserJet_Professional_M1218nf_MFP_natif.ppd
 famille|m1219nf|HP|HP LaserJet Professional M1219nf MFP|HP LaserJet M1219nf MFP|m1219nf.ppd|-|packaging/m1219nf-natif.ppd|HP_LaserJet_Professional_M1219nf_MFP_natif.ppd
-famille|m1218nfs|HP|HP LaserJet Professional M1218nfs MFP|HP LaserJet M1218nfs MFP|m1218nfs.ppd|-|packaging/m1218nfs-natif.ppd|HP_LaserJet_Professional_M1218nfs_MFP_natif.ppd
-famille|m1218nfg|HP|HP LaserJet Professional M1218nfg MFP|HP LaserJet M1218nfg MFP|m1218nfg.ppd|-|packaging/m1218nfg-natif.ppd|HP_LaserJet_Professional_M1218nfg_MFP_natif.ppd
-famille|m1219nfs|HP|HP LaserJet Professional M1219nfs MFP|HP LaserJet M1219nfs MFP|m1219nfs.ppd|-|packaging/m1219nfs-natif.ppd|HP_LaserJet_Professional_M1219nfs_MFP_natif.ppd
-famille|m1219nfg|HP|HP LaserJet Professional M1219nfg MFP|HP LaserJet M1219nfg MFP|m1219nfg.ppd|-|packaging/m1219nfg-natif.ppd|HP_LaserJet_Professional_M1219nfg_MFP_natif.ppd
+famille|m1218nfs|HP|HP LaserJet Professional M1218nfs MFP|HP LaserJet M1218nfs|m1218nfs.ppd|-|packaging/m1218nfs-natif.ppd|HP_LaserJet_Professional_M1218nfs_MFP_natif.ppd
+famille|m1218nfg|HP|HP LaserJet Professional M1218nfg MFP|HP LaserJet M1218nfg|m1218nfg.ppd|-|packaging/m1218nfg-natif.ppd|HP_LaserJet_Professional_M1218nfg_MFP_natif.ppd
+famille|m1219nfs|HP|HP LaserJet Professional M1219nfs MFP|HP LaserJet M1219nfs|m1219nfs.ppd|-|packaging/m1219nfs-natif.ppd|HP_LaserJet_Professional_M1219nfs_MFP_natif.ppd
+famille|m1219nfg|HP|HP LaserJet Professional M1219nfg MFP|HP LaserJet M1219nfg|m1219nfg.ppd|-|packaging/m1219nfg-natif.ppd|HP_LaserJet_Professional_M1219nfg_MFP_natif.ppd
 # modele|clé de la famille|nom du modèle (MDL = dernier mot, sauf un « MFP » final ; ex. M12w, M1132)|identifiant IEEE 1284|état (tested = imprimé sur papier ; untested = jamais vu sur le matériel)
 modele|m12w|HP LaserJet Pro M12w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M12w|tested
 modele|m11w|HP LaserJet Pro M11w|MANUFACTURER:Hewlett-Packard;MODEL:HP LaserJet Pro M11w|untested
